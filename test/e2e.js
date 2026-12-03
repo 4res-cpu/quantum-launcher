@@ -41,6 +41,7 @@ const exists = (p) => fs.existsSync(p);
     modulos: [], jvmExtra: [],
     servidor: { nombre: 'Lobby', nombreVisible: 'Lobby', host: '37.187.159.20', puerto: 9175 },
     servidoresAntiguos: ['pruebasquantum.joinsrv.xyz'],
+    soloServidor: false,
     ram: { defectoMB: 4096, minimoMB: 3072 },
     opcionesIniciales: { lang: 'es_es', resourcePacks: ['vanilla', 'fabric', 'file/Quantum_Menu.zip'] },
     modsLigeros: ['AmbientSounds', 'PresenceFootsteps', 'fallingleaves', 'particlerain', 'visuality', 'lambdynamiclights'],
