@@ -32,11 +32,11 @@ async function readServers(file) {
  * Asegura que `servidor` esté el primero de la lista. Conserva los demás, salvo
  * los de `quitar` (IPs antiguas del evento).
  */
-async function ensureServer(file, servidor, quitar = []) {
+async function ensureServer(file, servidor, quitar = [], soloEste = false) {
   const prev = await readServers(file);
   const norm = (s) => s.trim().toLowerCase();
   const quitarSet = new Set(quitar.map(norm));
-  const keep = (prev || []).filter((s) => norm(s.ip) !== norm(servidor.ip) && !quitarSet.has(norm(s.ip)) && !quitarSet.has(norm(s.ip.split(':')[0])));
+  const keep = soloEste ? [] : (prev || []).filter((s) => norm(s.ip) !== norm(servidor.ip) && !quitarSet.has(norm(s.ip)) && !quitarSet.has(norm(s.ip.split(':')[0])));
   const existing = (prev || []).find((s) => norm(s.ip) === norm(servidor.ip));
   const first = existing ? existing.tag : entry(servidor);
   if (existing) {

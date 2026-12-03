@@ -277,7 +277,7 @@ class QuantumCore {
 
     // 5) servers.dat y options.txt
     const s = this.cfg.servidor;
-    await ensureServer(path.join(this.dirs.game, 'servers.dat'), { nombre: s.nombre, ip: `${s.host}:${s.puerto}`, aceptarTexturas: true }, this.cfg.servidoresAntiguos || []);
+    await ensureServer(path.join(this.dirs.game, 'servers.dat'), { nombre: s.nombre, ip: `${s.host}:${s.puerto}`, aceptarTexturas: true }, this.cfg.servidoresAntiguos || [], this.cfg.soloServidor === true);
     const optFile = path.join(this.dirs.game, 'options.txt');
     if (!(await http.exists(optFile))) {
       const perfil = ajustes.perfil && ajustes.perfil !== 'auto' ? ajustes.perfil : hardware.perfilAuto(hw || hardware.detectar());
@@ -285,7 +285,7 @@ class QuantumCore {
       this.log(`options.txt creado con el perfil gráfico "${perfil}"`);
     }
     if (ajustes.idiomaJuego) await this.ponerOpcion('lang', ajustes.idiomaJuego);
-    await this.aplicarTeclas();
+    await this.aplicarTeclas(m && m.teclas);
     await this.texturas(sinTexturas, texturasDelPack(overrides));
     this.onProgress({ etapa: 'listo', texto: 'Todo listo' });
     this.log(`Instalación verificada en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
@@ -296,8 +296,8 @@ class QuantumCore {
    * Controles sin conflictos: aplica las teclas del evento una sola vez por versión.
    * Si después el jugador cambia una tecla, se respeta hasta que el organizador publique otra versión.
    */
-  async aplicarTeclas() {
-    const t = this.cfg.teclas; if (!t || !t.mapa) return;
+  async aplicarTeclas(remotas) {
+    const t = remotas && remotas.mapa && remotas.version ? remotas : this.cfg.teclas; if (!t || !t.mapa) return;
     const marca = path.join(this.dirs.game, '.quantum', 'teclas.json');
     let hecha = 0; try { hecha = JSON.parse(await fsp.readFile(marca, 'utf8')).version || 0; } catch { /* primera vez */ }
     if (hecha >= t.version) return;
