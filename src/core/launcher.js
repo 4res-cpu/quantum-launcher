@@ -407,7 +407,8 @@ class QuantumCore {
       gameDir: g, nativesDir: natives,
       ramMB: ajustes.ramMB || this.cfg.ram?.defectoMB || 4096,
       width: ajustes.ancho, height: ajustes.alto, fullscreen: !!ajustes.pantallaCompleta,
-      quickPlay: ajustes.conectarDirecto === false ? '' : `${s.host}:${s.puerto}`,
+      // «Entrar directo»: un nombre que el proxy manda directo a Cobblemon (Quanta) sin pasar por el lobby
+      quickPlay: ajustes.conectarDirecto === false ? '' : `${s.hostDirecto || s.host}:${s.puerto}`,
       launcherVersion: this.launcherVersion,
       jvmExtra: [...(this.cfg.jvmExtra || []), ...argsJavaJugador(ajustes.javaArgs)],
     });

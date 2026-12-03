@@ -11,7 +11,8 @@
     "nombre": "§d§lQUANTUM §b§lNETWORK",
     "nombreVisible": "Quantum Network",
     "host": "78.154.103.3",
-    "puerto": 9533
+    "puerto": 9533,
+    "hostDirecto": "quanta.78.154.103.3.nip.io"
   },
   "servidoresAntiguos": [
     "pruebasquantum.joinsrv.xyz",
