@@ -5,1395 +5,2132 @@
  },
  "mods": [
   {
-   "nombre": "3D Skin Layers",
+   "nombre": "3d-Skin-Layers",
    "version": "1.11.4",
+   "autores": [
+    "tr7zw"
+   ],
    "licencia": "tr7zw Protective License",
-   "url": "https://modrinth.com/project/3dskinlayers"
-  },
-  {
-   "nombre": "[EMF] Entity Model Features",
-   "version": "3.3.12-fabric-1.21",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/entity-model-features"
-  },
-  {
-   "nombre": "[ETF] Entity Texture Features",
-   "version": "7.2.7-fabric-1.21",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/entitytexturefeatures"
-  },
-  {
-   "nombre": "[Let's Do] Beachparty",
-   "version": "2.1.5",
-   "licencia": "custom",
-   "url": "https://modrinth.com/mod/lets-do-beachparty"
-  },
-  {
-   "nombre": "[Let's Do] Camping",
-   "version": "2.1.6",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/lets-do-camping"
-  },
-  {
-   "nombre": "[Let's Do] Farm & Charm",
-   "version": "1.1.29",
-   "licencia": "Custom",
-   "url": "https://modrinth.com/mod/lets-do-farm-charm"
-  },
-  {
-   "nombre": "[Let's Do] Furniture",
-   "version": "1.1.10",
-   "licencia": "custom",
-   "url": "https://modrinth.com/mod/lets-do-furniture"
-  },
-  {
-   "nombre": "[Let's Do] WilderNature",
-   "version": "1.1.8",
-   "licencia": "Custom",
-   "url": "https://modrinth.com/mod/lets-do-wildernature"
+   "url": "https://modrinth.com/project/zV5r3pPn"
   },
   {
    "nombre": "Accessories",
-   "version": "1.1.0-beta.54+1.21.1",
+   "version": "1.1.0",
+   "autores": [
+    "Blodhgarm",
+    "chyzman",
+    "Dr.Zeal"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/accessories"
+   "url": "https://modrinth.com/project/jtmvUHXj"
   },
   {
-   "nombre": "Additional items for Cobblemon",
-   "version": "4.0.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/additional-items-for-cobblemon"
-  },
-  {
-   "nombre": "Advancement Plaques",
-   "version": "1.6.8",
-   "licencia": "CC BY NC ND 4.0",
-   "url": "https://modrinth.com/mod/advancement-plaques"
-  },
-  {
-   "nombre": "adventure-platform-mod",
+   "nombre": "adventure-platform-fabric",
    "version": "5.14.2",
+   "autores": [
+    "kashike",
+    "zml",
+    "Luck",
+    "Electroid"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/adventure-platform-mod"
-  },
-  {
-   "nombre": "AmbientSounds",
-   "version": "6.3.11",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/project/ambientsounds"
+   "url": "https://modrinth.com/project/O5VsIpQY"
   },
   {
    "nombre": "Amendments",
-   "version": "1.21-2.2.7",
-   "licencia": "Supplementaries Team License 1.1",
-   "url": "https://modrinth.com/mod/amendments"
+   "version": "2.2.7",
+   "autores": [
+    "MehVahdJukaar",
+    "Plantkillable"
+   ],
+   "licencia": "Supplementaries Team License v.1.5",
+   "url": "https://modrinth.com/project/6iTJugQR"
   },
   {
    "nombre": "Another Furniture",
    "version": "4.0.2",
-   "licencia": "Custom",
-   "url": "https://modrinth.com/mod/another-furniture"
+   "autores": [
+    "Starfish Studios",
+    "Crispytwig",
+    "Synthestra"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/ulloLmqG"
   },
   {
    "nombre": "AppleSkin",
-   "version": "3.0.6+mc1.21",
+   "version": "3.0.6",
+   "autores": [
+    "squeek502"
+   ],
    "licencia": "Unlicense",
-   "url": "https://modrinth.com/mod/appleskin"
+   "url": "https://modrinth.com/project/EsAfCjCV"
   },
   {
-   "nombre": "Architectury API",
-   "version": "13.0.12+fabric",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/architectury-api"
+   "nombre": "Architectury",
+   "version": "13.0.12",
+   "autores": [
+    "shedaniel"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/lhGA9TYQ"
   },
   {
    "nombre": "Asymmetric Battles API",
-   "version": "1.4.2+1.21.1",
+   "version": "1.5.8",
+   "autores": [
+    "NecroSo1"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/asymmetric-battles-api"
+   "url": "https://modrinth.com/project/sI88vVWl"
   },
   {
    "nombre": "Athena",
    "version": "4.0.6",
+   "autores": [
+    "ThatGravyBoat"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/athena-ctm"
+   "url": "https://modrinth.com/project/b1ZV3DIJ"
   },
   {
    "nombre": "Axiom",
    "version": "6.1.5",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/axiom"
+   "autores": [
+    "Moulberry"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/N6n5dqoA"
   },
   {
-   "nombre": "Baby Legends",
+   "nombre": "Baby Legends (Cobblemon)",
    "version": "2.4",
+   "autores": [
+    "rinkablu1"
+   ],
    "licencia": "Todos los derechos reservados",
-   "url": "https://modrinth.com/project/baby-legends-cobblemon"
+   "url": "https://modrinth.com/project/88hsodcW"
+  },
+  {
+   "nombre": "Badge Box",
+   "version": "1.3.0",
+   "autores": [
+    "Linguardium",
+    "maste"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/8J7TR166"
   },
   {
    "nombre": "BadOptimizations",
    "version": "2.4.1",
+   "autores": [
+    "Thosea"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/badoptimizations"
+   "url": "https://modrinth.com/project/g96Z4WVZ"
   },
   {
    "nombre": "Balm",
-   "version": "21.0.67+fabric-1.21.1",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/balm"
+   "version": "21.0.67",
+   "autores": [
+    "BlayTheNinth"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/MBAkmtvl"
   },
   {
-   "nombre": "Beautify: Refabricated",
-   "version": "3.7.0-fabric+1.21.1",
+   "nombre": "BattleCam",
+   "version": "2.0.0",
+   "autores": [
+    "Batmite2B"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/beautify-refabricated"
+   "url": "https://modrinth.com/project/MpFeVYoR"
   },
   {
-   "nombre": "Better Clouds",
-   "version": "1.13.11+1.21.1-fabric-release",
-   "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/better-clouds"
+   "nombre": "Beautify",
+   "version": "3.7.0",
+   "autores": [
+    "Suel_ki"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/DhSSvaxs"
   },
   {
    "nombre": "Better Combat",
-   "version": "2.4.0+1.21.1-fabric",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/better-combat"
+   "version": "2.4.0",
+   "autores": [
+    "Daedelus"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/5sy6g3kz"
   },
   {
-   "nombre": "Better Ping Display [Fabric]",
-   "version": "1.21.1-1.1.1",
+   "nombre": "Better Ping Display",
+   "version": "1.1.1",
+   "autores": [
+    "Quintinity"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/better-ping-display-fabric"
+   "url": "https://modrinth.com/project/MS1ZMyR7"
   },
   {
-   "nombre": "Blabber",
-   "version": "1.8.1",
-   "licencia": "LGPL 3.0 or later",
-   "url": "https://modrinth.com/mod/blabber"
+   "nombre": "Biolith",
+   "version": "3.0.14",
+   "autores": [
+    "TerraformersMC",
+    "gniftygnome"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/iGEl6Crx"
   },
   {
    "nombre": "Bookshelf",
    "version": "21.1.81",
-   "licencia": "LGPL 2.1 only",
-   "url": "https://modrinth.com/mod/bookshelf-lib"
+   "autores": [
+    "Darkhax"
+   ],
+   "licencia": "LGPL 2.1",
+   "url": "https://modrinth.com/project/uy4Cnpcm"
   },
   {
    "nombre": "Cardinal Components API",
    "version": "6.1.3",
+   "autores": [
+    "UpcraftLP",
+    "Pyrofab"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cardinal-components-api"
+   "url": "https://modrinth.com/project/K01OU20C"
   },
   {
-   "nombre": "Catch Indicator [Cobblemon Addon]",
+   "nombre": "Catch Indicator",
    "version": "3.1.1",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/catch-indicator"
-  },
-  {
-   "nombre": "Chat Animation [Smooth Chat]",
-   "version": "1.3.5+fabric-1.21",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/chatanimation"
+   "autores": [
+    "LevelsFR"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/tpTcu2PM"
   },
   {
    "nombre": "Chat Heads",
    "version": "0.15.7",
+   "autores": [
+    "dzwdz",
+    "Fourmisain"
+   ],
    "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/chat-heads"
+   "url": "https://modrinth.com/project/Wb5oqrBJ"
   },
   {
-   "nombre": "Chunks fade in",
-   "version": "v3.0.26-1.21-fabric",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/chunks-fade-in"
+   "nombre": "Chisel Refabricated",
+   "version": "2.0.1",
+   "autores": [
+    "Slaincow",
+    "KnowYourKnot",
+    "Original Creator: AUTOMATIC_MAIDEN"
+   ],
+   "licencia": "GPL 2.0",
+   "url": "https://modrinth.com/project/4KWv7wbN"
   },
   {
-   "nombre": "Chunky",
-   "version": "1.4.23",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/chunky"
-  },
-  {
-   "nombre": "Cinematic Zoom (Fabric)",
+   "nombre": "CinematicZoom",
    "version": "1.4",
+   "autores": [
+    "Mel1x"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cinematic-zoom-fabric"
+   "url": "https://modrinth.com/project/LBKcRJTu"
   },
   {
-   "nombre": "Cloth Config API",
-   "version": "15.0.140+fabric",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/cloth-config"
+   "nombre": "Cloth Config v15",
+   "version": "15.0.140",
+   "autores": [
+    "shedaniel"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/9s6osm5g"
   },
   {
-   "nombre": "Cobblecasino",
+   "nombre": "CobbleCasino",
    "version": "1.4.0",
+   "autores": [
+    "AndrésPR"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblecasino"
+   "url": "https://modrinth.com/project/G4gaRthC"
   },
   {
-   "nombre": "CobbleDollars [Cobblemon Addon]",
-   "version": "2.0.0+Beta-6.1",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobbledollars"
+   "nombre": "CobbleDollars",
+   "version": "2.0.0",
+   "autores": [
+    "Harmex"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/s7N7AsqL"
   },
   {
    "nombre": "CobbleFurnies",
    "version": "1.2",
+   "autores": [
+    "LunazStudios"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblefurnies"
+   "url": "https://modrinth.com/project/AXY1OO9m"
   },
   {
-   "nombre": "CobbleKanto Core",
+   "nombre": "CobbleKanto",
    "version": "0.9.3",
+   "autores": [
+    "CobbleKanto Team"
+   ],
    "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/cobblekanto-core",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
+   "url": "https://modrinth.com/project/pbPnuXkr"
   },
   {
    "nombre": "Cobbleloots: Loot Balls and More!",
-   "version": "2.5.0-alpha.2",
+   "version": "2.5.0",
+   "autores": [
+    "RipioDev"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobbleloots"
+   "url": "https://modrinth.com/project/kcudYghD"
   },
   {
    "nombre": "Cobblemon",
-   "version": "1.8.4F",
+   "version": "1.8.4",
+   "autores": [
+    "The Cobblemon Team"
+   ],
    "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/cobblemon"
+   "url": "https://modrinth.com/project/MdwFAVRL"
   },
   {
    "nombre": "Cobblemon Battle Extras",
    "version": "1.13.47",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblemon-battle-extras"
+   "autores": [
+    "Raguto & Yemagh"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/2iY8VFqL"
+  },
+  {
+   "nombre": "Cobblemon Battle Introduction",
+   "version": "1.1",
+   "autores": [
+    "kaizzinho"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/eFhb11F7"
+  },
+  {
+   "nombre": "Cobblemon Battle Plus",
+   "version": "3.1.0",
+   "autores": [
+    "foxhound000"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/KpbTa7sG"
   },
   {
    "nombre": "Cobblemon Cities & Structures",
    "version": "1.0.17",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemon-cities-structures"
+   "autores": [
+    "ChoyaOiishi"
+   ],
+   "licencia": "MPL 2.0",
+   "url": "https://modrinth.com/project/IqCPvv9e"
   },
   {
-   "nombre": "Cobblemon Effectiveness",
-   "version": "0.4.0-beta.1",
-   "licencia": "GPL 3.0 or later",
-   "url": "https://modrinth.com/mod/cobblemon-effectiveness"
+   "nombre": "Cobblemon Environment Interactions",
+   "version": "3.1.0",
+   "autores": [
+    "heb75sushi"
+   ],
+   "licencia": "Apache 2.0",
+   "url": "https://modrinth.com/project/Gso5otOx"
   },
   {
    "nombre": "Cobblemon EV Pool",
    "version": "1.8.4",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblemon-ev-pool"
+   "autores": [
+    "HappyMorphose"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/VifjN5wQ"
   },
   {
    "nombre": "Cobblemon Expeditions",
    "version": "1.8.2",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblemon_expeditions"
+   "autores": [
+    "Autor no indicado en el mod"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/HtRy1shF"
   },
   {
-   "nombre": "Cobblemon Fight or Flight Reborn",
-   "version": "0.11.3",
+   "nombre": "Cobblemon Fight or Flight Fabric",
+   "version": "0.12.0",
+   "autores": [
+    "rufia",
+    "LyquidQrystal"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemon-fight-or-flight-reborn"
+   "url": "https://modrinth.com/project/cTdIg5HZ"
   },
   {
-   "nombre": "Cobblemon Instant-Run",
-   "version": "1.1.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblerun"
+   "nombre": "Cobblemon MiniGames",
+   "version": "4.3.0",
+   "autores": [
+    "Barto!"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/KVNtCTpr"
   },
   {
-   "nombre": "Cobblemon More Level Up Moves",
-   "version": "20.41",
-   "licencia": "Todos los derechos reservados (autor: Failsafe)",
-   "url": "https://modrinth.com/project/cobblemon-more-level-up-moves"
-  },
-  {
-   "nombre": "Cobblemon PokeNav",
-   "version": "2.4.2",
-   "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/cobblemon-pokenav"
+   "nombre": "Cobblemon Progress Items",
+   "version": "4.0.0",
+   "autores": [
+    "Meebuud"
+   ],
+   "licencia": "CC0 1.0",
+   "url": "https://modrinth.com/project/ykXd5c2f"
   },
   {
    "nombre": "Cobblemon Raid Dens",
-   "version": "0.14.3+1.21.1",
+   "version": "0.14.11",
+   "autores": [
+    "NecroSo1"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemonraiddens"
+   "url": "https://modrinth.com/project/GebWh45l"
   },
   {
    "nombre": "Cobblemon RLM",
    "version": "1.7.2",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/cobblemon-rlm"
+   "autores": [
+    "Antre des Loutres (Azertor & RereBleue)"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/GC58bFHM"
   },
   {
-   "nombre": "Cobblemon Spawn Notification",
-   "version": "2.3.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/cobblemon-spawn-notification"
+   "nombre": "Cobblemon Stone Statues",
+   "version": "1.1",
+   "autores": [
+    "JorgaoMC"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/MTdmpNqd"
   },
   {
    "nombre": "Cobblemon Trainer Battle Commands",
-   "version": "0.15.0-beta",
-   "licencia": "MCOML",
-   "url": "https://modrinth.com/mod/tbcs"
-  },
-  {
-   "nombre": "Cobblemon Utility+ (IVs, EVs, & More)",
-   "version": "1.8.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemon-utility-plus"
-  },
-  {
-   "nombre": "Cobblemon: Armory",
-   "version": "1.5.4",
-   "licencia": "Cobblemon Armory",
-   "url": "https://modrinth.com/mod/cobblemon-armory"
+   "version": "0.15.0",
+   "autores": [
+    "HDainester"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/NApIzVVy"
   },
   {
    "nombre": "Cobblemon: Horizon 'Mons",
    "version": "1.1.1",
+   "autores": [
+    "lukidonu",
+    "deuli",
+    "Edancheese",
+    "sidewayssteven",
+    "Kizu_Glitch",
+    "ScarletSpectral",
+    "paracubed",
+    "HeyImBlue"
+   ],
    "licencia": "Todos los derechos reservados",
-   "url": "https://modrinth.com/project/cobblemon-horizon-mons"
+   "url": "https://modrinth.com/project/Digt9Ljb"
   },
   {
    "nombre": "Cobblemon: Mega Showdown",
-   "version": "1.3.3",
+   "version": "1.4",
+   "autores": [
+    "YajatKaul"
+   ],
    "licencia": "MEGA SHOWDOWN LICENSE v2.1",
-   "url": "https://modrinth.com/mod/cobblemon-mega-showdown",
-   "tipo": "Usado con permiso del autor"
+   "url": "https://modrinth.com/project/SszvX85I"
+  },
+  {
+   "nombre": "Cobblemon: Raid Den Plus",
+   "version": "0.1.1",
+   "autores": [
+    "Pikaahhh"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://www.curseforge.com/minecraft/mc-mods"
   },
   {
    "nombre": "CobblemonStarlightFusion",
    "version": "1.8.0",
-   "licencia": "Todos los derechos reservados (autor: Jenhol)",
-   "url": "https://modrinth.com/project/starlightfusion"
+   "autores": [
+    "KuriyamaYasura"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/nc4mnBEo"
   },
   {
-   "nombre": "COBBLEVERSE: Badges & Trophies",
+   "nombre": "Cobblenav",
+   "version": "2.5.1",
+   "autores": [
+    "MeAlam",
+    "gatekeep06"
+   ],
+   "licencia": "MPL 2.0",
+   "url": "https://modrinth.com/project/bI8Nt3uA"
+  },
+  {
+   "nombre": "Cobblerun",
+   "version": "1.1.0",
+   "autores": [
+    "Autor no indicado en el mod"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/f3YlFSGV"
+  },
+  {
+   "nombre": "CobbleSafari",
+   "version": "0.4.1",
+   "autores": [
+    "Maxigregrze"
+   ],
+   "licencia": "CC BY-NC-SA 4.0",
+   "url": "https://modrinth.com/project/zj3GsKts"
+  },
+  {
+   "nombre": "CobbleTcg",
+   "version": "1.7.3",
+   "autores": [
+    "SorEscopeta"
+   ],
+   "licencia": "CC0 1.0",
+   "url": "https://www.curseforge.com/minecraft/mc-mods"
+  },
+  {
+   "nombre": "COBBLEVERSE Badges",
    "version": "1.3",
-   "licencia": "CC BY NC ND 4.0",
-   "url": "https://modrinth.com/mod/cobbleverse-badges"
-  },
-  {
-   "nombre": "Cobbreeding",
-   "version": "2.4.1",
-   "licencia": "MIT no AI no reupload",
-   "url": "https://modrinth.com/mod/cobbreeding"
+   "autores": [
+    "LUMYVERSE"
+   ],
+   "licencia": "CC BY-NC-ND 4.0",
+   "url": "https://modrinth.com/project/PHT3Zj0r"
   },
   {
    "nombre": "Continuity",
    "version": "3.0.0",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/project/continuity"
+   "autores": [
+    "PepperCode1"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/1IjD5062"
   },
   {
    "nombre": "Controlling",
    "version": "19.0.5",
+   "autores": [
+    "Jaredlll08"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/controlling"
+   "url": "https://modrinth.com/project/xv94TkTM"
   },
   {
    "nombre": "CreativeCore",
-   "version": "2.13.54",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/creativecore"
+   "version": "2.13.54_",
+   "autores": [
+    "CreativeMD",
+    "AriaFreeze"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/OsZiaDHq"
   },
   {
-   "nombre": "Distant Horizons",
-   "version": "3.3.3",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/project/distanthorizons"
+   "nombre": "Cryonic Config",
+   "version": "1.0.0",
+   "autores": [
+    "Slainlight"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/oEhQIkOs"
+  },
+  {
+   "nombre": "Custom NPCs",
+   "version": "",
+   "autores": [
+    "Noppes",
+    "Goodbird"
+   ],
+   "licencia": "CC BY-NC 3.0",
+   "url": "https://modrinth.com/project/vFAmwl6B"
   },
   {
    "nombre": "Drippy Loading Screen",
-   "version": "3.1.5-1.21.1-fabric",
-   "licencia": "DSMSLv3",
-   "url": "https://modrinth.com/mod/drippy-loading-screen"
+   "version": "3.1.2_MC_",
+   "autores": [
+    "Keksuccino"
+   ],
+   "licencia": "DSMSLv3 (DON'T SNATCH MA STUFF LICENSE v3)",
+   "url": "https://modrinth.com/project/v3CYg2V9"
   },
   {
    "nombre": "Dynamic Crosshair",
-   "version": "9.11+1.21.1-fabric",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/dynamiccrosshair"
+   "version": "9.11",
+   "autores": [
+    "Crendgrim"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/ZcR9weSm"
   },
   {
    "nombre": "Dynamic Crosshair Compat",
-   "version": "4.4+1.21.1-fabric",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/dynamiccrosshaircompat"
+   "version": "4.4",
+   "autores": [
+    "Crendgrim"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/EwPIWPJ9"
   },
   {
-   "nombre": "Easy NPC",
-   "version": "7.19.0",
+   "nombre": "Easy Model Entities",
+   "version": "2.7.0",
+   "autores": [
+    "Markus Bordihn"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/easy-npc"
-  },
-  {
-   "nombre": "Easy NPC: Config UI",
-   "version": "7.19.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/easy-npc-config-ui"
-  },
-  {
-   "nombre": "Easy NPC: Core",
-   "version": "7.19.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/easy-npc-core"
-  },
-  {
-   "nombre": "Eating Animation",
-   "version": "1.9.72",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/eating-animation"
+   "url": "https://modrinth.com/project/ngLoLP1P"
   },
   {
    "nombre": "ElevatorMod",
-   "version": "1.21-1.11.1",
+   "version": "1.11.1",
+   "autores": [
+    "VsnGamer"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/elevatormod"
+   "url": "https://modrinth.com/project/hi2dSXTu"
   },
   {
    "nombre": "EMI",
-   "version": "1.1.24+1.21.1+fabric",
+   "version": "1.1.24",
+   "autores": [
+    "Emi"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/emi"
+   "url": "https://modrinth.com/project/fRiHVvU7"
   },
   {
    "nombre": "Emojiful",
-   "version": "1.21-5.2.4",
+   "version": "5.2.4",
+   "autores": [
+    "HorizonStudio"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/emojiful"
+   "url": "https://modrinth.com/project/72GXx2MO"
   },
   {
    "nombre": "Emotecraft",
-   "version": "2.4.12+1.21.1-fabric",
-   "licencia": "GPL 3.0 or later",
-   "url": "https://modrinth.com/mod/emotecraft"
+   "version": "2.4.12",
+   "autores": [
+    "KosmX",
+    "dima_dencep"
+   ],
+   "licencia": "GPL 3.0",
+   "url": "https://modrinth.com/project/pZ2wrerK"
   },
   {
    "nombre": "Emotecraft: Borrow Their Emote (EBTE)",
-   "version": "1.0.2+1.21.1+fabric",
-   "licencia": "CC BY ND 4.0",
-   "url": "https://modrinth.com/mod/emotecraft-borrow-their-emote"
+   "version": "1.0.2",
+   "autores": [
+    "ZipeStudio"
+   ],
+   "licencia": "CC BY-ND 4.0",
+   "url": "https://modrinth.com/project/KM1YbXvb"
   },
   {
-   "nombre": "Enchantment Descriptions",
+   "nombre": "EnchantmentDescriptions",
    "version": "21.1.11",
-   "licencia": "LGPL 2.1 only",
-   "url": "https://modrinth.com/mod/enchantment-descriptions"
+   "autores": [
+    "Darkhax"
+   ],
+   "licencia": "LGPL 2.1",
+   "url": "https://modrinth.com/project/UVtY3ZAC"
   },
   {
-   "nombre": "Entity Culling",
+   "nombre": "Entity Model Features",
+   "version": "3.3.12",
+   "autores": [
+    "Traben"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/4I1XuqiY"
+  },
+  {
+   "nombre": "Entity Texture Features",
+   "version": "7.2.7",
+   "autores": [
+    "Traben"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/BVzZfTc1"
+  },
+  {
+   "nombre": "EntityCulling",
    "version": "1.12.1",
+   "autores": [
+    "tr7zw"
+   ],
    "licencia": "tr7zw Protective License",
-   "url": "https://modrinth.com/mod/entityculling"
+   "url": "https://modrinth.com/project/NNAgCjsB"
   },
   {
    "nombre": "Exposure",
    "version": "1.9.21",
+   "autores": [
+    "mortuusars"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/exposure"
+   "url": "https://modrinth.com/project/hB899VmG"
   },
   {
-   "nombre": "Extra Eeveelutions",
+   "nombre": "Extra Eeveelutions [Cobblemon]",
    "version": "1.2",
-   "licencia": "Todos los derechos reservados (autor: Cykosu)",
-   "url": "https://modrinth.com/project/extra-eeveelutions"
+   "autores": [
+    "Cykosu"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/vZ8CfI8h"
   },
   {
    "nombre": "Fabric API",
-   "version": "0.116.18+1.21.1",
+   "version": "0.116.19",
+   "autores": [
+    "FabricMC"
+   ],
    "licencia": "Apache 2.0",
-   "url": "https://modrinth.com/mod/fabric-api"
+   "url": "https://modrinth.com/project/P7dR8mSH"
   },
   {
    "nombre": "Fabric Language Kotlin",
-   "version": "1.14.2+kotlin.2.4.21",
+   "version": "1.14.2",
+   "autores": [
+    "FabricMC"
+   ],
    "licencia": "Apache 2.0",
-   "url": "https://modrinth.com/mod/fabric-language-kotlin"
+   "url": "https://modrinth.com/project/Ha28R6CL"
   },
   {
-   "nombre": "Falling Leaves",
-   "version": "1.17.1",
+   "nombre": "Fabric Simple Generator",
+   "version": "1.0.1",
+   "autores": [
+    "Minor2CCh"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/project/fallingleaves"
+   "url": "https://modrinth.com/project/LIkMnm9n"
   },
   {
-   "nombre": "Fancy Toasts | Better Advancements",
-   "version": "1.5.1-fabric-1.21.1",
+   "nombre": "fabric-permissions-api",
+   "version": "0.3.1",
+   "autores": [
+    "Luck"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/fancy-toasts"
+   "url": "https://modrinth.com/project/lzVo0Dll"
   },
   {
    "nombre": "FancyMenu",
-   "version": "3.10.0-1.21.1-fabric",
-   "licencia": "DSMSLv3.1",
-   "url": "https://modrinth.com/mod/fancymenu"
+   "version": "3.9.0_MC_",
+   "autores": [
+    "Keksuccino"
+   ],
+   "licencia": "DSMSLv3 (DON'T SNATCH MA STUFF LICENSE v3)",
+   "url": "https://modrinth.com/project/Wq5SjeWM"
   },
   {
-   "nombre": "Farmer's Delight Refabricated",
-   "version": "1.21.1-3.3.6",
+   "nombre": "Farmer's Delight",
+   "version": "3.3.6",
+   "autores": [
+    "Vectorwing",
+    "ChrysanthCow",
+    "MehVahdJukaar",
+    "cassiancc"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/farmers-delight-refabricated"
+   "url": "https://modrinth.com/project/7vxePowz"
   },
   {
    "nombre": "FerriteCore",
-   "version": "7.0.3-fabric",
+   "version": "7.0.3",
+   "autores": [
+    "malte0811"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/ferrite-core"
+   "url": "https://modrinth.com/project/uXXizFIs"
   },
   {
    "nombre": "Forge Config API Port",
-   "version": "v21.1.6-1.21.1-Fabric",
+   "version": "21.1.6",
+   "autores": [
+    "Fuzs"
+   ],
    "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/forge-config-api-port"
-  },
-  {
-   "nombre": "Framework (MrCrayfish)",
-   "version": "0.13.11",
-   "licencia": "LGPL 2.1",
-   "url": "https://github.com/MrCrayfish/Framework"
+   "url": "https://modrinth.com/project/ohNO6lps"
   },
   {
    "nombre": "Fzzy Config",
-   "version": "0.7.7+1.21",
-   "licencia": "TDL M",
-   "url": "https://modrinth.com/mod/fzzy-config"
+   "version": "0.7.7",
+   "autores": [
+    "fzzyhmstrs"
+   ],
+   "licencia": "Timefall Development Licence - Modified 1.3",
+   "url": "https://modrinth.com/project/hYykXjDp"
   },
   {
-   "nombre": "Geckolib",
+   "nombre": "GeckoLib 4",
    "version": "4.9.3",
+   "autores": [
+    "Gecko",
+    "Eliot",
+    "AzureDoom",
+    "DerToaster",
+    "Tslat",
+    "Witixin"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/geckolib"
-  },
-  {
-   "nombre": "Give Us Terracotta Stairs! (G.U.T.S)",
-   "version": "1.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/guts"
+   "url": "https://modrinth.com/project/8BmcQJ2H"
   },
   {
    "nombre": "Handcrafted",
    "version": "4.0.3",
+   "autores": [
+    "Alex Nijjar",
+    "Kekie6"
+   ],
    "licencia": "Terrarium Licence",
-   "url": "https://modrinth.com/mod/handcrafted"
+   "url": "https://modrinth.com/project/pJmCFF0p"
   },
   {
    "nombre": "Iceberg",
    "version": "1.3.2",
-   "licencia": "CC BY NC ND 4.0",
-   "url": "https://modrinth.com/mod/iceberg"
+   "autores": [
+    "Grend"
+   ],
+   "licencia": "CC BY-NC-ND 4.0",
+   "url": "https://modrinth.com/project/5faXoLqX"
   },
   {
    "nombre": "ImmediatelyFast",
-   "version": "1.6.15+1.21.1-fabric",
-   "licencia": "LGPL 3.0 or later",
-   "url": "https://modrinth.com/mod/immediatelyfast"
+   "version": "1.6.15",
+   "autores": [
+    "RK_01"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/5ZwdcRci"
   },
   {
-   "nombre": "Immersive Hotbar",
-   "version": "1.3.0-1.21-1.21.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/immersive-hotbar"
-  },
-  {
-   "nombre": "Immersive UI",
-   "version": "0.3.3",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/immersive-ui"
-  },
-  {
-   "nombre": "Iris Shaders",
-   "version": "1.8.14-beta.1+1.21.1-fabric",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/iris"
+   "nombre": "Iris",
+   "version": "1.8.14",
+   "autores": [
+    "coderbot",
+    "IMS212",
+    "Justsnoopy30",
+    "FoundationGames"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/YL57xq9U"
   },
   {
    "nombre": "Item Borders",
    "version": "1.2.5",
-   "licencia": "CC BY NC ND 4.0",
-   "url": "https://modrinth.com/mod/item-borders"
+   "autores": [
+    "Grend"
+   ],
+   "licencia": "CC BY-NC-ND 4.0",
+   "url": "https://modrinth.com/project/b1fMg6sH"
   },
   {
-   "nombre": "Item Zoomer",
-   "version": "2.3.0-1.21.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/itemzoomer"
-  },
-  {
-   "nombre": "Jade 🔍",
-   "version": "15.10.6+fabric",
-   "licencia": "CC BY NC SA 4.0",
-   "url": "https://modrinth.com/mod/jade"
+   "nombre": "Jade",
+   "version": "15.10.6",
+   "autores": [
+    "Snownee"
+   ],
+   "licencia": "CC BY-NC-SA 4.0",
+   "url": "https://modrinth.com/project/nvQzSEkH"
   },
   {
    "nombre": "KantoBlocks",
    "version": "1.1.1",
+   "autores": [
+    "CobbleKanto Team"
+   ],
    "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/kantoblocks",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
+   "url": "https://modrinth.com/project/O69n76AH"
   },
   {
    "nombre": "KantoItems",
    "version": "0.1.2",
+   "autores": [
+    "CobbleKanto Team"
+   ],
    "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/kantoitems",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
+   "url": "https://modrinth.com/project/gxH5bPKU"
   },
   {
    "nombre": "KantoModels",
    "version": "1.3.7",
+   "autores": [
+    "CobbleKanto Team"
+   ],
    "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/kantomodels",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
-  },
-  {
-   "nombre": "KantoNPCs",
-   "version": "1.0.7",
-   "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/kantonpcs",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
+   "url": "https://modrinth.com/project/TlBGIutm"
   },
   {
    "nombre": "KantoSpawners",
    "version": "0.0.5",
+   "autores": [
+    "CobbleKanto Team"
+   ],
    "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/kantospawners",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
+   "url": "https://modrinth.com/project/nMbGdRyw"
   },
   {
    "nombre": "KantoTeleports",
    "version": "0.1.2",
+   "autores": [
+    "CobbleKanto Team"
+   ],
    "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/kantoteleports",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
+   "url": "https://modrinth.com/project/OyzRRBl5"
   },
   {
    "nombre": "Konkrete",
-   "version": "1.9.9-1.21-fabric",
+   "version": "1.9.9_MC_",
+   "autores": [
+    "Keksuccino"
+   ],
    "licencia": "Apache 2.0",
-   "url": "https://modrinth.com/mod/konkrete"
+   "url": "https://modrinth.com/project/J81TRJWm"
   },
   {
    "nombre": "LambDynamicLights",
    "version": "4.8.11",
+   "autores": [
+    "LambdAurora"
+   ],
    "licencia": "Lambda License",
-   "url": "https://modrinth.com/project/lambdynamiclights"
+   "url": "https://modrinth.com/project/yBW8D80W"
   },
   {
    "nombre": "Language Reload",
-   "version": "1.7.6+1.21.1",
+   "version": "1.7.6",
+   "autores": [
+    "Jerozgen"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/language-reload"
+   "url": "https://modrinth.com/project/uLbm7CG6"
+  },
+  {
+   "nombre": "Laser's Fakemon Pack [Cobblemon]",
+   "version": "1.7",
+   "autores": [
+    "Lasercraft32"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/MkY2yZlo"
   },
   {
    "nombre": "Legendary Tooltips",
    "version": "1.5.5",
-   "licencia": "CC BY NC ND 4.0",
-   "url": "https://modrinth.com/mod/legendary-tooltips"
+   "autores": [
+    "Grend"
+   ],
+   "licencia": "CC BY-NC-ND 4.0",
+   "url": "https://modrinth.com/project/atHH8NyV"
+  },
+  {
+   "nombre": "[Let's Do] Alpine Whispers",
+   "version": "1.0.4",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/SSPTBIrB"
+  },
+  {
+   "nombre": "[Let's Do] Bakery",
+   "version": "2.1.12",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/oNB5jhlA"
+  },
+  {
+   "nombre": "[Let's Do] Beachparty",
+   "version": "2.1.5",
+   "autores": [
+    "Satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/GyKzAh3l"
+  },
+  {
+   "nombre": "[Let's Do] Blooming Nature",
+   "version": "1.1.13",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/4Vno77MY"
+  },
+  {
+   "nombre": "[Let's Do] Brewery",
+   "version": "2.1.14",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/b7NV2plI"
+  },
+  {
+   "nombre": "[Let's Do] Candlelight",
+   "version": "2.1.16",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/qwbArkQk"
+  },
+  {
+   "nombre": "[Let's Do] Farm & Charm",
+   "version": "1.1.30",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/HJetCzWo"
+  },
+  {
+   "nombre": "[Let's Do] Foundation",
+   "version": "1.1.0",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/fUmGbGfK"
+  },
+  {
+   "nombre": "[Let's Do] Furniture",
+   "version": "1.1.10",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/3JQDJrYW"
+  },
+  {
+   "nombre": "[Let's Do] Hearth & Timber",
+   "version": "1.0.5",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/paO4gjmE"
+  },
+  {
+   "nombre": "[Let's Do] HerbalBrews",
+   "version": "1.1.4",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/Eh11TaTm"
+  },
+  {
+   "nombre": "[Let's Do] Lili's Lucky Lures",
+   "version": "1.1.6",
+   "autores": [
+    "satisfy",
+    "MissLilitu"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/DMDVFZSF"
+  },
+  {
+   "nombre": "[Let's Do] LilisPottery",
+   "version": "1.0.3",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/sHiqiJIU"
+  },
+  {
+   "nombre": "[Let's Do] Meadow",
+   "version": "1.4.11",
+   "autores": [
+    "satisfy",
+    "Jason13Official"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/ra7o6Sl7"
+  },
+  {
+   "nombre": "[Let's Do] Smoker",
+   "version": "1.0.3",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/j6CTL5tN"
+  },
+  {
+   "nombre": "[Let's Do] Vinery",
+   "version": "1.5.6",
+   "autores": [
+    "satisfy"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/1DWmBJVA"
+  },
+  {
+   "nombre": "[Let's Do] Wilder Nature",
+   "version": "1.1.8",
+   "autores": [
+    "satisfy",
+    "Jason13Official"
+   ],
+   "licencia": "Propia del autor",
+   "url": "https://modrinth.com/project/AAiRU4aQ"
   },
   {
    "nombre": "Lithium",
-   "version": "mc1.21.1-0.15.4-fabric",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/lithium"
+   "version": "0.15.4",
+   "autores": [
+    "JellySquid",
+    "2No2Name"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/gvQqBUqZ"
   },
   {
    "nombre": "Lithostitched",
-   "version": "1.8.1-fabric-21.1",
+   "version": "1.8.1",
+   "autores": [
+    "Apollo"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/lithostitched"
+   "url": "https://modrinth.com/project/XaDC71GB"
   },
   {
    "nombre": "Lootr",
-   "version": "1.21.1-1.11.38.127",
+   "version": "1.11.38.127",
+   "autores": [
+    "Noobanidus",
+    "ZestyBlaze",
+    "embeddedt"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/lootr"
+   "url": "https://modrinth.com/project/EltpO5cN"
   },
   {
-   "nombre": "Lootrmon: Lootr & Cobblemon Gilded Chest Compatibility",
+   "nombre": "Lootr & Cobblemon Compatibility",
    "version": "0.0.0.3",
+   "autores": [
+    "Noobanidus"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/lootrmon"
-  },
-  {
-   "nombre": "Macaw's Holidays",
-   "version": "1.1.2",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/macaws-holidays"
+   "url": "https://modrinth.com/project/ywwXJDli"
   },
   {
    "nombre": "Macaw's Roofs",
    "version": "2.3.2",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/macaws-roofs"
+   "autores": [
+    "SketchMacaw"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/B8jaH3P1"
   },
   {
    "nombre": "MaLiLib",
    "version": "0.21.10",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/malilib"
+   "autores": [
+    "masa"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/GcWjdA9I"
   },
   {
    "nombre": "Melody",
-   "version": "1.0.10-1.21-fabric",
+   "version": "1.0.10_MC_",
+   "autores": [
+    "Keksuccino"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/melody"
+   "url": "https://modrinth.com/project/CVT4pFB2"
+  },
+  {
+   "nombre": "MLUM 20.41",
+   "version": "20.41",
+   "autores": [
+    "Autor no indicado en el mod"
+   ],
+   "licencia": "Unlicense",
+   "url": "https://modrinth.com/project/LcFlXgq6"
   },
   {
    "nombre": "Mod Menu",
    "version": "11.0.5",
+   "autores": [
+    "Prospector",
+    "haykam821",
+    "TerraformersMC"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/modmenu"
+   "url": "https://modrinth.com/project/mOgUt4GM"
   },
   {
    "nombre": "ModernFix",
-   "version": "5.25.1+mc1.21.1",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/modernfix"
+   "version": "5.25.1",
+   "autores": [
+    "embeddedt"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/nmDcB62a"
   },
   {
    "nombre": "Moonlight Lib",
-   "version": "1.21.1-3.8.3",
-   "licencia": "LGPL with additional dependency clause",
-   "url": "https://modrinth.com/mod/moonlight"
+   "version": "3.8.3",
+   "autores": [
+    "MehVahdJukaar"
+   ],
+   "licencia": "Supplementaries Team License v.1.5",
+   "url": "https://modrinth.com/project/twkfQtEc"
   },
   {
    "nombre": "MoreCobblemonTweaks",
-   "version": "1.3.6-fabric",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/more-cobblemon-tweaks"
+   "version": "1.3.6",
+   "autores": [
+    "JustAHuman"
+   ],
+   "licencia": "GPL 3.0",
+   "url": "https://modrinth.com/project/5KWlJ2HC"
   },
   {
    "nombre": "MossyLib",
-   "version": "1.6.0+1.21.1+fabric",
-   "licencia": "CC BY ND 4.0",
-   "url": "https://modrinth.com/mod/mossylib"
+   "version": "1.6.0",
+   "autores": [
+    "LopyMine"
+   ],
+   "licencia": "CC BY-ND 4.0",
+   "url": "https://modrinth.com/project/ffLDUGbm"
   },
   {
    "nombre": "Mouse Tweaks",
-   "version": "1.21-2.26-fabric",
-   "licencia": "BSD 3 Clause",
-   "url": "https://modrinth.com/mod/mouse-tweaks"
+   "version": "2.26",
+   "autores": [
+    "Ivan Molodetskikh (YaLTeR)"
+   ],
+   "licencia": "BSD 3-Clause",
+   "url": "https://modrinth.com/project/aC3cM3Vq"
   },
   {
-   "nombre": "Necronomicon API",
-   "version": "1.6.0+1.21",
+   "nombre": "Necronomicon",
+   "version": "1.6.0",
+   "autores": [
+    "ElocinDev"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/necronomicon"
+   "url": "https://modrinth.com/project/P1Kv5EAO"
   },
   {
    "nombre": "No Chat Reports",
-   "version": "Fabric-1.21.1-v2.9.1",
+   "version": "2.9.1",
+   "autores": [
+    "Aizistral"
+   ],
    "licencia": "WTFPL",
-   "url": "https://modrinth.com/mod/no-chat-reports"
+   "url": "https://modrinth.com/project/qQyHxfxd"
   },
   {
-   "nombre": "Not Enough Animations",
+   "nombre": "NotEnoughAnimations",
    "version": "1.12.7",
+   "autores": [
+    "tr7zw"
+   ],
    "licencia": "tr7zw Protective License",
-   "url": "https://modrinth.com/mod/not-enough-animations"
+   "url": "https://modrinth.com/project/MPCX6s5C"
+  },
+  {
+   "nombre": "OctoLib",
+   "version": "0.6.3.2",
+   "autores": [
+    "OctoStudios"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/RH2KUdKJ"
   },
   {
    "nombre": "Open Parties and Claims",
-   "version": "fabric-1.21.1-0.33.0",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/open-parties-and-claims"
+   "version": "0.34.1",
+   "autores": [
+    "Xaero96",
+    "other contributors"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/gF3BGWvG"
   },
   {
    "nombre": "OS Cobblemon Library",
    "version": "1.5.2",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/os-cobblemon-library"
+   "autores": [
+    "LevelsFR"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/8hdkMUPs"
   },
   {
-   "nombre": "oωo (owo-lib)",
-   "version": "0.12.15.4+1.21",
+   "nombre": "oωo",
+   "version": "0.12.15.4",
+   "autores": [
+    "glisco"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/owo-lib"
+   "url": "https://modrinth.com/project/ccKDOlHs"
   },
   {
    "nombre": "Packed Packs",
-   "version": "2.4.0+1.21.1",
+   "version": "2.4.0",
+   "autores": [
+    "fishstiz"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/packed-packs"
+   "url": "https://modrinth.com/project/8Pq6Exn2"
   },
   {
    "nombre": "Packet Fixer",
    "version": "3.3.1",
+   "autores": [
+    "TonimatasDEV"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/packet-fixer"
-  },
-  {
-   "nombre": "Particle Rain",
-   "version": "v4.0.3+1.21.1-fabric",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/particle-rain"
+   "url": "https://modrinth.com/project/c7m1mi73"
   },
   {
    "nombre": "Paxi",
-   "version": "1.21.1-Fabric-5.1.3",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/project/paxi"
+   "version": "5.1.3",
+   "autores": [
+    "YUNGNICKYOUNG"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/CU0PAyzb"
   },
   {
-   "nombre": "playerAnimator",
-   "version": "2.0.4+1.21.1-fabric",
+   "nombre": "Placeholder API",
+   "version": "2.4.2",
+   "autores": [
+    "Patbox"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/eXts2L7r"
+  },
+  {
+   "nombre": "Player Animator",
+   "version": "2.0.4",
+   "autores": [
+    "KosmX"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/playeranimator"
+   "url": "https://modrinth.com/project/gedNE4y2"
   },
   {
-   "nombre": "Pokebelt [Cobblemon]",
+   "nombre": "Pokebelt",
    "version": "0.1.6",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/pokebelt-cobblemon"
-  },
-  {
-   "nombre": "PokeBike [Cobblemon & Pixelmon Addon]",
-   "version": "4.0",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/pokebike"
+   "autores": [
+    "Dawhat"
+   ],
+   "licencia": "CC0 1.0",
+   "url": "https://modrinth.com/project/kgst0RnJ"
   },
   {
    "nombre": "Pokeblocks",
-   "version": "1.5.0-1.21.1",
-   "licencia": "CC BY NC 4.0",
-   "url": "https://modrinth.com/mod/pokeblocks"
+   "version": "1.5.0",
+   "autores": [
+    "MrShawn"
+   ],
+   "licencia": "CC BY-NC 4.0",
+   "url": "https://modrinth.com/project/hnOfcjSq"
   },
   {
-   "nombre": "Presence Footsteps",
-   "version": "1.11.2",
-   "licencia": "Polyform Shield 1.0",
-   "url": "https://modrinth.com/project/presence-footsteps"
-  },
-  {
-   "nombre": "Prickle",
+   "nombre": "PrickleMC",
    "version": "21.1.11",
-   "licencia": "LGPL 2.1 only",
-   "url": "https://modrinth.com/mod/prickle"
+   "autores": [
+    "Darkhax"
+   ],
+   "licencia": "LGPL 2.1",
+   "url": "https://modrinth.com/project/aaRl8GiW"
   },
   {
    "nombre": "Prism",
    "version": "1.0.11",
-   "licencia": "CC BY NC ND 4.0",
-   "url": "https://modrinth.com/mod/prism-lib"
+   "autores": [
+    "Grend"
+   ],
+   "licencia": "CC BY-NC-ND 4.0",
+   "url": "https://modrinth.com/project/1OE8wbN0"
   },
   {
-   "nombre": "Punchy!",
+   "nombre": "Punchy",
    "version": "3.2b",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/punchy-fpa"
+   "autores": [
+    "Punchy"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/8aoMKplv"
   },
   {
    "nombre": "Puzzles Lib",
    "version": "21.1.66",
+   "autores": [
+    "Fuzs"
+   ],
    "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/puzzles-lib"
+   "url": "https://modrinth.com/project/QAGBst4M"
   },
   {
-   "nombre": "quick pack",
-   "version": "fabric-1.5.1+1.21.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/quick-pack"
+   "nombre": "quick-pack",
+   "version": "1.5.1",
+   "autores": [
+    "Drex"
+   ],
+   "licencia": "GPL 3.0",
+   "url": "https://modrinth.com/project/pSISfJ4O"
   },
   {
    "nombre": "Radical Cobblemon Trainers",
-   "version": "0.19.2-beta",
-   "licencia": "MCOML",
-   "url": "https://modrinth.com/mod/rctmod"
+   "version": "0.19.2",
+   "autores": [
+    "HDainester"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/lRwTUnD7"
   },
   {
    "nombre": "Radical Cobblemon Trainers API",
-   "version": "0.16.2-beta",
-   "licencia": "MCOML",
-   "url": "https://modrinth.com/mod/rctapi"
+   "version": "0.16.2",
+   "autores": [
+    "HDainester"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/CBfM2yw7"
   },
   {
    "nombre": "Reese's Sodium Options",
-   "version": "mc1.21.1-2.2.4+fabric",
+   "version": "2.2.4",
+   "autores": [
+    "FlashyReese"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/reeses-sodium-options"
+   "url": "https://modrinth.com/project/Bh37bMuy"
   },
   {
    "nombre": "Resourceful Lib",
    "version": "3.0.12",
+   "autores": [
+    "ThatGravyBoat",
+    "Epic_Oreo"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/resourceful-lib"
+   "url": "https://modrinth.com/project/G1hIVOrD"
+  },
+  {
+   "nombre": "Rustling Spots",
+   "version": "6.0",
+   "autores": [
+    "OurStory x LevelsFR"
+   ],
+   "licencia": "MPL 2.0",
+   "url": "https://modrinth.com/project/JqMS1LKC"
   },
   {
    "nombre": "SceneBlocks",
    "version": "0.2.5",
+   "autores": [
+    "CobbleKanto Team"
+   ],
    "licencia": "CobbleKanto Project Custom License",
-   "url": "https://modrinth.com/mod/sceneblocks",
-   "tipo": "Proyecto CobbleKanto · PrimordioCobble / CobbleKanto Team"
+   "url": "https://modrinth.com/project/xjdeFxEb"
   },
   {
    "nombre": "Scholar",
    "version": "1.2.10",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/scholar"
-  },
-  {
-   "nombre": "Scoreboard Overhaul",
-   "version": "1.4.1-mc1.21.0",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/scoreboard-overhaul"
+   "autores": [
+    "mortuusars"
+   ],
+   "licencia": "GPL 3.0",
+   "url": "https://modrinth.com/project/fX4dIQCo"
   },
   {
    "nombre": "Searchables",
    "version": "1.0.2",
+   "autores": [
+    "Jaredlll08"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/searchables"
-  },
-  {
-   "nombre": "ShatterLib | OctoLib",
-   "version": "0.6.3.2+1.21",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/shatterbyte-lib"
+   "url": "https://modrinth.com/project/fuuu3xnx"
   },
   {
    "nombre": "Shoulder Surfing Reloaded",
-   "version": "1.21.1-5.3.1+fabric",
+   "version": "5.3.1",
+   "autores": [
+    "Exopandora"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/shoulder-surfing-reloaded"
+   "url": "https://modrinth.com/project/kepjj2sy"
   },
   {
    "nombre": "Simple Voice Chat",
-   "version": "fabric-1.21.1-2.6.22",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/simple-voice-chat"
+   "version": "2.6.28",
+   "autores": [
+    "Max Henkel"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/9eGKb6K1"
   },
   {
    "nombre": "Sodium",
-   "version": "mc1.21.1-0.8.13-fabric",
-   "licencia": "Polyform Shield 1.0.0",
-   "url": "https://modrinth.com/mod/sodium"
+   "version": "0.8.15",
+   "autores": [
+    "JellySquid (jellysquid3)"
+   ],
+   "licencia": "Polyform-Shield-1.0.0",
+   "url": "https://modrinth.com/project/AANobbMI"
   },
   {
    "nombre": "Sodium Extra",
-   "version": "mc1.21.1-0.9.5+fabric",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/sodium-extra"
+   "version": "0.9.5",
+   "autores": [
+    "FlashyReese"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/PtjYWJkn"
   },
   {
-   "nombre": "Sound Physics Remastered",
-   "version": "1.5.2",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/project/sound-physics-remastered"
-  },
-  {
-   "nombre": "spark",
-   "version": "1.10.109-fabric",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/spark"
+   "nombre": "Spawn Notification",
+   "version": "1.8.4",
+   "autores": [
+    "timinc aka Timothy Metcalfe"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/LPuJjiQz"
   },
   {
    "nombre": "Stoneworks",
-   "version": "v21.1.0-1.21.1-Fabric",
+   "version": "21.1.0",
+   "autores": [
+    "Fuzs"
+   ],
    "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/stoneworks"
-  },
-  {
-   "nombre": "Subtle Effects",
-   "version": "1.15.2-hotfix.1",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/subtle-effects"
+   "url": "https://modrinth.com/project/FzyTKtVF"
   },
   {
    "nombre": "Supplementaries",
-   "version": "1.21.1-4.1.2",
-   "licencia": "Supplementaries Team License",
-   "url": "https://modrinth.com/mod/supplementaries"
+   "version": "4.1.2",
+   "autores": [
+    "MehVahdJukaar",
+    "Plantkillable"
+   ],
+   "licencia": "Supplementaries Team License v.1.5",
+   "url": "https://modrinth.com/project/fFEIiSDQ"
   },
   {
-   "nombre": "Text Placeholder API",
-   "version": "2.4.2+1.21",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/placeholder-api"
+   "nombre": "Terracotta Stairs",
+   "version": "1.1",
+   "autores": [
+    "RobinsPlaza"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/K7vp8WNo"
   },
   {
-   "nombre": "TMCraft",
-   "version": "1.4.19+1.8.4",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/tmcraft"
+   "nombre": "Tim Core",
+   "version": "1.8.4",
+   "autores": [
+    "timinc aka Timothy Metcalfe"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/lVP9aUaY"
   },
   {
-   "nombre": "Traveler's Backpack",
-   "version": "1.21.1-10.1.40",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/travelersbackpack"
+   "nombre": "TM Craft",
+   "version": "1.4.19",
+   "autores": [
+    "KiwiFlavoredApollo"
+   ],
+   "licencia": "GPL 3.0",
+   "url": "https://modrinth.com/project/HU6mkUZs"
   },
   {
    "nombre": "Traveler's Titles",
-   "version": "1.21.1-Fabric-5.1.3",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/travelers-titles"
+   "version": "5.1.3",
+   "autores": [
+    "YUNGNICKYOUNG"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/JtifUr64"
   },
   {
    "nombre": "Trinkets",
    "version": "3.10.0",
+   "autores": [
+    "Emi",
+    "C4"
+   ],
    "licencia": "MIT",
-   "url": "https://modrinth.com/mod/trinkets"
-  },
-  {
-   "nombre": "Visuality",
-   "version": "0.7.7+1.21",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/visuality"
-  },
-  {
-   "nombre": "Wakes",
-   "version": "0.4.1+1.21.1",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/wakes"
-  },
-  {
-   "nombre": "Wavey Capes",
-   "version": "1.11.3",
-   "licencia": "tr7zw Protective License",
-   "url": "https://modrinth.com/project/wavey-capes"
-  },
-  {
-   "nombre": "Waystones",
-   "version": "21.1.47+fabric-1.21.1",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/waystones"
-  },
-  {
-   "nombre": "WorldEdit",
-   "version": "7.3.8",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/worldedit"
+   "url": "https://modrinth.com/project/5aaWibi9"
   },
   {
    "nombre": "Xaero's Minimap",
-   "version": "fabric-1.21.1-26.6.0",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/xaeros-minimap"
+   "version": "26.6.0",
+   "autores": [
+    "xaero96"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/1bokaNcj"
   },
   {
    "nombre": "Xaero's World Map",
-   "version": "fabric-1.21.1-1.47.0",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/xaeros-world-map"
+   "version": "1.47.0",
+   "autores": [
+    "xaero96"
+   ],
+   "licencia": "Todos los derechos reservados",
+   "url": "https://modrinth.com/project/NcUtCpym"
   },
   {
-   "nombre": "YetAnotherConfigLib (YACL)",
-   "version": "3.8.2+1.21.1-fabric",
-   "licencia": "LGPL 3.0 or later",
-   "url": "https://modrinth.com/mod/yacl"
+   "nombre": "YetAnotherConfigLib",
+   "version": "3.8.2",
+   "autores": [
+    "isXander"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/1eAoo2KR"
   },
   {
    "nombre": "YUNG's API",
-   "version": "1.21.1-Fabric-5.1.9",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/yungs-api"
-  },
-  {
-   "nombre": "【Cobblemon】BadgeBox",
-   "version": "1.3.0",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblemon-badgebox"
-  },
-  {
-   "nombre": "Altered Pokemon",
-   "tipo": "Datapack y texturas",
-   "licencia": "Todos los derechos reservados",
-   "url": "https://modrinth.com/project/altered-pokemon"
-  },
-  {
-   "nombre": "Fire Fits for Fire Cats",
-   "tipo": "Datapack y texturas",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/fire-fits-for-fire-cats-cobblemon-costume-pack"
-  },
-  {
-   "nombre": "Metroids for Cobblemon",
-   "tipo": "Datapack y texturas",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/metroids-for-cobblemon"
-  },
-  {
-   "nombre": "Lobby japonés (kubj)",
-   "tipo": "Construcción del lobby",
-   "licencia": "Gratuito",
-   "url": ""
-  },
-  {
-   "nombre": "Cottagecore Lobby",
-   "tipo": "Construcción en la Región de Quanta",
-   "licencia": "Gratuito",
-   "url": ""
-  },
-  {
-   "nombre": "NanoLimbo",
-   "tipo": "Sala de login",
-   "licencia": "GPL-3.0",
-   "url": "https://github.com/Nan1t/NanoLimbo"
-  },
-  {
-   "nombre": "LibreLoginProd",
-   "tipo": "Login del proxy",
-   "licencia": "Mozilla Public License 2.0",
-   "url": "https://modrinth.com/plugin/libreloginprod"
-  },
-  {
-   "nombre": "LibertyBans",
-   "tipo": "Sanciones de la red",
-   "licencia": "AGPL-3.0",
-   "url": "https://modrinth.com/plugin/libertybans"
-  },
-  {
-   "nombre": "Cobblemon Smartphone",
-   "tipo": "Móvil Rotom",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemon-smartphone"
-  },
-  {
-   "nombre": "Cobblemon Arena",
-   "tipo": "Combates competitivos",
-   "licencia": "Todos los derechos reservados",
-   "url": "https://modrinth.com/mod/cobblemon-arena"
+   "version": "5.1.9",
+   "autores": [
+    "YUNGNICKYOUNG"
+   ],
+   "licencia": "LGPL 3.0",
+   "url": "https://modrinth.com/project/Ua7DFN59"
   }
  ],
  "servidor": [
   {
    "nombre": "Almost Perfect Legendary IVs",
-   "version": "2.0.0",
+   "autores": [
+    "Goonta"
+   ],
    "licencia": "MIT",
    "url": "https://modrinth.com/project/almost-perfect-legendary-ivs"
   },
   {
    "nombre": "AntiXray",
-   "version": "1.4.8+1.21.1",
+   "autores": [
+    "DrexHD"
+   ],
    "licencia": "MIT",
    "url": "https://modrinth.com/mod/anti-xray"
   },
   {
-   "nombre": "B-RTP",
-   "version": "2.1.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/blanketrtp"
+   "nombre": "Blockbench Import Library",
+   "autores": [
+    "tomalbrc"
+   ],
+   "licencia": "Sin comprobar"
   },
   {
    "nombre": "BlueMap",
-   "version": "5.7-fabric",
+   "autores": [
+    "Blue (Lukas Rieger) y colaboradores"
+   ],
    "licencia": "MIT",
    "url": "https://modrinth.com/mod/bluemap"
   },
   {
-   "nombre": "Champions and ZA Movepool Additions (Tectre)",
-   "version": "1.1",
-   "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/project/cobblemon-champions-and-za-movepool-additions"
+   "nombre": "Carpet",
+   "autores": [
+    "gnembon y colaboradores"
+   ],
+   "licencia": "MIT"
+  },
+  {
+   "nombre": "Chunky",
+   "autores": [
+    "pop4959"
+   ],
+   "licencia": "GPL 3.0"
   },
   {
    "nombre": "CobbleBattleRewards",
-   "version": "2.0.7.1",
-   "licencia": "LGPL 3.0 only",
+   "autores": [
+    "Hysocs"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/project/cobblebattlerewards"
   },
   {
    "nombre": "CobbleDaily",
-   "version": "1.0.2",
-   "licencia": "All Rights Reserved",
+   "autores": [
+    "DemoProjects"
+   ],
+   "licencia": "Todos los derechos reservados",
    "url": "https://modrinth.com/mod/cobbledaily"
   },
   {
-   "nombre": "CobbleHunts",
-   "version": "1.1.2",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/project/cobblehunts"
-  },
-  {
    "nombre": "CobbleLibs",
-   "version": "1.0.7",
-   "licencia": "All Rights Reserved",
+   "autores": [
+    "DemoProjects"
+   ],
+   "licencia": "Todos los derechos reservados",
    "url": "https://modrinth.com/mod/cobblelibs"
   },
   {
    "nombre": "Cobblemon - Dex Rewards",
-   "version": "3.2.0-1.8.0",
-   "licencia": "All Rights Reserved",
+   "autores": [
+    "Unariginal"
+   ],
+   "licencia": "Todos los derechos reservados",
    "url": "https://modrinth.com/mod/dex-rewards"
   },
   {
-   "nombre": "Cobblemon GTS",
-   "version": "2.6.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemon-gts"
-  },
-  {
-   "nombre": "Cobblemon Hunt",
-   "version": "1.3.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemon-hunt"
-  },
-  {
    "nombre": "Cobblemon Repel",
-   "version": "1.4",
+   "autores": [
+    "deuli"
+   ],
    "licencia": "Apache 2.0",
    "url": "https://modrinth.com/project/cobblemon-repel"
   },
   {
-   "nombre": "Cobblemon Tim Core",
-   "version": "1.38.0",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/cobblemon-tim-core"
-  },
-  {
-   "nombre": "Cobblemon Wonder Trade(ServerOnly)",
-   "version": "1.0.0",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblemon-wonder-trade-serveronly"
-  },
-  {
-   "nombre": "CobblemonNPCUtils",
-   "version": "1.1.1",
-   "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/cobblemonnpcutils"
-  },
-  {
    "nombre": "CobbleSpawnRegions",
-   "version": "1.0.8",
-   "licencia": "LGPL 3.0 only",
+   "autores": [
+    "Hysocs"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/project/cobblespawnregions"
   },
   {
+   "nombre": "CrossStitch",
+   "autores": [
+    "VelocityPowered"
+   ],
+   "licencia": "MIT"
+  },
+  {
    "nombre": "E-Utils",
-   "version": "1.1.6",
-   "licencia": "LGPL 3.0 only",
+   "autores": [
+    "Hysocs"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/project/e-utils"
   },
   {
-   "nombre": "EasyAuth",
-   "version": "3.5.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/easyauth"
-  },
-  {
    "nombre": "Essential Commands",
-   "version": "0.35.2-mc1.21",
+   "autores": [
+    "John-Paul-R"
+   ],
    "licencia": "MIT",
    "url": "https://modrinth.com/mod/essential-commands"
   },
   {
    "nombre": "EventAntiXray",
-   "version": "1.0.5",
-   "licencia": "LGPL 3.0 only",
+   "autores": [
+    "Hysocs"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/project/eventantixray"
   },
   {
-   "nombre": "fabric-permissions-api",
-   "version": "0.3.1",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/fabric-permissions-api"
+   "nombre": "FabricProxy-Lite",
+   "autores": [
+    "OKTW Network"
+   ],
+   "licencia": "MIT"
   },
   {
    "nombre": "GooeyLibs",
-   "version": "3.1.1-Fabric",
-   "licencia": "LGPL 3.0 or later",
+   "autores": [
+    "NickImpact y landonjw"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/mod/gooeylibs"
   },
   {
+   "nombre": "Impactor",
+   "autores": [
+    "NickImpact"
+   ],
+   "licencia": "MIT"
+  },
+  {
    "nombre": "Inventory Menu",
-   "version": "1.0.8",
-   "licencia": "LGPL 3.0 or later",
+   "autores": [
+    "InfinityI"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/project/inventory-menu"
   },
   {
    "nombre": "Ledger",
-   "version": "1.3.5",
-   "licencia": "LGPL 3.0 only",
+   "autores": [
+    "Potatoboy9999 y colaboradores"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/mod/ledger"
   },
   {
    "nombre": "LuckPerms",
-   "version": "v5.4.140-fabric",
+   "autores": [
+    "Luck"
+   ],
    "licencia": "MIT",
    "url": "https://modrinth.com/mod/luckperms"
   },
   {
    "nombre": "NoMonsInMyWorld",
-   "version": "1.0.3",
+   "autores": [
+    "Hysocs"
+   ],
    "licencia": "MIT",
    "url": "https://modrinth.com/project/nomonsinmyworld"
   },
   {
-   "nombre": "Pebble's Crate",
-   "version": "1.1.1-1.21.1",
-   "licencia": "CC0 1.0",
-   "url": "https://modrinth.com/mod/pebbles-crate"
+   "nombre": "Polymer",
+   "autores": [
+    "Patbox"
+   ],
+   "licencia": "LGPL 3.0"
   },
   {
    "nombre": "QOL Mega Showdown Recipes",
-   "version": "1.0.0",
+   "autores": [
+    "AioTheFuecoco"
+   ],
    "licencia": "Todos los derechos reservados",
    "url": "https://modrinth.com/project/qol-mega-showdown-recipes"
   },
   {
-   "nombre": "Quantum Net (propio)",
-   "licencia": "Quantum Network"
-  },
-  {
    "nombre": "ServerCore",
-   "version": "1.5.19+1.21.1",
+   "autores": [
+    "Wesley1808"
+   ],
    "licencia": "MIT",
    "url": "https://modrinth.com/mod/servercore"
   },
   {
-   "nombre": "ShadowCrates",
-   "version": "2.3",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/shadowcrates"
-  },
-  {
-   "nombre": "SkiesCrates",
-   "version": "1.0.5",
-   "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/mod/skiescrates"
+   "nombre": "spark",
+   "autores": [
+    "Luck"
+   ],
+   "licencia": "GPL 3.0"
   },
   {
    "nombre": "Styled Chat",
-   "version": "2.6.1+1.21",
-   "licencia": "LGPL 3.0 only",
+   "autores": [
+    "Patbox"
+   ],
+   "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/mod/styled-chat"
   },
   {
-   "nombre": "Styled Player List",
-   "version": "3.5.1+1.21",
-   "licencia": "LGPL 3.0 only",
-   "url": "https://modrinth.com/mod/styledplayerlist"
+   "nombre": "Tebex",
+   "autores": [
+    "Tebex"
+   ],
+   "licencia": "GPL 3.0"
   },
   {
    "nombre": "Textile Backup",
-   "version": "3.1.3-1.21",
-   "licencia": "GPL 3.0 only",
+   "autores": [
+    "Szum123321"
+   ],
+   "licencia": "GPL 3.0",
    "url": "https://modrinth.com/mod/textile_backup"
+  },
+  {
+   "nombre": "Vanilla Permissions",
+   "autores": [
+    "DrexHD"
+   ],
+   "licencia": "MIT"
+  },
+  {
+   "nombre": "WorldEdit",
+   "autores": [
+    "sk89q y EngineHub"
+   ],
+   "licencia": "GPL 3.0"
   }
  ],
  "paquetes": [
+  {
+   "nombre": "Skins de NPC",
+   "autores": [
+    "WildBamaBoy y colaboradores de Minecraft Comes Alive"
+   ],
+   "licencia": "GPL 3.0",
+   "url": "https://github.com/WildBamaBoy/minecraft-comes-alive"
+  },
+  {
+   "nombre": "Moto voladora «Skimmer Hoverbike»",
+   "autores": [
+    "@yair"
+   ],
+   "licencia": "CC BY 4.0",
+   "url": "https://blockbenchworkshop.com/model/yair/skimmer-hoverbike"
+  },
+  {
+   "nombre": "Quantum Core: modelo «Spilit»",
+   "autores": [
+    "fukuda1320"
+   ],
+   "licencia": "CC BY-SA 4.0"
+  },
+  {
+   "nombre": "17 mascotas del Nexo: osos, panda, zorro, koala, rana, cupcake, boba tea y demás; más la fresa y la dona",
+   "autores": [
+    "@yair"
+   ],
+   "licencia": "CC BY"
+  },
+  {
+   "nombre": "9 mascotas de plantas (lanzaguisantes, girasol, nuez…)",
+   "autores": [
+    "@polyjo"
+   ],
+   "licencia": "CC BY-NC"
+  },
+  {
+   "nombre": "Texturas de las cartas TCG",
+   "autores": [
+    "SorEscopeta"
+   ],
+   "licencia": "CC BY-NC 3.0",
+   "url": "https://modrinth.com/project/cobbletcg-resourcepack4"
+  },
+  {
+   "nombre": "Modelos de Rattata, Emolga y Clodsire",
+   "autores": [
+    "The Cobblemon Team"
+   ],
+   "licencia": "Creative Commons no comercial",
+   "url": "https://cobblemon.com"
+  },
+  {
+   "nombre": "Seavls Bizarremons",
+   "autores": [
+    "Seavl"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/datapack/cobblemon-seavls-bizarremons"
+  },
+  {
+   "nombre": "Gulpin y Swalot (MundialMons ReaniPack)",
+   "autores": [
+    "alexiocraft"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/datapack/ubCG349l"
+  },
+  {
+   "nombre": "Oranguru y Passimian (Monkeymons)",
+   "autores": [
+    "bonanca"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/datapack/monkeymons"
+  },
+  {
+   "nombre": "CobblemonMoreCosmetics",
+   "autores": [
+    "Archaeusdev"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/cobblemonmorecosmetics"
+  },
+  {
+   "nombre": "GG&T Fakemon Pack",
+   "autores": [
+    "gingledoof0 y Duskgusting"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/ggt-pack"
+  },
+  {
+   "nombre": "Poké Costume",
+   "autores": [
+    "RedRibbonz"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/poke-costume"
+  },
+  {
+   "nombre": "Winterglide's Extra Animations",
+   "autores": [
+    "Winterglide"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/winterglides-extra-animations-cobblemon"
+  },
+  {
+   "nombre": "Vivillon Pride Patterns",
+   "autores": [
+    "DoctorWafflePhD, FrankTheFarmer, dhi_holo, SilverBerr1, Hiroku y HexeChroma"
+   ],
+   "licencia": "MPL 2.0",
+   "url": "https://modrinth.com/project/vivillon-pride-patterns"
+  },
+  {
+   "nombre": "Xadok's Megas",
+   "autores": [
+    "Xadok"
+   ],
+   "licencia": "CC BY 4.0",
+   "url": "https://modrinth.com/project/xadoks-megas"
+  },
+  {
+   "nombre": "CobbledStops",
+   "autores": [
+    "Quim201"
+   ],
+   "licencia": "CC BY 4.0",
+   "url": "https://modrinth.com/project/cobbledstops"
+  },
+  {
+   "nombre": "Cobblemon - Legendary (estructuras)",
+   "autores": [
+    "theblindbandit6"
+   ],
+   "licencia": "MIT",
+   "url": "https://modrinth.com/project/cobblemon-legendary"
+  },
+  {
+   "nombre": "Celebi y Jirachi (MissingMons)",
+   "autores": [
+    "RedRibbonz"
+   ],
+   "licencia": "Missingmon Asset Use License",
+   "url": "https://modrinth.com/datapack/missingmons-cobblemon"
+  },
+  {
+   "nombre": "Victini (Liberty Garden)",
+   "autores": [
+    "Lvnatics"
+   ],
+   "licencia": "Lvnatics General License",
+   "url": "https://modrinth.com/datapack/liberty-garden"
+  },
+  {
+   "nombre": "APS Trophies",
+   "autores": [
+    "Leclowndu93150"
+   ],
+   "licencia": "MIT"
+  },
+  {
+   "nombre": "Dochi's Cobblemon Editor",
+   "autores": [
+    "hodu3"
+   ],
+   "licencia": "MIT"
+  },
+  {
+   "nombre": "Dochi's RPG Maker",
+   "autores": [
+    "Great_dochi"
+   ],
+   "licencia": "MIT"
+  },
+  {
+   "nombre": "Energy",
+   "autores": [
+    "Team Reborn y modmuss50"
+   ],
+   "licencia": "MIT"
+  },
+  {
+   "nombre": "Framework",
+   "autores": [
+    "MrCrayfish"
+   ],
+   "licencia": "LGPL 2.1"
+  },
+  {
+   "nombre": "QuantumPad: emulador mGBA",
+   "autores": [
+    "endrift y colaboradores"
+   ],
+   "licencia": "MPL 2.0",
+   "url": "https://github.com/mgba-emu/mgba"
+  },
+  {
+   "nombre": "QuantumPad: coffee-gb",
+   "autores": [
+    "Tomasz Rękawek"
+   ],
+   "licencia": "MIT",
+   "url": "https://github.com/trekawek/coffee-gb"
+  },
+  {
+   "nombre": "QuantumPad: Pokémon Showdown",
+   "autores": [
+    "Guangcong Luo y colaboradores"
+   ],
+   "licencia": "MIT",
+   "url": "https://github.com/smogon/pokemon-showdown"
+  },
+  {
+   "nombre": "QuantumPad: sqlite-jdbc",
+   "autores": [
+    "Taro L. Saito y colaboradores"
+   ],
+   "licencia": "Apache 2.0",
+   "url": "https://github.com/xerial/sqlite-jdbc"
+  },
+  {
+   "nombre": "Fuentes Cinzel y Nunito",
+   "autores": [
+    "The Cinzel Project Authors y The Nunito Project Authors"
+   ],
+   "licencia": "SIL OFL 1.1",
+   "url": "https://fonts.google.com"
+  },
+  {
+   "nombre": "Fuentes Chakra Petch y Manrope (launcher)",
+   "autores": [
+    "Cadson Demak y Mikhail Sharanda"
+   ],
+   "licencia": "SIL OFL 1.1",
+   "url": "https://fonts.google.com"
+  },
+  {
+   "nombre": "Electron, electron-updater, three.js y skinview3d (launcher)",
+   "autores": [
+    "OpenJS Foundation, electron-userland, three.js authors y bs-community"
+   ],
+   "licencia": "MIT",
+   "url": "https://www.electronjs.org"
+  },
   {
    "nombre": "Animated Items",
    "tipo": "Paquete de texturas",
    "licencia": "Licencia del autor (ver página)",
    "url": "https://modrinth.com/project/uBBepXuH"
-  },
-  {
-   "nombre": "CobbledStops (Quim201)",
-   "tipo": "Datapack",
-   "licencia": "CC BY 4.0",
-   "url": "https://modrinth.com/project/cobbledstops"
-  },
-  {
-   "nombre": "Cobblemon - Legendary",
-   "tipo": "Datapack (estructuras)",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/cobblemon-legendary"
   },
   {
    "nombre": "Cobblemon Bonus Variants",
@@ -1426,12 +2163,6 @@
    "url": "https://modrinth.com/project/extra-paradox-mons"
   },
   {
-   "nombre": "CobblemonMoreCosmetics",
-   "tipo": "Datapack y texturas",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/cobblemonmorecosmetics"
-  },
-  {
    "nombre": "Complementary Shaders – Reimagined",
    "tipo": "Shader",
    "licencia": "Licencia del autor (ver página)",
@@ -1456,22 +2187,10 @@
    "url": "https://modrinth.com/project/TAIMVZCL"
   },
   {
-   "nombre": "GG&T Fakemon Pack",
-   "tipo": "Datapack y texturas",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/ggt-pack"
-  },
-  {
    "nombre": "Immersive Interfaces",
    "tipo": "Paquete de texturas",
    "licencia": "Licencia del autor (ver página)",
    "url": "https://modrinth.com/project/3sV1gvyJ"
-  },
-  {
-   "nombre": "Insignias de rango Quantum",
-   "tipo": "Fuente del paquete QuantumMenus",
-   "licencia": "Quantum Network",
-   "url": ""
   },
   {
    "nombre": "Pokopia Cosmetic Forms (Beezy)",
@@ -1480,46 +2199,10 @@
    "url": "https://modrinth.com/project/pokopia"
   },
   {
-   "nombre": "Poké Costume",
-   "tipo": "Datapack y texturas",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/poke-costume"
-  },
-  {
    "nombre": "Qrafty's Capitalized Font",
    "tipo": "Paquete de texturas",
    "licencia": "Licencia del autor (ver página)",
    "url": "https://modrinth.com/project/FA4ebMMU"
-  },
-  {
-   "nombre": "Seavls Bizarremons",
-   "tipo": "Datapack y texturas",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/cobblemon-seavls-bizarremons"
-  },
-  {
-   "nombre": "Vivillon Pride Patterns",
-   "tipo": "Datapack y texturas",
-   "licencia": "MPL 2.0",
-   "url": "https://modrinth.com/project/vivillon-pride-patterns"
-  },
-  {
-   "nombre": "Winterglide's Extra Animations",
-   "tipo": "Datapack y texturas",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/winterglides-extra-animations-cobblemon"
-  },
-  {
-   "nombre": "Xadok's Megas",
-   "tipo": "Datapack y texturas",
-   "licencia": "CC BY 4.0",
-   "url": "https://modrinth.com/project/xadoks-megas"
-  },
-  {
-   "nombre": "CobbleTCG ResourcePacks (SorEscopeta), reunidas y recomprimidas sin pérdida",
-   "tipo": "Paquete de texturas",
-   "licencia": "CC BY-NC 3.0",
-   "url": "https://www.curseforge.com/minecraft/texture-packs/cobbletcg-resourcepack4"
   }
  ],
  "launcher": [
