@@ -1,22 +1,24 @@
 {
   "noticias": [
     {
-      "titulo": "Inscripciones abiertas",
-      "fecha": "2026-10-20",
+      "titulo": "Quantum Launcher Alpha 2.6.0",
+      "fecha": "2026-12-25",
       "destacada": true,
-      "texto": "Apúntate en el canal #inscripciones del Discord antes del 30 de octubre.",
+      "texto": "Estrenamos la nueva identidad oficial de Quantum Launcher, almacenamiento seguro de credenciales, descargas con reanudación y cancelación, diagnóstico integrado y soporte para rollback del modpack.",
+      "enlace": "https://quantum-web-kohl.vercel.app/descargas",
+      "textoEnlace": "Ver descargas"
+    },
+    {
+      "titulo": "Quantum Network 0.9.6 (Cobblemon 1.21.1)",
+      "fecha": "2026-12-25",
+      "texto": "El launcher instala automáticamente Java 21, Minecraft 1.21.1, Fabric 0.20.1 y todos los mods de la región de Quanta. Solo inicia sesión y pulsa Jugar."
+    },
+    {
+      "titulo": "Soporte y comunidad",
+      "fecha": "2026-12-25",
+      "texto": "Únete a nuestro Discord oficial para soporte técnico, torneos y novedades de la comunidad.",
       "enlace": "https://discord.gg/srGGsHJug8",
       "textoEnlace": "Ir al Discord"
-    },
-    {
-      "titulo": "Nuevo launcher del evento",
-      "fecha": "2026-10-20",
-      "texto": "Ya no hace falta TLauncher ni copiar carpetas: descarga el Quantum Launcher, entra con tu cuenta y pulsa Jugar. Instala Java, Minecraft 1.21.8, Fabric y todos los mods solo."
-    },
-    {
-      "titulo": "Modpack 3.4.7",
-      "fecha": "2026-10-16",
-      "texto": "Versión actual del modpack. Si eres no premium, la primera vez escribe /register <contraseña> <contraseña> en el servidor."
     }
   ]
 }

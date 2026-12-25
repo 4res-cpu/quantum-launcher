@@ -47,7 +47,7 @@ function perfilAuto(hw) {
 function optionsTxt(perfilId, base = {}) {
   const p = PERFILES[perfilId] || PERFILES.medio;
   const o = {
-    version: 4440, // DataVersion de 1.21.8
+    version: 3955, // DataVersion de Minecraft 1.21.1
     lang: base.lang || 'es_es',
     renderDistance: p.renderDistance,
     simulationDistance: p.simulationDistance,

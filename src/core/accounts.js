@@ -1,9 +1,11 @@
 'use strict';
 // Cuentas: premium (Microsoft → Xbox Live → XSTS → Minecraft Services) y no premium (offline).
+// Almacenamiento seguro fail-closed: nunca persiste tokens en texto plano.
 const fsp = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
 const http = require('./http');
+const { redactSecrets } = require('./security');
 
 const DEFAULT_AUTH = {
   authorize: 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize',
@@ -76,7 +78,7 @@ function explicar(e, paso) {
     if (paso === 'token' && b.error) return new Error('No se pudo iniciar sesión. Inténtalo de nuevo.');
     if (e.status === 429) return new Error('Demasiados intentos. Espera un minuto.');
   }
-  return e;
+  return new Error(redactSecrets(e?.message || 'Error de autenticación.'));
 }
 
 async function step(paso, fn) { try { return await fn(); } catch (e) { throw explicar(e, paso); } }
@@ -118,7 +120,6 @@ async function canjearCodigo({ code, verifier, clientId, redirectUri, endpoints 
 }
 
 // ---------- Código de dispositivo (se inicia sesión en el navegador normal del PC) ----------
-/** Pide un código: el jugador lo escribe en microsoft.com/link. */
 async function pedirCodigoDispositivo({ clientId, endpoints = {} }) {
   const ep = { ...DEFAULT_AUTH, ...endpoints };
   const r = await http.postForm(ep.devicecode, { client_id: clientId, scope: SCOPE });
@@ -129,7 +130,6 @@ async function pedirCodigoDispositivo({ clientId, endpoints = {} }) {
   };
 }
 
-/** Espera a que el jugador acepte en el navegador y devuelve la cuenta. `cancelado()` corta la espera. */
 async function esperarCodigoDispositivo(dc, { clientId, endpoints = {}, cancelado = () => false }) {
   const ep = { ...DEFAULT_AUTH, ...endpoints };
   let espera = dc.intervalo * 1000;
@@ -145,7 +145,7 @@ async function esperarCodigoDispositivo(dc, { clientId, endpoints = {}, cancelad
       if (err === 'slow_down') { espera += 5000; continue; }
       if (err === 'authorization_declined') throw new Error('Cancelaste el inicio de sesión.');
       if (err === 'expired_token' || err === 'code_expired') break;
-      if (!(e instanceof http.HttpError)) continue;   // sin internet un momento: se sigue esperando
+      if (!(e instanceof http.HttpError)) continue;
       throw explicar(e, 'token');
     }
     const mc = await minecraftDesdeMicrosoft(t.access_token, endpoints);
@@ -167,43 +167,129 @@ async function renovarSiHaceFalta(cuenta, { clientId, endpoints = {} }, force = 
   return { ...cuenta, ...mc, refreshToken: t.refresh_token || cuenta.refreshToken };
 }
 
-// ---------- Almacén de cuentas ----------
-// Los tokens se guardan cifrados con `cipher` (Electron safeStorage → DPAPI en Windows, Llavero en macOS).
+// ---------- Almacén de cuentas (fail-closed) ----------
+// Los tokens se guardan cifrados exclusivamente con `cipher` (Electron safeStorage).
+// Si el almacén seguro no está disponible, se rechaza guardar tokens de Microsoft en texto plano.
 class AccountStore {
-  constructor(file, cipher = { encrypt: (s) => s, decrypt: (s) => s }) {
-    this.file = file; this.cipher = cipher; this.data = { activa: null, cuentas: [] };
+  constructor(file, cipher, { onWarn = () => {} } = {}) {
+    this.file = file;
+    if (!cipher || typeof cipher.encrypt !== 'function' || typeof cipher.decrypt !== 'function') {
+      throw new Error('AccountStore requiere un cifrador seguro.');
+    }
+    this.cipher = cipher;
+    this.onWarn = onWarn;
+    this.data = { activa: null, cuentas: [] };
+  }
+
+  canEncrypt() {
+    if (typeof this.cipher.isAvailable === 'function') return !!this.cipher.isAvailable();
+    return true;
   }
 
   async load() {
-    try { this.data = JSON.parse(await fsp.readFile(this.file, 'utf8')); } catch { /* primera vez */ }
+    try {
+      const parsed = JSON.parse(await fsp.readFile(this.file, 'utf8'));
+      if (parsed && typeof parsed === 'object') this.data = parsed;
+    } catch { /* primera vez */ }
     this.data.cuentas ||= [];
+    await this.migrateLegacyPlaintext();
     return this;
+  }
+
+  /**
+   * Detecta tokens heredados en texto plano (`p:`) de versiones anteriores:
+   * - Si safeStorage está disponible, los re-cifra inmediatamente.
+   * - Si no, los elimina para no conservar secretos sin cifrar (exige nuevo login).
+   */
+  async migrateLegacyPlaintext() {
+    let changed = false;
+    for (const c of this.data.cuentas) {
+      for (const k of ['accessToken', 'refreshToken']) {
+        const val = c[k];
+        if (typeof val !== 'string' || !val) continue;
+        if (val.startsWith('p:')) {
+          const raw = val.slice(2);
+          if (this.canEncrypt()) {
+            try {
+              c[k] = this.cipher.encrypt(raw);
+              changed = true;
+              this.onWarn(`Seguridad: token heredado de ${c.nombre} migrado a almacenamiento cifrado.`);
+            } catch {
+              delete c[k];
+              changed = true;
+              this.onWarn(`Seguridad: no se pudo cifrar token heredado de ${c.nombre}; se eliminó por seguridad.`);
+            }
+          } else {
+            delete c[k];
+            changed = true;
+            this.onWarn(`Seguridad: token heredado en texto plano de ${c.nombre} eliminado (almacenamiento seguro no disponible).`);
+          }
+        }
+      }
+    }
+    if (changed) await this.save();
   }
 
   async save() {
     await fsp.mkdir(path.dirname(this.file), { recursive: true });
-    await fsp.writeFile(`${this.file}.tmp`, JSON.stringify(this.data, null, 1));
-    await fsp.rename(`${this.file}.tmp`, this.file);
+    const tmp = `${this.file}.${process.pid}.tmp`;
+    await fsp.writeFile(tmp, JSON.stringify(this.data, null, 1), { mode: 0o600 });
+    await fsp.rename(tmp, this.file);
+    if (process.platform !== 'win32') {
+      await fsp.chmod(this.file, 0o600).catch(() => {});
+    }
   }
 
   /** Lista sin secretos, para la interfaz. */
   list() {
-    return this.data.cuentas.map(({ id, tipo, nombre, uuid }) => ({ id, tipo, nombre, uuid, activa: id === this.data.activa }));
+    return this.data.cuentas.map(({ id, tipo, nombre, uuid, accessToken, refreshToken }) => ({
+      id, tipo, nombre, uuid, activa: id === this.data.activa,
+      requiereReLogin: tipo === 'microsoft' && !(accessToken || refreshToken),
+    }));
   }
 
   get(id) {
     const c = this.data.cuentas.find((x) => x.id === id);
     if (!c) return null;
     const out = { ...c };
-    for (const k of ['accessToken', 'refreshToken']) if (out[k]) { try { out[k] = this.cipher.decrypt(out[k]); } catch { delete out[k]; } }
+    for (const k of ['accessToken', 'refreshToken']) {
+      if (!out[k]) continue;
+      try {
+        out[k] = this.cipher.decrypt(out[k]);
+      } catch (e) {
+        delete out[k];
+        this.onWarn(`No se pudo descifrar ${k} de ${c.nombre} (${e.code || e.message}). Se requerirá iniciar sesión de nuevo.`);
+      }
+    }
     return out;
   }
 
   active() { return this.data.activa ? this.get(this.data.activa) : null; }
 
+  /** Devuelve los secretos actuales conocidos para redactarlos en logs. */
+  knownSecrets() {
+    const list = [];
+    for (const c of this.data.cuentas) {
+      for (const k of ['accessToken', 'refreshToken']) {
+        if (!c[k]) continue;
+        try { const plain = this.cipher.decrypt(c[k]); if (plain) list.push(plain); } catch { /* ignorar */ }
+      }
+    }
+    return list;
+  }
+
   async upsert(cuenta, activar = true) {
     const stored = { ...cuenta };
-    for (const k of ['accessToken', 'refreshToken']) if (stored[k]) stored[k] = this.cipher.encrypt(stored[k]);
+    for (const k of ['accessToken', 'refreshToken']) {
+      if (stored[k]) {
+        if (!this.canEncrypt()) {
+          const err = new Error('El almacenamiento seguro del sistema no está disponible. Por seguridad, Quantum Launcher no guarda credenciales de Microsoft en texto plano.');
+          err.code = 'SECURE_STORAGE_UNAVAILABLE';
+          throw err;
+        }
+        stored[k] = this.cipher.encrypt(stored[k]);
+      }
+    }
     const i = this.data.cuentas.findIndex((x) => x.id === cuenta.id);
     if (i >= 0) this.data.cuentas[i] = stored; else this.data.cuentas.push(stored);
     if (activar) this.data.activa = cuenta.id;
@@ -219,4 +305,8 @@ class AccountStore {
   async select(id) { if (this.data.cuentas.some((x) => x.id === id)) { this.data.activa = id; await this.save(); } }
 }
 
-module.exports = { validarNombre, offlineUUID, crearOffline, pkce, authorizeUrl, canjearCodigo, pedirCodigoDispositivo, esperarCodigoDispositivo, renovarSiHaceFalta, minecraftDesdeMicrosoft, AccountStore, DEFAULT_AUTH };
+module.exports = {
+  validarNombre, offlineUUID, crearOffline, pkce, authorizeUrl, canjearCodigo,
+  pedirCodigoDispositivo, esperarCodigoDispositivo, renovarSiHaceFalta,
+  minecraftDesdeMicrosoft, AccountStore, DEFAULT_AUTH,
+};

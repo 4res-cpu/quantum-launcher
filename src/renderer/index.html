@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-tema="tinta" data-acento="oro">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; media-src 'self'">
@@ -21,7 +21,11 @@
   <div class="grano" aria-hidden="true"></div>
 
   <header class="barra">
-    <div class="marca"><img src="../../assets/marca.png" alt=""><span>Quantum <b>Network</b></span></div>
+    <div class="marca">
+      <img src="../../assets/marca.png" alt="">
+      <span>Quantum <b>Network</b></span>
+      <span class="badge-canal" id="version-badge">Alpha</span>
+    </div>
     <div class="barra-centro" id="barra-titulo"></div>
     <div class="ventana">
       <button type="button" class="win-btn" id="win-min" data-t-aria="minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
@@ -76,6 +80,12 @@
         </div>
 
         <div class="fichas">
+          <div class="ficha" id="ficha-version">
+            <i data-icon="escudo"></i>
+            <span class="etq" data-t="estadoModpack">Modpack y estado</span>
+            <b id="version-instalada">—</b>
+            <small id="version-estado" data-t="comprobandoAct">Comprobando…</small>
+          </div>
           <div class="ficha" id="ficha-tiempo">
             <i data-icon="reloj"></i>
             <span class="etq" data-t="tiempoJugado">Tiempo jugado</span>
@@ -104,7 +114,11 @@
           </button>
           <div class="lanzar">
             <div class="edicion" id="edicion" role="radiogroup" aria-label="Edición"><button type="button" data-ed="normal" role="radio">Normal</button><button type="button" data-ed="plus" role="radio" title="Gráficos mejorados: horizonte lejano, luces y sonido 3D. Necesita un PC potente.">Plus ✦</button></div>
-            <div class="prog-linea"><span id="prog-etapa" data-t="listo">Listo para jugar</span><span id="prog-detalle"></span></div>
+            <div class="prog-linea">
+              <span id="prog-etapa" data-t="listo">Listo para jugar</span>
+              <span id="prog-detalle"></span>
+              <button type="button" class="btn-cancelar-inline oculto" id="btn-cancelar-descarga" data-t="cancelar">Cancelar</button>
+            </div>
             <button type="button" class="jugar" id="jugar"><span class="jugar-relleno" id="jugar-relleno"></span><span class="jugar-txt" id="jugar-txt" data-t="jugar">Jugar</span></button>
           </div>
         </div>
@@ -174,9 +188,10 @@
     <!-- ================= AJUSTES ================= -->
     <section class="pagina ajustes" data-pagina="ajustes">
       <nav class="ajustes-tabs" role="tablist">
-        <button type="button" data-tab="personalizar" aria-selected="true" data-t="personalizar">Personalizar</button>
-        <button type="button" data-tab="juego" data-t="juego">Juego</button>
+        <button type="button" data-tab="general" aria-selected="true" data-t="general">General</button>
+        <button type="button" data-tab="cuenta" data-t="cuenta">Cuenta</button>
         <button type="button" data-tab="memoria" data-t="memoria">Memoria</button>
+        <button type="button" data-tab="juego" data-t="juego">Juego</button>
         <button type="button" data-tab="rendimiento" data-t="rendimiento">Rendimiento</button>
         <button type="button" data-tab="modulos" data-t="modulos">Módulos</button>
         <button type="button" data-tab="java" data-t="java">Java</button>
@@ -184,19 +199,35 @@
         <button type="button" data-tab="acerca" data-t="acerca">Acerca y legal</button>
       </nav>
       <div class="ajustes-cuerpo">
-        <section data-panel="personalizar">
-          <h2 data-t="personalizar">Personalizar</h2>
+        <section data-panel="general">
+          <h2 data-t="general">General</h2>
+          <p class="sub" data-t="generalSub">Preferencias básicas de la interfaz oficial de Quantum Network.</p>
           <div class="opcion"><div><b data-t="idioma">Idioma</b><small data-t="idiomaSub">Idioma del launcher</small></div>
             <div class="chips" id="op-idioma"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button><button type="button" data-v="pt">Português</button></div></div>
-          <div class="opcion"><div><b data-t="tema">Tema</b><small data-t="temaSub">Tinta oscura o papel claro</small></div>
-            <div class="chips" id="op-tema"><button type="button" data-v="tinta" data-t="tinta">Tinta</button><button type="button" data-v="papel" data-t="papelT">Papel</button></div></div>
-          <div class="opcion"><div><b data-t="acento">Color de acento</b><small data-t="acentoSub">Botones y detalles</small></div>
-            <div class="chips colores" id="op-acento"><button type="button" data-v="quantum" class="c-quantum" data-t-aria="quantumC"></button><button type="button" data-v="oro" class="c-oro" data-t-aria="oro"></button><button type="button" data-v="carmesi" class="c-carmesi" data-t-aria="carmesi"></button><button type="button" data-v="violeta" class="c-violeta" data-t-aria="violeta"></button></div></div>
           <label class="interruptor"><input type="checkbox" id="op-ilus-animada"><span class="sw"></span><span><b data-t="ilusAnimada">Ilustraciones animadas</b><small data-t="ilusAnimadaSub">Usa la versión en movimiento cuando la haya</small></span></label>
           <label class="interruptor"><input type="checkbox" id="op-animaciones"><span class="sw"></span><span><b data-t="animaciones">Animaciones</b><small data-t="animacionesSub">Transiciones, brillo y movimiento de la interfaz</small></span></label>
-          <label class="interruptor"><input type="checkbox" id="op-intro"><span class="sw"></span><span><b data-t="intro">Animación al abrir</b><small data-t="introSub">El trazo de tinta al iniciar el launcher</small></span></label>
+          <label class="interruptor"><input type="checkbox" id="op-intro"><span class="sw"></span><span><b data-t="intro">Animación al abrir</b><small data-t="introSub">Animación breve al iniciar el launcher</small></span></label>
           <label class="interruptor"><input type="checkbox" id="op-sonidos"><span class="sw"></span><span><b data-t="sonidos">Sonidos</b><small data-t="sonidosSub">Efectos suaves al navegar y al jugar</small></span></label>
           <div class="opcion"><div><b data-t="volumen">Volumen</b></div><div class="rango"><input type="range" id="op-volumen" min="0" max="100" step="5"><output id="op-volumen-v"></output></div></div>
+        </section>
+
+        <section data-panel="cuenta" hidden>
+          <h2 data-t="cuenta">Cuenta</h2>
+          <p class="sub" data-t="cuentaSub">Gestiona tu sesión de Microsoft o cuenta no premium.</p>
+          <div class="diag-card">
+            <div class="diag-row"><span data-t="cuentaActiva">Cuenta activa</span><b id="aj-cuenta-activa">—</b></div>
+            <div class="diag-row"><span data-t="tipoCuenta">Tipo</span><b id="aj-cuenta-tipo">—</b></div>
+            <div class="diag-row"><span data-t="almacenamientoSeguro">Almacenamiento seguro (SO)</span><b id="aj-safe-storage">—</b></div>
+          </div>
+          <div class="fila"><button type="button" class="btn btn-acento" id="btn-gestionar-cuentas" data-t="gestionarCuentas">Gestionar cuentas</button></div>
+        </section>
+
+        <section data-panel="memoria" hidden>
+          <h2 data-t="memoria">Memoria</h2>
+          <p class="sub" data-t="memoriaSub">RAM que puede usar Minecraft.</p>
+          <div class="ram"><input type="range" id="op-ram" step="256"><output id="op-ram-v"></output></div>
+          <div class="ram-escala" id="ram-escala"></div>
+          <p class="ayuda" id="ram-ayuda"></p>
         </section>
 
         <section data-panel="juego" hidden>
@@ -213,14 +244,6 @@
           <div class="fila"><button type="button" class="btn" id="btn-consola" data-t="abrirConsola">Abrir consola</button></div>
         </section>
 
-        <section data-panel="memoria" hidden>
-          <h2 data-t="memoria">Memoria</h2>
-          <p class="sub" data-t="memoriaSub">RAM que puede usar Minecraft.</p>
-          <div class="ram"><input type="range" id="op-ram" step="256"><output id="op-ram-v"></output></div>
-          <div class="ram-escala" id="ram-escala"></div>
-          <p class="ayuda" id="ram-ayuda"></p>
-        </section>
-
         <section data-panel="rendimiento" hidden>
           <h2 data-t="rendimiento">Rendimiento</h2>
           <p class="sub" id="pc-info"></p>
@@ -233,7 +256,7 @@
           </div>
           <div class="fila"><button type="button" class="btn" id="btn-optimizar" data-t="aplicarJuego">Aplicar al juego</button></div>
           <h3 class="sep" data-t="modsOptim">Mods de optimización</h3>
-          <p class="sub" data-t="modsOptimSub">Como en Lunar Client: activa o desactiva cada mejora. Se aplica la próxima vez que pulses Jugar.</p>
+          <p class="sub" data-t="modsOptimSub">Activa o desactiva cada mejora a tu gusto. Se aplica la próxima vez que pulses Jugar.</p>
           <div class="optim" id="optim"></div>
           <label class="interruptor"><input type="checkbox" id="op-ligero"><span class="sw"></span><span><b data-t="ligero">Modo bajo consumo</b><small data-t="ligeroSub">Quita efectos visuales y sonidos ambientales</small></span></label>
           <label class="interruptor"><input type="checkbox" id="op-seguro"><span class="sw"></span><span><b data-t="seguro">Modo seguro</b><small data-t="seguroSub">Permite iniciar sin paquetes de texturas si el juego se cierra al cargar</small></span></label>
@@ -247,6 +270,17 @@
 
         <section data-panel="java" hidden>
           <h2>Java</h2>
+          <p class="sub" data-t="javaAutoSub">Quantum gestiona Java 21 automáticamente. Solo cambia la ruta si necesitas usar una instalación específica.</p>
+          <div class="diag-card">
+            <div class="diag-row"><span data-t="javaEstado">Estado</span><b id="java-estado">—</b></div>
+            <div class="diag-row"><span data-t="javaOrigen">Origen</span><b id="java-origen">—</b></div>
+            <div class="diag-row"><span data-t="javaRuta">Ejecutable</span><small id="java-ruta">—</small></div>
+          </div>
+          <div class="fila java-acciones">
+            <button type="button" class="btn" id="btn-java-elegir" data-t="javaElegir">Elegir Java manualmente</button>
+            <button type="button" class="btn" id="btn-java-auto" data-t="javaRestablecer">Usar automático</button>
+          </div>
+          <h3 data-t="javaArgsT">Argumentos JVM adicionales</h3>
           <p class="sub" data-t="javaSub">Argumentos extra para usuarios avanzados. La RAM se ajusta en Memoria.</p>
           <textarea id="op-java" rows="4" spellcheck="false" placeholder="-XX:+UseZGC"></textarea>
           <p class="ayuda" data-t="javaAyuda">Solo se aceptan argumentos que empiezan por -XX:, -D o -X. Déjalo vacío si no sabes qué es.</p>
@@ -254,9 +288,29 @@
 
         <section data-panel="instalacion" hidden>
           <h2 data-t="instalacion">Instalación</h2>
-          <div class="opcion"><div><b data-t="directorio">Directorio de datos</b><small id="ruta-datos"></small></div><button type="button" class="btn" id="btn-carpeta-datos" data-t="abrir">Abrir</button></div>
-          <div class="opcion"><div><b data-t="carpetaJuego">Carpeta del juego</b><small id="ruta-juego"></small></div><button type="button" class="btn" id="btn-carpeta-juego" data-t="abrir">Abrir</button></div>
-          <div class="fila"><button type="button" class="btn" id="btn-reparar" data-t="reparar">Reparar instalación</button><button type="button" class="btn" id="btn-registro" data-t="informe">Ver informe técnico</button></div>
+          <div class="opcion">
+            <div><b data-t="directorio">Ruta de instalación</b><small id="ruta-datos"></small></div>
+            <div class="fila">
+              <button type="button" class="btn" id="btn-cambiar-ruta" data-t="cambiarRuta">Cambiar</button>
+              <button type="button" class="btn" id="btn-carpeta-datos" data-t="abrir">Abrir</button>
+            </div>
+          </div>
+          <div class="opcion">
+            <div><b data-t="carpetaJuego">Carpeta del juego</b><small id="ruta-juego"></small></div>
+            <button type="button" class="btn" id="btn-carpeta-juego" data-t="abrir">Abrir</button>
+          </div>
+          <div class="diag-card" id="diag-card">
+            <div class="diag-row"><span data-t="espacioLibre">Espacio libre en disco</span><b id="diag-espacio">—</b></div>
+            <div class="diag-row"><span data-t="firmaManifiesto">Firma de manifiesto (Ed25519)</span><b id="diag-firma">—</b></div>
+            <div class="diag-row"><span data-t="modpackInstalado">Modpack instalado</span><b id="diag-pack">—</b></div>
+            <div class="diag-row"><span data-t="respaldoRollback">Respaldo para rollback</span><b id="diag-rollback">—</b></div>
+          </div>
+          <div class="fila">
+            <button type="button" class="btn btn-acento" id="btn-reparar" data-t="reparar">Reparar instalación</button>
+            <button type="button" class="btn" id="btn-rollback" data-t="revertirVersion" hidden>Revertir versión anterior</button>
+            <button type="button" class="btn" id="btn-diag-refresh" data-t="actualizarDiag">Actualizar diagnóstico</button>
+            <button type="button" class="btn" id="btn-registro" data-t="informe">Ver informe técnico</button>
+          </div>
           <p class="ayuda" data-t="repararAyuda">Reparar vuelve a comprobar todos los archivos. Tus mundos y ajustes se conservan.</p>
         </section>
 

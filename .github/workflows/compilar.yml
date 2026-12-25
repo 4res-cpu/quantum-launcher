@@ -1,6 +1,5 @@
-# Compila el launcher y lo publica en GitHub Releases cuando cambia la versión de package.json en main
-# (o cuando subes una etiqueta vX.Y.Z).
-# También se puede lanzar a mano desde la pestaña Actions (sin publicar).
+# Compila Quantum Launcher, ejecuta pruebas, genera SHA256SUMS.txt y publica en GitHub Releases.
+# Concurrency evita colisiones cuando se disparan publicaciones seguidas.
 name: Compilar launcher
 
 on:
@@ -10,20 +9,28 @@ on:
     paths: ['package.json']
   workflow_dispatch:
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   pruebas:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - run: node test/e2e.js
-      - run: node test/electron-smoke.js
+      - run: npm ci
+      - run: npm run test:all
 
   compilar:
     needs: pruebas
@@ -44,12 +51,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install
+      - run: npm ci
       - name: Compilar
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder ${{ matrix.args }} --publish ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'push') && 'always' || 'never' }}
+      - name: Generar checksums SHA-256
+        run: node tools/generar-checksums.js dist
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-${{ matrix.os }}
@@ -58,4 +67,6 @@ jobs:
             dist/*.AppImage
             dist/*.dmg
             dist/*.yml
+            dist/*.blockmap
+            dist/SHA256SUMS.txt
           if-no-files-found: ignore

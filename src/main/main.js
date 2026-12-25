@@ -1,5 +1,6 @@
 'use strict';
-// Proceso principal de Electron: ventana, IPC y conexión con el núcleo del launcher.
+// Proceso principal de Electron: ventana, IPC validado, safeStorage fail-closed,
+// actualizaciones por canal (alpha/stable) y conexión con el núcleo del launcher.
 const { app, BrowserWindow, ipcMain, shell, net, safeStorage, dialog, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -8,78 +9,144 @@ const { QuantumCore } = require('../core/launcher');
 const accounts = require('../core/accounts');
 const hardware = require('../core/hardware');
 const { ping } = require('../core/status');
+const { inspectJava } = require('../core/java');
+const {
+  createSafeStorageCipher,
+  isAllowedExternalUrl,
+  isTrustedRendererUrl,
+  redactSecrets,
+  sanitizeSettingsPatch,
+} = require('../core/security');
 
-// QUANTUM_CONFIG permite probar otro evento sin recompilar (p. ej. un servidor de pruebas)
+const RENDERER_DIR = path.join(__dirname, '..', 'renderer');
+const WEB_PREFS = {
+  preload: path.join(__dirname, 'preload.js'),
+  contextIsolation: true,
+  sandbox: true,
+  nodeIntegration: false,
+  webSecurity: true,
+  allowRunningInsecureContent: false,
+  webviewTag: false,
+};
+
 const cfg = JSON.parse(fs.readFileSync(process.env.QUANTUM_CONFIG || path.join(__dirname, '..', '..', 'evento.config.json'), 'utf8'));
 const VERSION = app.getVersion();
 const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
+const REAL_SMOKE = process.env.QUANTUM_REAL_SMOKE === '1';
 
-// Carpeta de datos: %APPDATA%\QuantumLauncher (nunca .minecraft). En la versión portable, junto al .exe.
-const dataDir = PORTABLE
+// Carpeta base de configuración (nunca .minecraft). En la versión portable, junto al .exe.
+const baseDataDir = PORTABLE
   ? path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'QuantumLauncher-datos')
   : path.join(app.getPath('appData'), 'QuantumLauncher');
-app.setPath('userData', path.join(dataDir, 'electron'));
+app.setPath('userData', path.join(baseDataDir, 'electron'));
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+const bootstrapFile = path.join(baseDataDir, 'bootstrap.json');
+function leerBootstrap() {
+  try {
+    const b = JSON.parse(fs.readFileSync(bootstrapFile, 'utf8'));
+    if (b && typeof b.installDir === 'string' && b.installDir.trim()) return b;
+  } catch { /* sin ruta personalizada */ }
+  return {};
+}
+function guardarBootstrap(b) {
+  fs.mkdirSync(baseDataDir, { recursive: true });
+  fs.writeFileSync(bootstrapFile, JSON.stringify(b, null, 2));
+}
+
+let dataDir = leerBootstrap().installDir || baseDataDir;
+if (!fs.existsSync(dataDir)) {
+  try { fs.mkdirSync(dataDir, { recursive: true }); } catch { dataDir = baseDataDir; }
+}
+
+if (!REAL_SMOKE && !app.requestSingleInstanceLock()) { app.quit(); }
 
 let win = null;
 let core = null;
 let store = null;
 let hw = null;
 let jugando = false;
-const ajustesFile = path.join(dataDir, 'ajustes.json');
+const ajustesFile = path.join(baseDataDir, 'ajustes.json');
+const statsFile = path.join(baseDataDir, 'estadisticas.json');
 
-function send(canal, datos) { if (win && !win.isDestroyed()) win.webContents.send(canal, datos); }
+const cipher = createSafeStorageCipher(safeStorage);
+
+function getKnownSecrets() {
+  try { return store ? store.knownSecrets() : []; } catch { return []; }
+}
+
+function send(canal, datos) {
+  if (win && !win.isDestroyed()) win.webContents.send(canal, datos);
+}
 
 function leerAjustes() {
   const lim = hardware.limitesRam(hw.ramMB, cfg.ram);
-  const def = { ramMB: lim.recomendado, ancho: 1280, alto: 720, pantallaCompleta: false, perfil: 'auto', modoLigero: null, modoSeguro: false, conectarDirecto: true, cerrarAlJugar: false,
-    idioma: 'es', tema: 'tinta', acento: 'quantum', sonidos: true, volumen: 60, animaciones: true, intro: true, ilustracion: 'rotar', ilusAnimada: true, consola: false, javaArgs: '', idiomaJuego: 'es_es' };
-  try { return { ...def, ...JSON.parse(fs.readFileSync(ajustesFile, 'utf8')) }; } catch { return def; }
+  const def = {
+    ramMB: lim.recomendado,
+    ancho: 1280,
+    alto: 720,
+    pantallaCompleta: false,
+    perfil: 'auto',
+    modoLigero: null,
+    modoSeguro: false,
+    conectarDirecto: true,
+    cerrarAlJugar: false,
+    idioma: 'es',
+    sonidos: true,
+    volumen: 60,
+    animaciones: true,
+    intro: true,
+    ilusAnimada: true,
+    consola: false,
+    javaArgs: '',
+    javaPath: '',
+    idiomaJuego: 'es_es',
+    canal: VERSION.includes('-alpha') ? 'alpha' : (cfg.canal || 'stable'),
+    modsOff: [],
+    modulos: {},
+  };
+  let raw = {};
+  try { raw = JSON.parse(fs.readFileSync(ajustesFile, 'utf8')); } catch { raw = {}; }
+  return sanitizeSettingsPatch(def, raw, lim, cfg);
 }
+
 function guardarAjustes(a) {
   const lim = hardware.limitesRam(hw.ramMB, cfg.ram);
-  const limpio = { ...leerAjustes(), ...a };
-  limpio.ramMB = Math.max(lim.min, Math.min(lim.max, Math.round(Number(limpio.ramMB) / 256) * 256 || lim.recomendado));
-  limpio.ancho = Math.max(640, Math.min(7680, Number(limpio.ancho) || 1280));
-  limpio.alto = Math.max(480, Math.min(4320, Number(limpio.alto) || 720));
-  const de = (v, lista, d) => (lista.includes(v) ? v : d);
-  limpio.idioma = de(limpio.idioma, ['es', 'en', 'pt'], 'es');
-  limpio.tema = de(limpio.tema, ['tinta', 'papel'], 'tinta');
-  limpio.acento = de(limpio.acento === 'jade' ? 'quantum' : limpio.acento, ['quantum', 'oro', 'carmesi', 'violeta'], 'quantum');
-  limpio.ilustracion = 'rotar';
-  limpio.idiomaJuego = de(limpio.idiomaJuego, ['es_es', 'es_mx', 'en_us', 'pt_br'], 'es_es');
-  limpio.volumen = Math.max(0, Math.min(100, Number(limpio.volumen) || 0));
-  for (const k of ['sonidos', 'animaciones', 'intro', 'pantallaCompleta', 'cerrarAlJugar', 'conectarDirecto', 'modoSeguro', 'ilusAnimada', 'consola']) limpio[k] = !!limpio[k];
-  limpio.javaArgs = String(limpio.javaArgs || '').slice(0, 1000);
-  limpio.modsOff = Array.isArray(limpio.modsOff) ? limpio.modsOff.filter((x) => typeof x === 'string').map((x) => path.basename(x)).slice(0, 300) : [];
-  fs.mkdirSync(dataDir, { recursive: true });
-  fs.writeFileSync(ajustesFile, JSON.stringify(limpio, null, 1));
+  const limpio = sanitizeSettingsPatch(leerAjustes(), a, lim, cfg);
+  fs.mkdirSync(baseDataDir, { recursive: true });
+  const tmp = `${ajustesFile}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(limpio, null, 1));
+  fs.renameSync(tmp, ajustesFile);
   return limpio;
 }
 
 // ---------- Tiempo de juego ----------
-const statsFile = path.join(dataDir, 'estadisticas.json');
 function leerStats() {
-  try { return { totalMs: 0, sesiones: 0, ultima: null, ...JSON.parse(fs.readFileSync(statsFile, 'utf8')) }; } catch { return { totalMs: 0, sesiones: 0, ultima: null }; }
+  try { return { totalMs: 0, sesiones: 0, ultima: null, ...JSON.parse(fs.readFileSync(statsFile, 'utf8')) }; }
+  catch { return { totalMs: 0, sesiones: 0, ultima: null }; }
 }
 function sumarSesion(ms) {
   if (!(ms > 15000)) return;
   const s = leerStats();
   s.totalMs += ms; s.sesiones += 1; s.ultima = new Date().toISOString(); s.ultimaMs = ms;
-  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(statsFile, JSON.stringify(s)); } catch { /* */ }
+  try { fs.mkdirSync(baseDataDir, { recursive: true }); fs.writeFileSync(statsFile, JSON.stringify(s)); } catch { /* */ }
 }
 
 // ---------- Capturas, mods y carpetas ----------
 const CARPETAS = { juego: '', capturas: 'screenshots', mods: 'mods', texturas: 'resourcepacks', registros: 'logs' };
 function carpeta(id) {
-  if (id === 'datos') return dataDir;
-  return path.join(core.dirs.game, CARPETAS[id] ?? '');
+  const key = String(id || 'juego');
+  if (key === 'datos') return dataDir;
+  if (key === 'config') return baseDataDir;
+  if (!Object.prototype.hasOwnProperty.call(CARPETAS, key)) throw new Error('Carpeta no permitida.');
+  return path.join(core.dirs.game, CARPETAS[key]);
 }
 function capturaSegura(nombre) {
   const base = path.basename(String(nombre || ''));
   if (!/\.(png|jpe?g)$/i.test(base)) throw new Error('Archivo no válido');
-  return path.join(carpeta('capturas'), base);
+  const dir = path.resolve(carpeta('capturas'));
+  const target = path.resolve(dir, base);
+  if (!target.startsWith(dir + path.sep)) throw new Error('Ruta no permitida');
+  return target;
 }
 function listarCapturas() {
   const dir = carpeta('capturas');
@@ -127,16 +194,19 @@ async function anadirMods() {
   return { lista: listarMods(), resultado };
 }
 
-const cipher = {
-  encrypt: (s) => (safeStorage.isEncryptionAvailable() ? `e:${safeStorage.encryptString(s).toString('base64')}` : `p:${s}`),
-  decrypt: (s) => (s.startsWith('e:') ? safeStorage.decryptString(Buffer.from(s.slice(2), 'base64')) : s.slice(2)),
-};
+function initCore() {
+  core = new QuantumCore(cfg, dataDir, {
+    launcherVersion: VERSION,
+    getSecrets: getKnownSecrets,
+    onProgress: (p) => send('progreso', p),
+    onLog: (l) => enviarLog(l),
+  });
+}
 
 async function detectarHardware() {
   let gpu = '';
   try {
     const info = await app.getGPUInfo('complete');
-    // Ej.: "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)"
     const raw = info?.auxAttributes?.glRenderer || '';
     const m = /^ANGLE \([^,]*,\s*([^,]+)/.exec(raw);
     gpu = (m ? m[1] : raw).replace(/\s*\(0x[0-9a-f]+\)/i, '').replace(/\s+(Direct3D|OpenGL|Vulkan|Metal).*$/i, '').trim();
@@ -147,38 +217,72 @@ async function detectarHardware() {
 function crearVentana() {
   win = new BrowserWindow({
     width: 1280, height: 760, minWidth: 1000, minHeight: 640,
-    frame: false, backgroundColor: '#090c09', show: false,
+    frame: false, backgroundColor: '#070b14', show: false,
     title: cfg.nombre === cfg.evento ? cfg.nombre : `${cfg.nombre}: ${cfg.evento}`,
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: WEB_PREFS,
   });
-  win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
-  // Los enlaces externos se abren en el navegador, nunca dentro del launcher
+  win.loadFile(path.join(RENDERER_DIR, 'index.html'));
+  win.once('ready-to-show', () => {
+    if (!REAL_SMOKE) win.show();
+  });
   win.webContents.setWindowOpenHandler(({ url }) => { abrirExterno(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
+
+  if (REAL_SMOKE) {
+    const errs = [];
+    win.webContents.on('console-message', (_e, level, msg) => {
+      if (level >= 3) errs.push(`console:${msg}`);
+    });
+    win.webContents.on('render-process-gone', (_e, details) => {
+      console.error('RENDER_CRASH', details);
+      app.exit(2);
+    });
+    win.webContents.once('did-finish-load', async () => {
+      try {
+        await new Promise((r) => setTimeout(r, 900));
+        const res = await win.webContents.executeJavaScript(`(async () => {
+          const hasQuantum = typeof window.quantum === 'object' && typeof window.quantum.init === 'function';
+          const noThemePicker = !document.getElementById('op-tema');
+          const noColorPicker = !document.getElementById('op-acento') && !document.querySelector('.chips.colores');
+          const hasPlay = !!document.getElementById('jugar');
+          const hasCancel = !!document.getElementById('btn-cancelar-descarga');
+          const hasServer = !!document.getElementById('servidor');
+          const hasVersionCard = !!document.getElementById('ficha-version');
+          const noDataTheme = !document.documentElement.hasAttribute('data-tema') && !document.documentElement.hasAttribute('data-acento');
+          const versionText = document.getElementById('version-badge')?.textContent || '';
+          return { hasQuantum, noThemePicker, noColorPicker, hasPlay, hasCancel, hasServer, hasVersionCard, noDataTheme, versionText, title: document.title };
+        })()`, true);
+        console.log('REAL_SMOKE_RESULT', JSON.stringify({ ...res, errs }));
+        const ok = res.hasQuantum && res.noThemePicker && res.noColorPicker && res.hasPlay && res.hasCancel && res.hasServer && res.hasVersionCard && res.noDataTheme && errs.length === 0;
+        app.exit(ok ? 0 : 1);
+      } catch (e) {
+        console.error('REAL_SMOKE_ERROR', e);
+        app.exit(1);
+      }
+    });
+  }
 }
 
 function abrirExterno(url) {
-  try { const u = new URL(url); if (u.protocol === 'https:') shell.openExternal(url); } catch { /* */ }
+  if (isAllowedExternalUrl(url)) shell.openExternal(url);
 }
 
 // ---------- Inicio de sesión de Microsoft ----------
-// 1.1.4: primero con CÓDIGO (se entra en el navegador normal del PC, en microsoft.com/link: es lo que usan los
-// launchers grandes y no depende de la ventana interna). Si Microsoft no da código, se usa la ventana interna.
-let loginActivo = null;   // { cancelado }
+let loginActivo = null;
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36';
 
 async function loginMicrosoft() {
+  if (!cipher.isAvailable()) {
+    const err = new Error('El almacenamiento seguro del sistema no está disponible. Por seguridad, Quantum Launcher no guarda credenciales de Microsoft en texto plano.');
+    err.code = 'SECURE_STORAGE_UNAVAILABLE';
+    throw err;
+  }
   const { clientId } = cfg.microsoft;
   if (!clientId || clientId.startsWith('PEGA_AQUI')) {
     throw new Error('El inicio de sesión premium no está disponible por ahora. Puedes jugar con el modo no premium.');
   }
   const authEp = cfg.endpoints?.auth || {};
-  // 1.1.5: con NUESTRA aplicación de Azure el inicio con código (microsoft.com/link) da el error de Microsoft
-  // "aplicación de primera parte ... preautorización" (Xbox Live no acepta ese flujo para apps nuevas).
-  // La ventana de inicio de sesión sí funciona (es la que se usaba hasta la 1.1.3), así que va primero.
-  // Para volver a probar el código: "microsoft": { "usarCodigo": true } en evento.config.json.
   if (!cfg.microsoft.usarCodigo) return loginVentana();
   let dc = null;
   try { dc = await accounts.pedirCodigoDispositivo({ clientId, endpoints: authEp }); }
@@ -190,7 +294,10 @@ async function loginMicrosoft() {
   abrirExterno(`https://www.microsoft.com/link?otc=${encodeURIComponent(dc.codigo)}`);
   try {
     return await accounts.esperarCodigoDispositivo(dc, { clientId, endpoints: authEp, cancelado: () => estadoLogin.cancelado });
-  } finally { if (loginActivo === estadoLogin) loginActivo = null; send('cuentas:codigo', null); }
+  } finally {
+    if (loginActivo === estadoLogin) loginActivo = null;
+    send('cuentas:codigo', null);
+  }
 }
 
 function loginVentana() {
@@ -201,11 +308,18 @@ function loginVentana() {
     const w = new BrowserWindow({
       parent: win, modal: true, width: 520, height: 680, autoHideMenuBar: true,
       title: 'Iniciar sesión con Microsoft', backgroundColor: '#ffffff',
-      webPreferences: { partition: 'persist:msauth', sandbox: true, contextIsolation: true },
+      webPreferences: {
+        partition: 'persist:msauth',
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        webSecurity: true,
+        allowRunningInsecureContent: false,
+        webviewTag: false,
+      },
     });
-    // Microsoft enseña una página en blanco a navegadores que no reconoce: se presenta como Chrome normal.
     w.webContents.setUserAgent(UA_CHROME);
-    w.webContents.setWindowOpenHandler(({ url }) => { w.loadURL(url); return { action: 'deny' }; });
+    w.webContents.setWindowOpenHandler(({ url }) => { if (isAllowedExternalUrl(url)) w.loadURL(url); return { action: 'deny' }; });
     let terminado = false;
     const fin = (err, val) => { if (terminado) return; terminado = true; if (!w.isDestroyed()) w.close(); if (err) reject(err); else resolve(val); };
     const revisar = (e, url) => {
@@ -223,7 +337,7 @@ function loginVentana() {
     w.webContents.on('will-navigate', revisar);
     w.webContents.on('did-navigate', (e, url) => revisar(null, url));
     w.webContents.on('did-fail-load', (_e, code, desc, url, principal) => {
-      if (!principal || code === -3 || url.startsWith(redirectUri)) return;   // -3 = cancelada (la redirección final)
+      if (!principal || code === -3 || url.startsWith(redirectUri)) return;
       core?.log(`Inicio de sesión: no cargó ${url} (${desc})`);
       fin(new Error('No se pudo abrir la página de Microsoft. Revisa tu internet o el antivirus y vuelve a intentarlo.'));
     });
@@ -232,18 +346,28 @@ function loginVentana() {
   });
 }
 
-// ---------- Actualización del propio launcher ----------
+// ---------- Actualización del propio launcher (canales alpha / stable) ----------
 let autoUpdater = null;
 function iniciarAutoUpdate() {
-  if (!app.isPackaged || PORTABLE) return;
+  if (!app.isPackaged || PORTABLE || REAL_SMOKE) return;
   try { ({ autoUpdater } = require('electron-updater')); } catch { return; }
+  const aj = leerAjustes();
+  const isAlpha = VERSION.includes('-alpha') || aj.canal === 'alpha';
   autoUpdater.autoDownload = true;
-  autoUpdater.on('update-available', (i) => send('launcher:update', { estado: 'descargando', version: i.version }));
+  autoUpdater.allowPrerelease = isAlpha;
+  if (isAlpha) autoUpdater.channel = 'alpha';
+  autoUpdater.on('update-available', (i) => send('launcher:update', { estado: 'descargando', version: i.version, canal: isAlpha ? 'alpha' : 'stable' }));
+  autoUpdater.on('download-progress', (p) => send('launcher:update', {
+    estado: 'progreso',
+    porcentaje: Math.round(p.percent || 0),
+    velocidadBps: Math.round(p.bytesPerSecond || 0),
+    actual: p.transferred || 0,
+    total: p.total || 0,
+  }));
   autoUpdater.on('update-downloaded', (i) => send('launcher:update', { estado: 'listo', version: i.version }));
   autoUpdater.on('error', (e) => core?.log(`Actualizador del launcher: ${e.message}`));
   autoUpdater.checkForUpdates().catch(() => {});
 }
-
 
 // ---------- Skin y capas ----------
 const MC_PERFIL = 'https://api.minecraftservices.com/minecraft/profile';
@@ -306,38 +430,87 @@ let consola = null;
 function abrirConsola() {
   if (consola && !consola.isDestroyed()) { consola.show(); consola.focus(); return; }
   consola = new BrowserWindow({
-    width: 980, height: 600, minWidth: 560, minHeight: 320, frame: false, backgroundColor: '#05091a', show: false,
+    width: 980, height: 600, minWidth: 560, minHeight: 320, frame: false, backgroundColor: '#070b14', show: false,
     title: 'Consola · Quantum Network', icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: WEB_PREFS,
   });
-  consola.loadFile(path.join(__dirname, '..', 'renderer', 'consola.html'));
+  consola.loadFile(path.join(RENDERER_DIR, 'consola.html'));
   consola.once('ready-to-show', () => consola.show());
   consola.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   consola.webContents.on('will-navigate', (e) => e.preventDefault());
   consola.on('closed', () => { consola = null; });
 }
 function enviarLog(l) {
-  send('log', l);
-  if (consola && !consola.isDestroyed()) consola.webContents.send('log', l);
+  const clean = redactSecrets(l, getKnownSecrets());
+  send('log', clean);
+  if (consola && !consola.isDestroyed()) consola.webContents.send('log', clean);
 }
 
-// ---------- IPC ----------
+// ---------- IPC seguro ----------
+function verificarOrigenIpc(event) {
+  // En pruebas simuladas (electron-smoke.js) senderFrame no existe.
+  if (!event || !event.senderFrame) return true;
+  return isTrustedRendererUrl(event.senderFrame.url || '', RENDERER_DIR);
+}
+
 function manejar(canal, fn) {
-  ipcMain.handle(canal, async (_e, ...args) => {
-    try { return { ok: true, datos: await fn(...args) }; } catch (e) { core?.log(`Error (${canal}): ${e.message}`); return { ok: false, error: e.message, reLogin: !!e.reLogin }; }
+  ipcMain.handle(canal, async (e, ...args) => {
+    if (!verificarOrigenIpc(e)) {
+      return { ok: false, error: 'Origen IPC no autorizado.' };
+    }
+    try {
+      return { ok: true, datos: await fn(...args) };
+    } catch (err) {
+      const msg = redactSecrets(err?.message || 'Error inesperado', getKnownSecrets());
+      core?.log(`Error (${canal}): ${msg}`);
+      return { ok: false, error: msg, reLogin: !!err?.reLogin, code: err?.code || null };
+    }
   });
 }
 
 function registrarIpc() {
   manejar('init', async () => ({
-    evento: { nombre: cfg.nombre, evento: cfg.evento, organiza: cfg.organiza, discord: cfg.discord, servidor: cfg.servidor.nombreVisible, ip: `${cfg.servidor.host}:${cfg.servidor.puerto}`,
-      textos: cfg.textos || {}, logo: cfg.logo || null, gifs: cfg.gifs ?? null, modos: cfg.modos || [], modulos: (cfg.modulos || []).map((m) => ({ id: m.id, nombre: m.nombre, desc: m.desc, defecto: m.defecto !== false, icono: m.icono || '', grupo: m.grupo || 'extras', efecto: m.efecto || '', requiere: m.requiere || null })) },
-    version: VERSION, portable: PORTABLE,
-    hw, ram: hardware.limitesRam(hw.ramMB, cfg.ram), perfilAuto: hardware.perfilAuto(hw),
-    ajustes: leerAjustes(), cuentas: store.list(), instalado: (await core.estadoInstalacion())?.packVersion || null,
-    stats: leerStats(), rutas: { datos: dataDir, juego: core.dirs.game }, plataforma: process.platform,
-    enlaces: cfg.enlaces || {}, ilustraciones: cfg.ilustraciones || [], legal: cfg.legal || null,
+    evento: {
+      nombre: cfg.nombre,
+      evento: cfg.evento,
+      organiza: cfg.organiza,
+      discord: cfg.discord,
+      servidor: cfg.servidor.nombreVisible,
+      ip: `${cfg.servidor.host}:${cfg.servidor.puerto}`,
+      minecraft: cfg.minecraft,
+      fabricLoader: cfg.fabricLoader,
+      textos: cfg.textos || {},
+      logo: cfg.logo || null,
+      gifs: cfg.gifs ?? null,
+      modos: cfg.modos || [],
+      modulos: (cfg.modulos || []).map((m) => ({
+        id: m.id, nombre: m.nombre, desc: m.desc, defecto: m.defecto !== false,
+        icono: m.icono || '', grupo: m.grupo || 'extras', efecto: m.efecto || '', requiere: m.requiere || null,
+      })),
+    },
+    version: VERSION,
+    canal: VERSION.includes('-alpha') ? 'alpha' : (cfg.canal || 'stable'),
+    portable: PORTABLE,
+    seguridad: {
+      almacenamientoSeguro: cipher.isAvailable(),
+      firmaRequerida: !!cfg.seguridad?.exigirFirma,
+      firmaConfigurada: !!cfg.seguridad?.clavePublicaManifest,
+    },
+    hw,
+    ram: hardware.limitesRam(hw.ramMB, cfg.ram),
+    perfilAuto: hardware.perfilAuto(hw),
+    ajustes: leerAjustes(),
+    cuentas: store.list(),
+    instalado: (await core.estadoInstalacion())?.packVersion || null,
+    rollback: await core.infoRollback(),
+    stats: leerStats(),
+    rutas: { datos: dataDir, config: baseDataDir, juego: core.dirs.game, personalizada: dataDir !== baseDataDir },
+    plataforma: process.platform,
+    enlaces: cfg.enlaces || {},
+    ilustraciones: cfg.ilustraciones || [],
+    legal: cfg.legal || null,
   }));
+
   manejar('contenido', () => core.leerRemoto('contenido', cfg.urls?.contenido));
   manejar('stats', () => leerStats());
   manejar('capturas:listar', () => listarCapturas());
@@ -345,41 +518,164 @@ function registrarIpc() {
   manejar('capturas:abrir', async (nombre) => { await shell.openPath(capturaSegura(nombre)); });
   manejar('mods:listar', () => listarMods());
   manejar('mods:anadir', () => anadirMods());
-  manejar('mods:alternar', ({ archivo, activo, origen }) => {
-    archivo = path.basename(String(archivo));
-    if (origen === 'jugador') { const e = estadoJugador(); e[archivo] = { ...(e[archivo] || {}), activo: !!activo }; guardarEstadoJugador(e); }
-    else { const off = new Set(leerAjustes().modsOff || []); if (activo) off.delete(archivo); else off.add(archivo); guardarAjustes({ modsOff: [...off] }); }
+  manejar('mods:alternar', (payload) => {
+    if (!payload || typeof payload !== 'object') throw new Error('Solicitud de mod inválida.');
+    const archivo = path.basename(String(payload.archivo || ''));
+    if (!archivo || !/\.jar$/i.test(archivo)) throw new Error('Nombre de mod inválido.');
+    const activo = !!payload.activo;
+    if (payload.origen === 'jugador') {
+      const e = estadoJugador(); e[archivo] = { ...(e[archivo] || {}), activo }; guardarEstadoJugador(e);
+    } else {
+      const off = new Set(leerAjustes().modsOff || []);
+      if (activo) off.delete(archivo); else off.add(archivo);
+      guardarAjustes({ modsOff: [...off] });
+    }
     return listarMods();
   });
-  manejar('mods:quitar', (archivo) => { archivo = path.basename(String(archivo)); fs.rmSync(path.join(dirJugador(), archivo), { force: true }); const e = estadoJugador(); delete e[archivo]; guardarEstadoJugador(e); return listarMods(); });
+  manejar('mods:quitar', (archivo) => {
+    const base = path.basename(String(archivo || ''));
+    if (!base || !/\.jar$/i.test(base)) throw new Error('Nombre de mod inválido.');
+    fs.rmSync(path.join(dirJugador(), base), { force: true });
+    const e = estadoJugador(); delete e[base]; guardarEstadoJugador(e);
+    return listarMods();
+  });
   manejar('skin:datos', () => datosSkin());
-  manejar('skin:subir', (modelo) => subirSkin(modelo));
-  manejar('skin:capa', (id) => ponerCapa(id || null));
+  manejar('skin:subir', (modelo) => subirSkin(modelo === 'slim' ? 'slim' : 'classic'));
+  manejar('skin:capa', (id) => ponerCapa(typeof id === 'string' && id ? id.slice(0, 128) : null));
   manejar('consola:abrir', () => abrirConsola());
   manejar('consola:historial', () => [...core.logLines.slice(-1500), ...(core.gameLog || []).slice(-3000)]);
   manejar('creditos', () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'creditos.json'), 'utf8')); } catch { return null; } });
   manejar('noticias', () => core.leerNoticias());
   manejar('servidor:estado', () => ping(cfg.servidor.host, cfg.servidor.puerto));
-  manejar('actualizacion', () => core.comprobarActualizacion().then((r) => ({ instalada: r.instalada, disponible: r.disponible, hayNueva: r.hayNueva, launcherNuevo: r.launcherNuevo && PORTABLE, launcherVersion: r.manifiesto?.launcher?.version, launcherDescarga: r.manifiesto?.launcher?.descarga, nota: r.manifiesto?.modpack?.nota || '' })));
+  manejar('actualizacion', () => core.comprobarActualizacion().then((r) => ({
+    instalada: r.instalada,
+    disponible: r.disponible,
+    hayNueva: r.hayNueva,
+    launcherNuevo: r.launcherNuevo,
+    launcherVersion: r.manifiesto?.launcher?.version || null,
+    launcherDescarga: r.manifiesto?.launcher?.descarga || null,
+    nota: r.manifiesto?.modpack?.nota || '',
+    firmaEstado: r.firmaEstado,
+    rollback: r.rollback,
+  })));
 
-  manejar('cuentas:offline', async (nombre) => { const c = accounts.crearOffline(String(nombre || '').trim()); await store.upsert(c); return store.list(); });
-  manejar('cuentas:microsoft', async () => { const c = await loginMicrosoft(); await store.upsert(c); return store.list(); });
+  manejar('diagnostico:estado', async () => {
+    const aj = leerAjustes();
+    const d = await core.diagnostico({ customJavaPath: aj.javaPath || '' });
+    return { ...d, almacenamientoSeguro: cipher.isAvailable(), portable: PORTABLE, hw };
+  });
+
+  manejar('java:detectar', async () => {
+    const aj = leerAjustes();
+    return inspectJava({
+      runtimeDir: core.dirs.runtime,
+      customPath: aj.javaPath || '',
+      major: cfg.java || 21,
+      allowSystem: cfg.usarJavaDelSistema !== false,
+    });
+  });
+
+  manejar('java:seleccionar', async () => {
+    const filters = process.platform === 'win32'
+      ? [{ name: 'Ejecutable Java', extensions: ['exe'] }]
+      : [];
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Selecciona el ejecutable de Java 21',
+      filters,
+      properties: ['openFile'],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const chosen = r.filePaths[0];
+    const info = await inspectJava({ runtimeDir: core.dirs.runtime, customPath: chosen, major: cfg.java || 21, allowSystem: false });
+    if (!info.listo) throw new Error(info.error || 'El archivo seleccionado no es un Java 21 de 64 bits válido.');
+    guardarAjustes({ javaPath: chosen });
+    return info;
+  });
+
+  manejar('instalacion:cambiarRuta', async () => {
+    if (jugando) throw new Error('Cierra el juego antes de cambiar la carpeta de instalación.');
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Elige la carpeta de instalación de Quantum Launcher',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const nueva = path.resolve(r.filePaths[0]);
+    const testFile = path.join(nueva, `.quantum-write-test-${Date.now()}`);
+    fs.writeFileSync(testFile, 'ok');
+    fs.rmSync(testFile, { force: true });
+    dataDir = nueva;
+    guardarBootstrap({ installDir: nueva });
+    initCore();
+    core.log(`Ruta de instalación actualizada: ${dataDir}`);
+    return { datos: dataDir, config: baseDataDir, juego: core.dirs.game, personalizada: dataDir !== baseDataDir };
+  });
+
+  manejar('instalacion:restablecerRuta', async () => {
+    if (jugando) throw new Error('Cierra el juego antes de cambiar la carpeta de instalación.');
+    dataDir = baseDataDir;
+    guardarBootstrap({});
+    initCore();
+    core.log(`Ruta de instalación restablecida: ${dataDir}`);
+    return { datos: dataDir, config: baseDataDir, juego: core.dirs.game, personalizada: false };
+  });
+
+  manejar('descarga:cancelar', async () => {
+    const ok = core ? core.cancelarPreparacion() : false;
+    return { cancelado: ok };
+  });
+
+  manejar('modpack:rollback', async () => {
+    if (jugando) throw new Error('Cierra el juego antes de revertir el modpack.');
+    jugando = true;
+    try {
+      return await core.rollbackModpack({ ajustes: leerAjustes(), hw });
+    } finally {
+      jugando = false;
+    }
+  });
+
+  manejar('cuentas:offline', async (nombre) => {
+    const c = accounts.crearOffline(String(nombre || '').trim());
+    await store.upsert(c);
+    return store.list();
+  });
+  manejar('cuentas:microsoft', async () => {
+    const c = await loginMicrosoft();
+    await store.upsert(c);
+    return store.list();
+  });
   manejar('cuentas:cancelarMicrosoft', async () => { if (loginActivo) loginActivo.cancelado = true; return true; });
-  manejar('cuentas:seleccionar', async (id) => { await store.select(id); return store.list(); });
-  manejar('cuentas:eliminar', async (id) => { await store.remove(id); return store.list(); });
+  manejar('cuentas:seleccionar', async (id) => { await store.select(String(id || '')); return store.list(); });
+  manejar('cuentas:eliminar', async (id) => { await store.remove(String(id || '')); return store.list(); });
 
   manejar('ajustes:guardar', (a) => guardarAjustes(a));
-  manejar('perfil:aplicar', async (id) => { const p = id === 'auto' ? hardware.perfilAuto(hw) : id; await core.aplicarPerfil(p); return p; });
-  manejar('carpeta:abrir', async (id = 'juego') => { if (id === 'jugador') { fs.mkdirSync(dirJugador(), { recursive: true }); await shell.openPath(dirJugador()); return; } const d = carpeta(id); fs.mkdirSync(d, { recursive: true }); await shell.openPath(d); });
-  manejar('enlace:abrir', async (url) => abrirExterno(url));
-  manejar('registro', async () => core.logLines.join('\n'));
+  manejar('perfil:aplicar', async (id) => {
+    const valido = ['auto', 'bajo', 'medio', 'alto', 'ultra'].includes(id) ? id : 'auto';
+    const p = valido === 'auto' ? hardware.perfilAuto(hw) : valido;
+    await core.aplicarPerfil(p);
+    return p;
+  });
+  manejar('carpeta:abrir', async (id = 'juego') => {
+    if (id === 'jugador') { fs.mkdirSync(dirJugador(), { recursive: true }); await shell.openPath(dirJugador()); return; }
+    const d = carpeta(id);
+    fs.mkdirSync(d, { recursive: true });
+    await shell.openPath(d);
+  });
+  manejar('enlace:abrir', async (url) => {
+    if (!isAllowedExternalUrl(url)) throw new Error('Enlace externo bloqueado (solo se permiten URLs https://).');
+    abrirExterno(url);
+  });
+  manejar('registro', async () => redactSecrets(core.logLines.join('\n'), getKnownSecrets()));
   manejar('registro:guardar', async (texto) => {
     const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('desktop'), 'quantum-registro.txt') });
-    if (!r.canceled && r.filePath) fs.writeFileSync(r.filePath, texto);
+    if (!r.canceled && r.filePath) {
+      fs.writeFileSync(r.filePath, redactSecrets(String(texto || '').slice(0, 5_000_000), getKnownSecrets()));
+    }
   });
   manejar('launcher:instalarActualizacion', async () => { autoUpdater?.quitAndInstall(true, true); });
 
-  manejar('jugar', async ({ reparar = false, sinTexturas = false } = {}) => {
+  manejar('jugar', async (opts = {}) => {
+    const { reparar = false, sinTexturas = false } = opts && typeof opts === 'object' ? opts : {};
     if (jugando) throw new Error('El juego ya está abierto.');
     let cuenta = store.active();
     if (!cuenta) throw new Error('Elige o añade una cuenta antes de jugar.');
@@ -392,7 +688,7 @@ function registrarIpc() {
         await store.upsert(cuenta);
       }
       if (ajustes.consola) abrirConsola();
-      const prep = await core.preparar({ reparar, ajustes, hw, sinTexturas: !!sinTexturas });
+      const prep = await core.preparar({ reparar: !!reparar, ajustes, hw, sinTexturas: !!sinTexturas });
       send('progreso', { etapa: 'juego', texto: 'Abriendo Minecraft…' });
       let inicio = 0;
       const r = await core.lanzar(prep, cuenta, ajustes, {
@@ -405,11 +701,14 @@ function registrarIpc() {
       if (inicio) sumarSesion(Date.now() - inicio);
       if (win) { win.show(); win.restore(); }
       send('juego', { estado: 'cerrado', ...r, stats: leerStats() });
-      return { packVersion: prep.packVersion, reporte: prep.reporte };
-    } finally { jugando = false; }
+      return { packVersion: prep.packVersion, reporte: prep.reporte, rollback: prep.rollback };
+    } finally {
+      jugando = false;
+    }
   });
 
   ipcMain.on('ventana', (e, accion) => {
+    if (!verificarOrigenIpc(e)) return;
     if (consola && !consola.isDestroyed() && e.sender === consola.webContents) {
       if (accion === 'minimizar') consola.minimize();
       if (accion === 'maximizar') { if (consola.isMaximized()) consola.unmaximize(); else consola.maximize(); }
@@ -424,16 +723,15 @@ function registrarIpc() {
 }
 
 app.whenReady().then(async () => {
-  http.setFetch((url, opts) => net.fetch(url, opts)); // usa el proxy y certificados del sistema
+  http.setFetch((url, opts) => net.fetch(url, opts));
   http.setUserAgent(`QuantumLauncher/${VERSION} (+${cfg.discord})`);
   hw = await detectarHardware();
-  core = new QuantumCore(cfg, dataDir, {
-    launcherVersion: VERSION,
-    onProgress: (p) => send('progreso', p),
-    onLog: (l) => enviarLog(l),
-  });
+  store = await new accounts.AccountStore(path.join(baseDataDir, 'cuentas.json'), cipher, {
+    onWarn: (msg) => core?.log(msg),
+  }).load();
+  initCore();
   core.log(`Quantum Launcher ${VERSION}${PORTABLE ? ' (portable)' : ''} en ${hw.sistema}, ${hw.cpu}, ${hw.nucleos} hilos, ${Math.round(hw.ramMB / 1024)} GB RAM, GPU ${hw.gpu}`);
-  store = await new accounts.AccountStore(path.join(dataDir, 'cuentas.json'), cipher).load();
+  core.log(`Seguridad: almacenamiento cifrado del SO ${cipher.isAvailable() ? 'ACTIVO' : 'NO DISPONIBLE (modo fail-closed)'}`);
   registrarIpc();
   crearVentana();
   iniciarAutoUpdate();

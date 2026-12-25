@@ -98,7 +98,6 @@ function resolveLibraries(profile, librariesDir, ctx, endpoints) {
       const base = (lib.url || endpoints.libraries).replace(/\/?$/, '/');
       out.push({ name: lib.name, file: path.join(librariesDir, rel), url: base + rel, sha1: lib.sha1, size: lib.size, natives: classifier.startsWith('natives-'), classpath: true });
     }
-    // Formato antiguo de nativos (<1.19)
     if (lib.natives && lib.natives[ctx.os]) {
       const cls = lib.natives[ctx.os].replace('${arch}', process.arch === 'ia32' ? '32' : '64');
       const a = lib.downloads?.classifiers?.[cls];
@@ -121,57 +120,57 @@ class MinecraftInstaller {
     this.concurrency = concurrency;
   }
 
-  async cachedJson(url, file, expectSha1, { offlineOk = true } = {}) {
+  async cachedJson(url, file, expectSha1, { offlineOk = true, signal = null } = {}) {
     if (await http.isValid(file, expectSha1 ? { sha1: expectSha1 } : {})) {
       try { return JSON.parse(await fsp.readFile(file, 'utf8')); } catch { /* volver a bajar */ }
     }
     try {
-      await http.download(url, file, expectSha1 ? { sha1: expectSha1 } : {});
+      await http.download(url, file, expectSha1 ? { sha1: expectSha1 } : {}, () => {}, { signal });
     } catch (e) {
+      if (http.isAbortError(e)) throw e;
       if (offlineOk && await http.exists(file)) { this.log(`Usando copia local de ${path.basename(file)} (${e.message})`); } else throw e;
     }
     return JSON.parse(await fsp.readFile(file, 'utf8'));
   }
 
-  async loadVanilla(mcVersion) {
+  async loadVanilla(mcVersion, signal = null) {
     const vFile = path.join(this.dirs.versions, mcVersion, `${mcVersion}.json`);
     if (await http.exists(vFile)) {
       try { const j = JSON.parse(await fsp.readFile(vFile, 'utf8')); if (j.id === mcVersion && j.downloads) return j; } catch { /* */ }
     }
-    const manifest = await http.fetchJson(this.ep.versionManifest);
+    const manifest = await http.fetchJson(this.ep.versionManifest, { signal });
     const entry = manifest.versions.find((v) => v.id === mcVersion);
     if (!entry) throw new Error(`Mojang no tiene la versión ${mcVersion}`);
-    return this.cachedJson(entry.url, vFile, entry.sha1);
+    return this.cachedJson(entry.url, vFile, entry.sha1, { signal });
   }
 
-  async loadFabric(mcVersion, loaderVersion) {
+  async loadFabric(mcVersion, loaderVersion, signal = null) {
     const id = `fabric-loader-${loaderVersion}-${mcVersion}`;
     const file = path.join(this.dirs.versions, id, `${id}.json`);
     const url = `${this.ep.fabricMeta}/v2/versions/loader/${encodeURIComponent(mcVersion)}/${encodeURIComponent(loaderVersion)}/profile/json`;
     if (await http.exists(file)) {
       try { return JSON.parse(await fsp.readFile(file, 'utf8')); } catch { /* */ }
     }
-    return this.cachedJson(url, file);
+    return this.cachedJson(url, file, null, { signal });
   }
 
   /**
    * Instala todo lo necesario y devuelve el "perfil" combinado listo para lanzar.
    * `verify`: comprueba hashes de lo ya descargado (Reparar).
    */
-  async install({ mcVersion, loaderVersion, verify = false }) {
+  async install({ mcVersion, loaderVersion, verify = false, signal = null }) {
     this.onProgress({ etapa: 'minecraft', texto: `Preparando Minecraft ${mcVersion}…` });
-    const vanilla = await this.loadVanilla(mcVersion);
-    const fabric = loaderVersion ? await this.loadFabric(mcVersion, loaderVersion) : null;
+    const vanilla = await this.loadVanilla(mcVersion, signal);
+    const fabric = loaderVersion ? await this.loadFabric(mcVersion, loaderVersion, signal) : null;
     const profile = mergeProfiles(vanilla, fabric);
     const ctx = makeCtx();
     const libs = resolveLibraries(profile, this.dirs.libraries, ctx, this.ep);
     const clientJar = path.join(this.dirs.versions, mcVersion, `${mcVersion}.jar`);
     const client = vanilla.downloads.client;
 
-    // Índice de assets
     const ai = vanilla.assetIndex;
     const indexFile = path.join(this.dirs.assets, 'indexes', `${ai.id}.json`);
-    const index = await this.cachedJson(ai.url, indexFile, ai.sha1, { offlineOk: false });
+    const index = await this.cachedJson(ai.url, indexFile, ai.sha1, { offlineOk: false, signal });
 
     const jobs = [];
     jobs.push({ file: clientJar, url: client.url, sha1: client.sha1, size: client.size });
@@ -186,12 +185,11 @@ class MinecraftInstaller {
       const rel = `${hash.slice(0, 2)}/${hash}`;
       jobs.push({ file: path.join(this.dirs.assets, 'objects', rel), url: `${this.ep.assets}/${rel}`, sha1: hash, size, asset: true });
     }
-    await this.fetchAll(jobs, verify, 'minecraft', 'Descargando Minecraft');
+    await this.fetchAll(jobs, verify, 'minecraft', 'Descargando Minecraft', signal);
     return { profile, vanilla, libs, clientJar, assetIndex: ai.id };
   }
 
-  async fetchAll(jobs, verify, etapa, texto) {
-    // Primero averiguamos qué falta (rápido: solo tamaño, salvo en modo Reparar).
+  async fetchAll(jobs, verify, etapa, texto, signal = null) {
     const missing = [];
     let checked = 0;
     await http.pool(jobs, 32, async (j) => {
@@ -199,18 +197,22 @@ class MinecraftInstaller {
       if (!ok) missing.push(j);
       checked++;
       if (checked % 200 === 0) this.onProgress({ etapa, texto: 'Comprobando archivos…', actual: checked, total: jobs.length });
-    });
+    }, { signal });
     if (!missing.length) return 0;
     const total = missing.reduce((s, j) => s + (j.size || 0), 0);
+    if (total > 0) await http.checkDiskSpace(this.dirs.assets, total);
     let got = 0; let lastEmit = 0;
     await http.pool(missing, this.concurrency, async (j) => {
       if (!j.url) throw new Error(`No se puede descargar ${path.basename(j.file)}`);
       await http.download(j.url, j.file, { sha1: j.sha1, size: j.size }, (n) => {
         got += n;
         const now = Date.now();
-        if (now - lastEmit > 120) { lastEmit = now; this.onProgress({ etapa, texto, actual: got, total, bytes: true }); }
-      });
-    });
+        if (now - lastEmit > 120) {
+          lastEmit = now;
+          this.onProgress({ etapa, texto, actual: Math.max(0, got), total, bytes: true });
+        }
+      }, { signal });
+    }, { signal });
     this.onProgress({ etapa, texto, actual: total, total, bytes: true });
     this.log(`${etapa}: ${missing.length} archivos descargados`);
     return missing.length;
@@ -220,14 +222,12 @@ class MinecraftInstaller {
   async extractNatives(libs, nativesDir) {
     await fsp.rm(nativesDir, { recursive: true, force: true });
     await fsp.mkdir(nativesDir, { recursive: true });
-    // Los jars de LWJGL traen carpetas por arquitectura (windows/x64, windows/x86, windows/arm64) con
-    // archivos del mismo nombre: solo se extrae la de este PC para no mezclar DLL de 32 y 64 bits.
     const ARCHS = { x64: ['x64', 'x86_64', 'amd64'], ia32: ['x86', 'i386'], arm64: ['arm64', 'aarch64'] };
     const mine = new Set(ARCHS[process.arch] || []);
     const otras = new Set(Object.values(ARCHS).flat().filter((a) => !mine.has(a)));
     for (const l of libs.filter((x) => x.natives)) {
       const cls = l.name.split(':')[3] || '';
-      const clsArch = cls.split('-').slice(2).join('-'); // natives-windows-arm64 → arm64
+      const clsArch = cls.split('-').slice(2).join('-');
       if (clsArch && otras.has(clsArch)) continue;
       const entries = await zip.openZip(l.file);
       for (const e of entries) {
@@ -241,7 +241,6 @@ class MinecraftInstaller {
   }
 }
 
-/** Sustituye ${variables} en un argumento. */
 function fill(arg, vars) {
   return arg.replace(/\$\{([a-zA-Z_]+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
 }
@@ -257,10 +256,6 @@ function collectArgs(list, ctx, vars) {
   return out;
 }
 
-/**
- * Construye argumentos JVM + juego. Devuelve { jvm, mainClass, game }.
- * opts: { account, gameDir, nativesDir, ramMB, width, height, fullscreen, quickPlay, jvmExtra }
- */
 function buildLaunchArgs(install, dirs, opts) {
   const { profile, libs, clientJar, assetIndex } = install;
   const sep = process.platform === 'win32' ? ';' : ':';
@@ -296,7 +291,7 @@ function buildLaunchArgs(install, dirs, opts) {
     quickPlayPath: '',
     natives_directory: opts.nativesDir,
     launcher_name: 'QuantumLauncher',
-    launcher_version: opts.launcherVersion || '1.0.0',
+    launcher_version: opts.launcherVersion || '2.6.0-alpha.1',
     classpath: cp.join(sep),
     classpath_separator: sep,
     library_directory: dirs.libraries,
@@ -304,7 +299,6 @@ function buildLaunchArgs(install, dirs, opts) {
   const jvm = [
     `-Xms${Math.min(1024, opts.ramMB)}M`,
     `-Xmx${opts.ramMB}M`,
-    // Ajustes de recolector de basura probados para Minecraft moderno (G1GC)
     '-XX:+UnlockExperimentalVMOptions', '-XX:+UseG1GC', '-XX:G1NewSizePercent=20', '-XX:G1ReservePercent=20',
     '-XX:MaxGCPauseMillis=50', '-XX:G1HeapRegionSize=32M', '-XX:+DisableExplicitGC',
     '-XX:+ParallelRefProcEnabled',
@@ -328,9 +322,11 @@ function buildLaunchArgs(install, dirs, opts) {
   return { jvm, mainClass: profile.mainClass, game };
 }
 
-/** Archivo de argumentos de Java (@archivo): evita el límite de longitud de la línea de comandos de Windows. */
 function toArgFile(args) {
   return args.map((a) => `"${String(a).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join('\n');
 }
 
-module.exports = { MinecraftInstaller, buildLaunchArgs, toArgFile, mergeProfiles, resolveLibraries, allowed, mavenPath, makeCtx, DEFAULT_ENDPOINTS };
+module.exports = {
+  MinecraftInstaller, buildLaunchArgs, toArgFile, mergeProfiles,
+  resolveLibraries, allowed, mavenPath, makeCtx, DEFAULT_ENDPOINTS,
+};

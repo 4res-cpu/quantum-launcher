@@ -1,12 +1,14 @@
 'use strict';
 // Servidor simulado de Mojang, Fabric, Modrinth, Adoptium, Microsoft/Xbox y del manifiesto,
 // más un servidor de Minecraft falso que responde al ping de estado.
-// Sirve para probar el launcher completo sin internet.
+// Multiplataforma: funciona en Windows (usando csc.exe nativo de .NET para FakeJava.exe)
+// y en Linux/macOS (usando javac + tar).
 const http = require('http');
 const net = require('net');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 const { makeZip } = require('./util-zip');
 const { readZipBuffer } = require('../src/core/zip');
@@ -14,12 +16,101 @@ const { varint, readVarint, packet, mcString } = require('../src/core/status');
 
 const sha = (algo, b) => crypto.createHash(algo).update(b).digest('hex');
 
+function findCsc() {
+  const candidates = [
+    'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe',
+    'C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe',
+  ];
+  return candidates.find((p) => fs.existsSync(p)) || null;
+}
+
+function buildFakeJavaWindows(dir) {
+  const csc = findCsc();
+  if (!csc) throw new Error('No se encontró javac ni csc.exe para compilar FakeJava en Windows.');
+  const csFile = path.join(dir, 'FakeJava.cs');
+  const exeFile = path.join(dir, 'java.exe');
+  const cs = `
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Text;
+
+class FakeJava {
+  static string Esc(string s) { return (s ?? "").Replace("\\\\", "\\\\\\\\").Replace("\\"", "\\\\\\""); }
+  static int Main(string[] args) {
+    bool isVersion = false;
+    string argFile = null;
+    foreach (var a in args) {
+      if (a == "-version" || a == "-XshowSettings:properties") isVersion = true;
+      if (a.StartsWith("@")) argFile = a.Substring(1);
+    }
+    if (isVersion) {
+      Console.Error.WriteLine("Property settings:");
+      Console.Error.WriteLine("    java.version = 21.0.9");
+      Console.Error.WriteLine("    sun.arch.data.model = 64");
+      Console.Error.WriteLine("openjdk version \\"21.0.9\\" 2026-10-01");
+      return 0;
+    }
+    List<string> eff = new List<string>();
+    if (argFile != null && File.Exists(argFile)) {
+      foreach (var line in File.ReadAllLines(argFile)) {
+        var t = line.Trim();
+        if (t.StartsWith("\\"") && t.EndsWith("\\"") && t.Length >= 2) {
+          t = t.Substring(1, t.Length - 2).Replace("\\\\\\"", "\\"").Replace("\\\\\\\\", "\\\\");
+        }
+        if (t.Length > 0) eff.Add(t);
+      }
+    } else {
+      eff.AddRange(args);
+    }
+    string gameDir = null, cp = "", libPath = "", fabricProp = "null", xmx = "0";
+    for (int i = 0; i < eff.Count; i++) {
+      var a = eff[i];
+      if (a == "--gameDir" && i + 1 < eff.Count) gameDir = eff[i + 1];
+      if (a == "-cp" && i + 1 < eff.Count) cp = eff[i + 1];
+      if (a.StartsWith("-Djava.library.path=")) libPath = a.Substring("-Djava.library.path=".Length);
+      if (a.StartsWith("-Dfabric.test.prop=")) fabricProp = a.Substring("-Dfabric.test.prop=".Length);
+      if (a.StartsWith("-Xmx") && a.EndsWith("M")) xmx = a.Substring(4, a.Length - 5);
+    }
+    if (gameDir == null) { Console.Error.WriteLine("Falta --gameDir"); return 3; }
+    int mainIdx = eff.IndexOf("quantum.test.FakeMain");
+    var gameArgs = new List<string>();
+    if (mainIdx >= 0) {
+      for (int i = mainIdx + 1; i < eff.Count; i++) gameArgs.Add(eff[i]);
+    }
+    var sb = new StringBuilder();
+    sb.Append("{\\"args\\":[");
+    for (int i = 0; i < gameArgs.Count; i++) { if (i > 0) sb.Append(','); sb.Append('\\"' + Esc(gameArgs[i]) + '\\"'); }
+    sb.Append("],\\"classpath\\":\\"").Append(Esc(cp)).Append("\\"");
+    sb.Append(",\\"libraryPath\\":\\"").Append(Esc(libPath)).Append("\\"");
+    sb.Append(",\\"maxMemoryMB\\":").Append(xmx);
+    sb.Append(",\\"javaVersion\\":\\"21.0.9\\"");
+    sb.Append(",\\"fabricProp\\":\\"").Append(Esc(fabricProp)).Append("\\"");
+    sb.Append(",\\"cwd\\":\\"").Append(Esc(Directory.GetCurrentDirectory())).Append("\\"}");
+    File.WriteAllText(Path.Combine(gameDir, "informe-prueba.json"), sb.ToString());
+    Console.WriteLine("[FakeMain] Minecraft simulado arrancado con " + gameArgs.Count + " argumentos");
+    if (File.Exists(Path.Combine(gameDir, "provocar-crash"))) {
+      var cr = Path.Combine(gameDir, "crash-reports");
+      Directory.CreateDirectory(cr);
+      File.WriteAllText(Path.Combine(cr, "crash-2026-11-01_20.00.00-client.txt"),
+        "---- Minecraft Crash Report ----\\nDescription: Prueba de cierre inesperado\\njava.lang.OutOfMemoryError: Java heap space\\n");
+      Console.Error.WriteLine("java.lang.OutOfMemoryError: Java heap space");
+      return -1;
+    }
+    return 0;
+  }
+}`;
+  fs.writeFileSync(csFile, cs, 'utf8');
+  execFileSync(csc, ['/nologo', `/out:${exeFile}`, csFile]);
+  return fs.readFileSync(exeFile);
+}
+
 class Mock {
   constructor(workDir, realMrpack) {
     this.dir = workDir; this.realMrpack = realMrpack;
-    this.routes = new Map(); // ruta -> { body, type } | función
+    this.routes = new Map();
     this.requests = [];
-    this.fail = {}; // ruta -> número de respuestas dañadas a enviar
+    this.fail = {};
     this.ms = { xerr: null, mc403: false, noProfile: false, tokens: 0 };
   }
 
@@ -103,16 +194,40 @@ class Mock {
     return this.json(res, 404, {});
   }
 
-  /** Genera todos los archivos simulados. */
   build() {
     const D = this.dir; fs.mkdirSync(D, { recursive: true });
-    // --- "Minecraft": FakeMain compilado dentro del jar de fabric-loader
-    const classes = path.join(D, 'classes');
-    fs.mkdirSync(classes, { recursive: true });
-    execFileSync('javac', ['-d', classes, path.join(__dirname, 'fake', 'FakeMain.java')], { env: { ...process.env, JAVA_TOOL_OPTIONS: '' } });
-    const loaderJar = path.join(D, 'fabric-loader.jar');
-    execFileSync('jar', ['cf', loaderJar, '-C', classes, '.'], { env: { ...process.env, JAVA_TOOL_OPTIONS: '' } });
-    const loaderBuf = fs.readFileSync(loaderJar);
+    let loaderBuf;
+    let tbuf;
+    let pkgName;
+    let jreRoute;
+
+    if (process.platform === 'win32') {
+      const exeBuf = buildFakeJavaWindows(D);
+      loaderBuf = makeZip([{ name: 'META-INF/MANIFEST.MF', data: 'Manifest-Version: 1.0\n' }]);
+      pkgName = 'OpenJDK21U-jre_x64_windows_hotspot_21.0.9_10.zip';
+      jreRoute = '/adoptium/jre.zip';
+      tbuf = makeZip([
+        { name: 'jdk-21.0.9+10-jre/bin/java.exe', data: exeBuf },
+        { name: 'jdk-21.0.9+10-jre/bin/javaw.exe', data: exeBuf },
+      ]);
+    } else {
+      const classes = path.join(D, 'classes');
+      fs.mkdirSync(classes, { recursive: true });
+      execFileSync('javac', ['-d', classes, path.join(__dirname, 'fake', 'FakeMain.java')], { env: { ...process.env, JAVA_TOOL_OPTIONS: '' } });
+      const loaderJar = path.join(D, 'fabric-loader.jar');
+      execFileSync('jar', ['cf', loaderJar, '-C', classes, '.'], { env: { ...process.env, JAVA_TOOL_OPTIONS: '' } });
+      loaderBuf = fs.readFileSync(loaderJar);
+      const jre = path.join(D, 'jre'); const root = path.join(jre, 'jdk-21.0.9+10-jre', 'bin');
+      fs.mkdirSync(root, { recursive: true });
+      const realJava = execFileSync('bash', ['-lc', 'readlink -f "$(command -v java)"']).toString().trim();
+      fs.writeFileSync(path.join(root, 'java'), `#!/bin/sh\nexec "${realJava}" "$@"\n`, { mode: 0o755 });
+      pkgName = 'OpenJDK21U-jre_x64_linux_hotspot_21.0.9_10.tar.gz';
+      jreRoute = '/adoptium/jre.tar.gz';
+      const tgz = path.join(D, pkgName);
+      execFileSync('tar', ['-czf', tgz, '-C', jre, '.']);
+      tbuf = fs.readFileSync(tgz);
+    }
+
     this.put('/maven/net/fabricmc/fabric-loader/0.19.5/fabric-loader-0.19.5.jar', loaderBuf);
     const intermediary = makeZip([{ name: 'mappings/mappings.tiny', data: 'tiny\t2\t0\tintermediary\tnamed\n' }]);
     this.put('/maven/net/fabricmc/intermediary/1.21.8/intermediary-1.21.8.jar', intermediary);
@@ -127,8 +242,11 @@ class Mock {
       this.put(`/libs/${rel}`, buf);
       return { downloads: { artifact: { path: rel, sha1: sha('sha1', buf), size: buf.length, url: this.url(`/libs/${rel}`) } }, name, ...(rules ? { rules } : {}) };
     };
-    const nat = (os, file, arch = 'x64') => makeZip([{ name: 'META-INF/MANIFEST.MF', data: 'x' }, { name: `${os}/${arch}/org/lwjgl/${file}`, data: `binario nativo ${arch} ${file}` },
-      ...(arch === 'x64' ? [{ name: `${os}/x86/org/lwjgl/${file}`, data: `binario nativo x86 ${file}` }] : [])]);
+    const nat = (osName, file, arch = 'x64') => makeZip([
+      { name: 'META-INF/MANIFEST.MF', data: 'x' },
+      { name: `${osName}/${arch}/org/lwjgl/${file}`, data: `binario nativo ${arch} ${file}` },
+      ...(arch === 'x64' ? [{ name: `${osName}/x86/org/lwjgl/${file}`, data: `binario nativo x86 ${file}` }] : []),
+    ]);
     const libraries = [
       lib('com.mojang:brigadier:1.3.10', 'brigadier'),
       lib('org.lwjgl:lwjgl:3.3.3', 'lwjgl'),
@@ -141,7 +259,7 @@ class Mock {
     ];
     const objects = {};
     for (const n of ['minecraft/lang/es_es.json', 'minecraft/sounds/ambient/cave1.ogg', 'icons/icon_16x16.png', 'minecraft/sounds/dup.ogg']) {
-      const data = Buffer.from(n.endsWith('dup.ogg') ? 'minecraft/sounds/ambient/cave1.ogg' : n); // dup.ogg comparte hash
+      const data = Buffer.from(n.endsWith('dup.ogg') ? 'minecraft/sounds/ambient/cave1.ogg' : n);
       const h = sha('sha1', data);
       this.put(`/assets/${h.slice(0, 2)}/${h}`, data);
       objects[n] = { hash: h, size: data.length };
@@ -177,7 +295,7 @@ class Mock {
     this.putJson('/mojang/version_manifest_v2.json', { latest: { release: '1.21.8' }, versions: [{ id: '1.21.8', type: 'release', url: this.url('/mojang/v/1.21.8.json'), sha1: sha('sha1', vjson) }] });
     this.putJson('/fabric/v2/versions/loader/1.21.8/0.19.5/profile/json', {
       id: 'fabric-loader-0.19.5-1.21.8', inheritsFrom: '1.21.8', type: 'release',
-      mainClass: 'quantum.test.FakeMain', // en el real: net.fabricmc.loader.impl.launch.knot.KnotClient
+      mainClass: 'quantum.test.FakeMain',
       arguments: { game: [], jvm: ['-DFabricMcEmu= net.minecraft.client.main.Main ', '-Dfabric.test.prop=ok'] },
       libraries: [
         { name: 'net.fabricmc:intermediary:1.21.8', url: this.url('/maven/') },
@@ -185,18 +303,10 @@ class Mock {
       ],
     });
 
-    // --- "Java 21" de Adoptium: un tar.gz cuyo bin/java llama al Java real del sistema
-    const jre = path.join(D, 'jre'); const root = path.join(jre, 'jdk-21.0.9+10-jre', 'bin');
-    fs.mkdirSync(root, { recursive: true });
-    const realJava = execFileSync('bash', ['-lc', 'readlink -f "$(command -v java)"']).toString().trim();
-    fs.writeFileSync(path.join(root, 'java'), `#!/bin/sh\nexec "${realJava}" "$@"\n`, { mode: 0o755 });
-    const tgz = path.join(D, 'OpenJDK21U-jre_x64_linux_hotspot_21.0.9_10.tar.gz');
-    execFileSync('tar', ['-czf', tgz, '-C', jre, '.']);
-    const tbuf = fs.readFileSync(tgz);
-    this.put('/adoptium/jre.tar.gz', tbuf);
-    this.adoptiumAssets = [{ binary: { package: { link: this.url('/adoptium/jre.tar.gz'), checksum: sha('sha256', tbuf), name: path.basename(tgz), size: tbuf.length } }, version: { semver: '21.0.9+10' } }];
+    this.put(jreRoute, tbuf);
+    this.adoptiumAssets = [{ binary: { package: { link: this.url(jreRoute), checksum: sha('sha256', tbuf), name: pkgName, size: tbuf.length } }, version: { semver: '21.0.9+10' } }];
 
-    // --- Modpacks 3.4.7 (real, con descargas redirigidas aquí) y 3.4.8 (cambios)
+    // Modpacks 3.4.7 y 3.4.8
     const real = readZipBuffer(fs.readFileSync(this.realMrpack));
     const realIndex = JSON.parse(real.find((e) => e.name === 'modrinth.index.json').getData());
     const overrides = real.filter((e) => !e.isDir && e.name.startsWith('overrides/')).map((e) => ({ name: e.name, data: e.getData() }));
@@ -208,14 +318,13 @@ class Mock {
     const mkIndex = (files, versionId) => ({ ...realIndex, versionId, files });
     const fileEntry = (orig, salt = '') => {
       const { data, url } = fakeFile(orig.path, salt);
-      return { ...orig, hashes: { sha1: sha('sha1', data), sha512: sha('sha512', data) }, downloads: [url], fileSize: data.length };
+      return { ...orig, hashes: { sha1: sha('sha1', data), sha256: sha('sha256', data), sha512: sha('sha512', data) }, downloads: [url], fileSize: data.length };
     };
     this.files347 = realIndex.files.map((f) => fileEntry(f));
     const pack347 = makeZip([{ name: 'modrinth.index.json', data: JSON.stringify(mkIndex(this.files347, '3.4.7')) }, ...overrides]);
     this.put('/releases/Eventos_Quantum_3.4.7.mrpack', pack347);
     fs.writeFileSync(path.join(D, 'Eventos_Quantum_3.4.7.mrpack'), pack347);
 
-    // 3.4.8: quitamos fallingleaves, añadimos un mod nuevo, cambiamos un config y un mod de overrides
     const files348 = this.files347.filter((f) => !f.path.includes('fallingleaves'))
       .concat([fileEntry({ path: 'mods/nuevo-mod-evento-1.0.jar', env: { client: 'required', server: 'required' } })]);
     const ov348 = overrides.map((o) => {
@@ -231,15 +340,14 @@ class Mock {
     this.putJson('/remote/noticias.json', { noticias: [{ titulo: 'Prueba', fecha: '2026-10-20', texto: 'Hola' }] });
   }
 
-  publish(version, launcherVersion = '1.0.0') {
+  publish(version, launcherVersion = '2.6.0-alpha.1') {
     const b = this.packs[version];
     this.putJson('/remote/manifest.json', {
-      modpack: { version, url: this.url(`/releases/Eventos_Quantum_${version}.mrpack`), size: b.length, sha1: sha('sha1', b), sha512: sha('sha512', b) },
+      modpack: { version, url: this.url(`/releases/Eventos_Quantum_${version}.mrpack`), size: b.length, sha256: sha('sha256', b), sha1: sha('sha1', b), sha512: sha('sha512', b) },
       launcher: { version: launcherVersion, descarga: 'https://example.invalid/descarga' },
     });
   }
 
-  /** Servidor de Minecraft falso que contesta al ping de estado. */
   async startMinecraftServer({ online = 12, max = 100 } = {}) {
     this.mc = net.createServer((sock) => {
       let buf = Buffer.alloc(0); let n = 0;
@@ -253,7 +361,7 @@ class Mock {
           n++;
           const id = readVarint(body, 0).value;
           if (n === 2 && id === 0) {
-            const status = { version: { name: 'Velocity 1.21.8', protocol: 772 }, players: { online, max }, description: { text: '', extra: [{ text: '§6QUANTUM ' }, { text: 'Lobby de eventos' }] } };
+            const status = { version: { name: 'Velocity 1.21.1', protocol: 767 }, players: { online, max }, description: { text: '', extra: [{ text: '§6QUANTUM ' }, { text: 'Lobby de eventos' }] } };
             sock.write(packet(0x00, mcString(JSON.stringify(status))));
           } else if (id === 1) {
             sock.write(packet(0x01, body.subarray(1)));

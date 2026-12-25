@@ -4,7 +4,12 @@
   "organiza": "Quantum Network",
   "instancia": "quantum-network",
   "minecraft": "1.21.1",
-  "fabricLoader": "0.19.5",
+  "fabricLoader": "0.20.1",
+  "canal": "alpha",
+  "seguridad": {
+    "clavePublicaManifest": "",
+    "exigirFirma": false
+  },
   "java": 21,
   "usarJavaDelSistema": true,
   "servidor": {
@@ -373,8 +378,8 @@
   ],
   "enlaces": {
     "discord": "https://discord.gg/srGGsHJug8",
-    "web": null,
-    "tienda": null,
+    "web": "https://quantum-web-kohl.vercel.app",
+    "tienda": "https://quantum-web-kohl.vercel.app/tienda",
     "youtube": null,
     "tiktok": null,
     "instagram": null,

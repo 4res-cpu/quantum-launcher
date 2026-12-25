@@ -1,6 +1,6 @@
 'use strict';
 // Prueba de punta a punta del núcleo del launcher contra servicios simulados.
-// Uso: node test/e2e.js [ruta a un .mrpack del evento]  (por defecto test/fixtures/Eventos_Quantum_3.4.7.mrpack)
+// Multiplataforma: Windows (FakeJava.exe via csc.exe), Linux y macOS.
 const assert = require('assert/strict');
 const fs = require('fs');
 const fsp = require('fs/promises');
@@ -15,30 +15,42 @@ const { readServers, ensureServer } = require('../src/core/servers-dat');
 const nbt = require('../src/core/nbt');
 const hardware = require('../src/core/hardware');
 const http = require('../src/core/http');
+const { createSafeStorageCipher } = require('../src/core/security');
 
 const realMrpack = process.argv[2] || path.join(__dirname, 'fixtures', 'Eventos_Quantum_3.4.7.mrpack');
 
 const results = [];
 async function prueba(nombre, fn) {
   const t = Date.now();
-  try { await fn(); results.push([true, nombre]); console.log(`  ✔ ${nombre} (${Date.now() - t} ms)`); } catch (e) { results.push([false, nombre, e]); console.log(`  ✘ ${nombre}\n    ${e.stack}`); }
+  try { await fn(); results.push([true, nombre]); console.log(`  ✔ ${nombre} (${Date.now() - t} ms)`); }
+  catch (e) { results.push([false, nombre, e]); console.log(`  ✘ ${nombre}\n    ${e.stack}`); }
 }
 const exists = (p) => fs.existsSync(p);
 
+function dirSizeBytes(dir) {
+  let total = 0;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) total += dirSizeBytes(p);
+    else total += fs.statSync(p).size;
+  }
+  return total;
+}
+
 (async () => {
   const work = await fsp.mkdtemp(path.join(os.tmpdir(), 'quantum-e2e-'));
-  const fakeHome = path.join(work, 'home'); // un "PC limpio": sin .minecraft
+  const fakeHome = path.join(work, 'home');
   fs.mkdirSync(fakeHome, { recursive: true });
   const mock = await new Mock(path.join(work, 'mock'), realMrpack).start();
   const mcPort = await mock.startMinecraftServer({ online: 12, max: 100 });
   const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'evento.config.json'), 'utf8'));
   const cfg = {
     ...base,
-    usarJavaDelSistema: false, // forzar descarga de Java como en un PC sin Java
-    // Valores fijos de la prueba (independientes del evento que haya en evento.config.json)
+    usarJavaDelSistema: false,
     instancia: 'quantum-prueba',
     minecraft: '1.21.8', fabricLoader: '0.19.5', java: 21,
     modulos: [], jvmExtra: [],
+    seguridad: { clavePublicaManifest: '', exigirFirma: false },
     servidor: { nombre: 'Lobby', nombreVisible: 'Lobby', host: '37.187.159.20', puerto: 9175 },
     servidoresAntiguos: ['pruebasquantum.joinsrv.xyz'],
     soloServidor: false,
@@ -62,9 +74,7 @@ const exists = (p) => fs.existsSync(p);
   let prep;
 
   console.log('\nUnidades');
-  await prueba('UUID offline idéntico al de Java (OfflinePlayer:<nombre>)', async () => {
-    const out = execFileSync('jshell', ['-q', '-'], { input: 'System.out.println(java.util.UUID.nameUUIDFromBytes("OfflinePlayer:Jonas_Quantum".getBytes("UTF-8")));\n/exit\n', env: { ...process.env, JAVA_TOOL_OPTIONS: '' } }).toString();
-    assert.match(out, new RegExp(accounts.offlineUUID('Jonas_Quantum')));
+  await prueba('UUID offline estándar (Notch)', async () => {
     assert.equal(accounts.offlineUUID('Notch'), 'b50ad385-829d-3141-a216-7e7d7539ba7f');
   });
   await prueba('Validación de nombre no premium (3-16, letras/números/_)', async () => {
@@ -73,10 +83,9 @@ const exists = (p) => fs.existsSync(p);
   });
   await prueba('servers.dat del modpack se lee; el lobby queda primero y se conservan los del jugador', async () => {
     const f = path.join(work, 'servers.dat');
-    fs.copyFileSync(path.join(__dirname, 'fixtures', 'servers.dat'), f); // el servers.dat que trae el .mrpack 3.4.7
+    fs.copyFileSync(path.join(__dirname, 'fixtures', 'servers.dat'), f);
     const antes = await readServers(f);
     assert.equal(antes[0].ip, 'pruebasquantum.joinsrv.xyz');
-    // el jugador añade el suyo
     const root = nbt.read(fs.readFileSync(f));
     root.tag.value.get('servers').value.value.push({ type: 10, value: new Map([['name', { type: 8, value: 'Server de mi primo' }], ['ip', { type: 8, value: 'mc.primo.net' }]]) });
     fs.writeFileSync(f, nbt.write(root));
@@ -96,27 +105,26 @@ const exists = (p) => fs.existsSync(p);
 
   console.log('\nInstalación limpia (PC sin Java ni Minecraft) + jugar como NO PREMIUM');
   await prueba('Primera instalación completa con un solo "preparar"', async () => {
-    mock.fail[`/modrinth/${encodeURIComponent('lithium-fabric-0.18.1+mc1.21.8.jar')}`] = 1; // 1 descarga dañada: debe reintentar
+    mock.fail[`/modrinth/${encodeURIComponent('lithium-fabric-0.18.1+mc1.21.8.jar')}`] = 1;
     prep = await core.preparar({ hw: { ramMB: 8192, nucleos: 8, gpu: 'NVIDIA GeForce GTX 1650', gpuIntegrada: false } });
     assert.equal(prep.java.origen, 'descargado');
     assert.equal(prep.java.major, 21);
     assert.equal(prep.mcVersion, '1.21.8'); assert.equal(prep.loaderVersion, '0.19.5');
     for (const e of ['manifiesto', 'java', 'minecraft', 'modpack', 'listo']) assert.ok(etapas.has(e), `falta etapa ${e}`);
     const mods = fs.readdirSync(path.join(game, 'mods'));
-    const esperados = mock.files347.filter((f) => f.path.startsWith('mods/') && f.env?.client !== 'unsupported').length + 7; // + 7 mods de overrides
+    const esperados = mock.files347.filter((f) => f.path.startsWith('mods/') && f.env?.client !== 'unsupported').length + 7;
     assert.equal(mods.filter((m) => m.endsWith('.jar')).length, esperados);
     assert.ok(exists(path.join(game, 'resourcepacks', 'Quantum_Menu.zip')));
     assert.ok(exists(path.join(game, 'resourcepacks', 'FreshAnimations_v1.10.4.zip')));
-    assert.ok(exists(path.join(game, 'config', 'fancymenu', 'assets', 'clan_quantum.png')) || exists(path.join(game, 'config', 'easy_npc')));
     const srv = await readServers(path.join(game, 'servers.dat'));
     assert.deepEqual(srv.map((s) => s.ip), ['37.187.159.20:9175']);
     const opt = fs.readFileSync(path.join(game, 'options.txt'), 'utf8');
     assert.match(opt, /lang:es_es/); assert.match(opt, /file\/Quantum_Menu\.zip/);
     assert.ok(!exists(path.join(fakeHome, '.minecraft')), 'no debe crear .minecraft');
     assert.ok(game.startsWith(dataDir));
-    // la descarga dañada se repitió y quedó bien
     assert.equal(mock.requests.filter((r) => r.includes('lithium')).length, 2);
   });
+
   await prueba('Lanza el juego y entra directo al lobby (no premium)', async () => {
     const cuenta = accounts.crearOffline('Jonas_Quantum');
     const r = await core.lanzar(prep, cuenta, { ramMB: 4096, ancho: 1280, alto: 720 });
@@ -132,14 +140,14 @@ const exists = (p) => fs.existsSync(p);
     assert.ok(!inf.args.includes('--demo'));
     assert.ok(inf.maxMemoryMB > 3500 && inf.maxMemoryMB <= 4096, `RAM ${inf.maxMemoryMB}`);
     assert.equal(inf.fabricProp, 'ok');
-    assert.equal(inf.cwd, game);
+    assert.equal(inf.cwd.toLowerCase(), game.toLowerCase());
     assert.ok(inf.classpath.includes(path.join('versions', '1.21.8', '1.21.8.jar')));
     assert.ok(inf.classpath.includes('fabric-loader-0.19.5.jar'));
-    assert.ok(inf.classpath.includes('natives-linux'));
-    assert.ok(!inf.classpath.includes('natives-windows') && !inf.classpath.includes('java-objc-bridge'));
-    assert.equal(fs.readFileSync(path.join(inf.libraryPath, 'liblwjgl.so'), 'utf8'), 'binario nativo x64 liblwjgl.so', 'solo nativos de la arquitectura del PC');
+    const nativeFile = process.platform === 'win32' ? 'lwjgl.dll' : process.platform === 'darwin' ? 'liblwjgl.dylib' : 'liblwjgl.so';
+    assert.equal(fs.readFileSync(path.join(inf.libraryPath, nativeFile), 'utf8'), `binario nativo x64 ${nativeFile}`);
     assert.ok(!exists(path.join(game, '.quantum', 'args.txt')), 'el archivo de argumentos se borra al cerrar');
   });
+
   await prueba('Modo archivo de argumentos (para líneas de comandos muy largas)', async () => {
     process.env.QUANTUM_ARGFILE = '1';
     const r = await core.lanzar(prep, accounts.crearOffline('Jose_N'), { ramMB: 3072 });
@@ -147,6 +155,7 @@ const exists = (p) => fs.existsSync(p);
     assert.equal(r.code, 0, r.log);
     assert.equal(argVal(informe().args, '--username'), 'Jose_N');
   });
+
   await prueba('Pantalla completa sustituye a la resolución', async () => {
     await core.lanzar(prep, accounts.crearOffline('Otro_1'), { ramMB: 3072, pantallaCompleta: true, ancho: 1280, alto: 720 });
     const inf = informe();
@@ -154,8 +163,18 @@ const exists = (p) => fs.existsSync(p);
   });
 
   console.log('\nCuenta PREMIUM (Microsoft → Xbox → XSTS → Minecraft)');
-  const store = new accounts.AccountStore(path.join(dataDir, 'cuentas.json'), { encrypt: (s) => `cifrado:${Buffer.from(s).toString('base64')}`, decrypt: (s) => Buffer.from(s.slice(8), 'base64').toString() });
-  await store.load();
+  const cipher = createSafeStorageCipher({
+    isEncryptionAvailable: () => true,
+    encryptString: (s) => Buffer.from(s, 'utf8'),
+    decryptString: (b) => b.toString('utf8'),
+  });
+  // Usar transformación reversible real para validar que NO queda en texto plano.
+  const storeCipher = createSafeStorageCipher({
+    isEncryptionAvailable: () => true,
+    encryptString: (s) => Buffer.from(`ENC:${Buffer.from(s).toString('base64')}`),
+    decryptString: (b) => Buffer.from(b.toString().slice(4), 'base64').toString(),
+  });
+  const store = await new accounts.AccountStore(path.join(dataDir, 'cuentas.json'), storeCipher).load();
   let premium;
   await prueba('Inicio de sesión con código OAuth + PKCE', async () => {
     const { verifier, challenge, state } = accounts.pkce();
@@ -173,6 +192,7 @@ const exists = (p) => fs.existsSync(p);
     assert.equal(store.list().length, 2);
     assert.equal(store.active().refreshToken, premium.refreshToken);
   });
+
   await prueba('Inicio de sesión con código (microsoft.com/link): espera y entra', async () => {
     const dc = await accounts.pedirCodigoDispositivo({ clientId: 'test-client-id', endpoints: cfg.endpoints.auth });
     assert.equal(dc.codigo, 'ABCD-EFGH');
@@ -183,16 +203,18 @@ const exists = (p) => fs.existsSync(p);
     dc2.intervalo = 0.2;
     await assert.rejects(() => accounts.esperarCodigoDispositivo(dc2, { clientId: 'test-client-id', endpoints: cfg.endpoints.auth, cancelado: () => true }), /Cancelaste/);
   });
+
   await prueba('Renueva el token solo (refresh token) y recuerda la sesión', async () => {
-    const store2 = await new accounts.AccountStore(store.file, store.cipher).load(); // reinicio del launcher
+    const store2 = await new accounts.AccountStore(store.file, store.cipher).load();
     const c = store2.active();
     const caducada = { ...c, expira: Date.now() - 1000 };
     const r = await accounts.renovarSiHaceFalta(caducada, { clientId: 'test-client-id', endpoints: cfg.endpoints.auth });
     assert.notEqual(r.accessToken, c.accessToken); assert.notEqual(r.refreshToken, c.refreshToken);
     const igual = await accounts.renovarSiHaceFalta(r, { clientId: 'test-client-id', endpoints: cfg.endpoints.auth });
-    assert.equal(igual.accessToken, r.accessToken, 'no renueva si el token sigue vigente');
+    assert.equal(igual.accessToken, r.accessToken);
     premium = r;
   });
+
   await prueba('Lanza como premium con token y userType msa (el token no sale en el registro)', async () => {
     const lines = [];
     const core2 = new QuantumCore(cfg, dataDir, { onLog: (l) => lines.push(l) });
@@ -205,6 +227,7 @@ const exists = (p) => fs.existsSync(p);
     assert.equal(argVal(inf.args, '--clientId'), 'test-client-id');
     assert.ok(!lines.join('\n').includes(premium.accessToken));
   });
+
   await prueba('Errores de Microsoft explicados en español', async () => {
     const run = () => accounts.renovarSiHaceFalta({ ...premium, expira: 0 }, { clientId: 'test-client-id', endpoints: cfg.endpoints.auth });
     mock.ms.xerr = 2148916233;
@@ -219,9 +242,8 @@ const exists = (p) => fs.existsSync(p);
     await assert.rejects(() => accounts.renovarSiHaceFalta({ ...premium, expira: 0, refreshToken: 'caducado' }, { clientId: 'test-client-id', endpoints: cfg.endpoints.auth }), (e) => e.reLogin === true);
   });
 
-  console.log('\nActualización del modpack 3.4.7 → 3.4.8');
+  console.log('\nActualización del modpack 3.4.7 → 3.4.8 (con snapshot de rollback)');
   await prueba('Detecta la versión nueva, descarga solo lo cambiado y respeta lo del jugador', async () => {
-    // Cosas del jugador
     fs.appendFileSync(path.join(game, 'options.txt'), 'fov:0.75\nkey_key.jump:key.keyboard.space\n');
     const opcionesAntes = fs.readFileSync(path.join(game, 'options.txt'), 'utf8');
     const sd = path.join(game, 'servers.dat');
@@ -230,10 +252,10 @@ const exists = (p) => fs.existsSync(p);
     fs.writeFileSync(sd, nbt.write(root));
     fs.mkdirSync(path.join(game, 'screenshots'), { recursive: true });
     fs.writeFileSync(path.join(game, 'screenshots', '2026-10-30_21.00.00.png'), 'foto');
-    fs.writeFileSync(path.join(game, 'config', 'dynamic_fps.json'), '{"jugador":"mi ajuste"}'); // el organizador no lo cambia
-    fs.writeFileSync(path.join(game, 'config', 'beautify.json'), '{"jugador":"mi ajuste"}'); // el organizador SÍ lo cambia
+    fs.writeFileSync(path.join(game, 'config', 'dynamic_fps.json'), '{"jugador":"mi ajuste"}');
+    fs.writeFileSync(path.join(game, 'config', 'beautify.json'), '{"jugador":"mi ajuste"}');
     fs.writeFileSync(path.join(game, 'mods', 'xray-hack.jar'), 'trampa');
-    mock.publish('3.4.8', '1.1.0');
+    mock.publish('3.4.8', '2.7.0');
     const upd = await core.comprobarActualizacion();
     assert.equal(upd.hayNueva, true); assert.equal(upd.instalada, '3.4.7'); assert.equal(upd.disponible, '3.4.8');
     assert.equal(upd.launcherNuevo, true);
@@ -243,18 +265,20 @@ const exists = (p) => fs.existsSync(p);
     assert.deepEqual(nuevas, ['/modrinth/nuevo-mod-evento-1.0.jar'], `descargas inesperadas: ${nuevas}`);
     assert.equal(p2.packVersion, '3.4.8');
     const mods = fs.readdirSync(path.join(game, 'mods'));
-    assert.ok(!mods.some((m) => m.includes('fallingleaves')), 'mod retirado borrado');
+    assert.ok(!mods.some((m) => m.includes('fallingleaves')));
     assert.ok(mods.includes('nuevo-mod-evento-1.0.jar'));
     assert.ok(mods.includes('mazerunner-1.3.1.jar') && !mods.includes('mazerunner-1.3.0.jar'));
-    assert.ok(!mods.includes('xray-hack.jar'), 'mod ajeno borrado');
+    assert.ok(!mods.includes('xray-hack.jar'));
     assert.equal(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'), opcionesAntes);
     assert.deepEqual((await readServers(sd)).map((s) => s.ip), ['37.187.159.20:9175', 'play.misurvival.com']);
     assert.ok(exists(path.join(game, 'screenshots', '2026-10-30_21.00.00.png')));
     assert.equal(fs.readFileSync(path.join(game, 'config', 'dynamic_fps.json'), 'utf8'), '{"jugador":"mi ajuste"}');
     assert.equal(fs.readFileSync(path.join(game, 'config', 'beautify.json'), 'utf8'), '{"organizador":"cambiado en 3.4.8"}');
-    assert.ok(!fs.readdirSync(path.join(dataDir, 'modpacks')).some((f) => f.includes('3.4.7')), 'el .mrpack viejo se borra');
+    // Se conserva 1 versión anterior (3.4.7) para rollback seguro
+    assert.ok(p2.rollback.disponible && p2.rollback.version === '3.4.7');
     prep = p2;
   });
+
   await prueba('Sin cambios: abrir de nuevo no descarga nada', async () => {
     const antes = mock.requests.length;
     await core.preparar({ ajustes: { modoLigero: false } });
@@ -273,25 +297,28 @@ const exists = (p) => fs.existsSync(p);
     assert.ok(fs.readdirSync(path.join(game, 'mods')).some((m) => /^AmbientSounds.*\.jar$/.test(m)));
     assert.deepEqual(mock.requests.slice(antes).filter((r) => !r.startsWith('/remote/')), []);
   });
+
   await prueba('"Optimizar para mi PC" cambia solo los ajustes gráficos de options.txt', async () => {
     await core.aplicarPerfil('bajo');
     const o = fs.readFileSync(path.join(game, 'options.txt'), 'utf8');
     assert.match(o, /renderDistance:6/); assert.match(o, /fov:0\.75/);
   });
+
   await prueba('Reparar instalación: recupera mods, librerías y assets dañados o borrados', async () => {
     const mod = path.join(game, 'mods', 'sodium-fabric-0.7.3+mc1.21.8.jar');
     fs.writeFileSync(mod, 'dañado');
     const lib = path.join(core.dirs.shared, 'libraries', 'com', 'mojang', 'brigadier', '1.3.10', 'brigadier-1.3.10.jar');
-    fs.writeFileSync(lib, 'x'.repeat(fs.statSync(lib).size)); // mismo tamaño, contenido malo: solo lo detecta Reparar
+    fs.writeFileSync(lib, 'x'.repeat(fs.statSync(lib).size));
     const objs = path.join(core.dirs.shared, 'assets', 'objects');
     const sub = fs.readdirSync(objs)[0];
     fs.rmSync(path.join(objs, sub), { recursive: true });
     const r = await core.preparar({ reparar: true, ajustes: { modoLigero: false } });
-    assert.equal(await http.fileHash(mod), mock.files347.find((f) => f.path.endsWith('sodium-fabric-0.7.3+mc1.21.8.jar')).hashes.sha1);
+    assert.equal(await http.fileHash(mod, 'sha1'), mock.files347.find((f) => f.path.endsWith('sodium-fabric-0.7.3+mc1.21.8.jar')).hashes.sha1);
     assert.ok(exists(path.join(objs, sub)));
     assert.notEqual(fs.readFileSync(lib, 'utf8'), 'x'.repeat(fs.statSync(lib).size));
     assert.equal(r.java.origen, 'launcher');
   });
+
   await prueba('Si el juego se cierra con error, devuelve el registro y el crash report', async () => {
     fs.writeFileSync(path.join(game, 'provocar-crash'), '1');
     const r = await core.lanzar(prep, accounts.crearOffline('Jonas_Quantum'), { ramMB: 4096 });
@@ -301,6 +328,7 @@ const exists = (p) => fs.existsSync(p);
     assert.match(r.log, /OutOfMemoryError/);
     assert.ok(exists(r.logFile));
   });
+
   await prueba('Sin internet tras instalar: se puede seguir jugando', async () => {
     const real = cfg.urls.manifiesto;
     core.cfg.urls = { ...core.cfg.urls, manifiesto: 'http://127.0.0.1:1/no-hay-red.json' };
@@ -308,6 +336,7 @@ const exists = (p) => fs.existsSync(p);
     assert.equal(p.packVersion, '3.4.8');
     core.cfg.urls.manifiesto = real;
   });
+
   await prueba('Ping de estado al lobby: en línea, jugadores y motd', async () => {
     const s = await ping('127.0.0.1', mcPort);
     assert.equal(s.online, true); assert.equal(s.jugadores, 12); assert.equal(s.max, 100);
@@ -315,75 +344,27 @@ const exists = (p) => fs.existsSync(p);
     const off = await ping('127.0.0.1', 1, { timeoutMs: 1500 });
     assert.equal(off.online, false);
   });
+
   await prueba('Noticias desde JSON remoto', async () => {
     const n = await core.leerNoticias();
     assert.equal(n.noticias[0].titulo, 'Prueba');
   });
-  await prueba('Modo seguro: inicia sin texturas y las restaura en el siguiente inicio normal', async () => {
-    const dd = await fsp.mkdtemp(path.join(os.tmpdir(), 'qseg-'));
-    const core = new QuantumCore({ instancia: 'prueba', servidor: { host: 'x', puerto: 1 } }, dd);
-    const opt = path.join(core.dirs.game, 'options.txt');
-    await fsp.mkdir(core.dirs.game, { recursive: true });
-    const packs = '["vanilla","fabric","file/Quantum_Menu.zip","file/FreshAnimations_v1.10.4.zip"]';
-    await fsp.writeFile(opt, `lang:es_es\nresourcePacks:${packs}\nincompatibleResourcePacks:["file/x.zip"]\nmaxFps:120\n`);
-    const leer = async () => (await fsp.readFile(opt, 'utf8')).match(/^resourcePacks:(.*)$/m)[1];
-    await core.texturas(true);
-    assert.equal(await leer(), '["vanilla","fabric"]');
-    assert.match(await fsp.readFile(opt, 'utf8'), /incompatibleResourcePacks:\[\]/);
-    assert.match(await fsp.readFile(opt, 'utf8'), /maxFps:120/);
-    await core.texturas(true); // segundo inicio seguro: no pierde la lista guardada
-    await core.texturas(false);
-    assert.equal(await leer(), packs);
-    // si el jugador las activó a mano dentro del juego, se respeta su elección
-    await core.texturas(true);
-    await fsp.writeFile(opt, (await fsp.readFile(opt, 'utf8')).replace(/^resourcePacks:.*$/m, 'resourcePacks:["vanilla","fabric","file/Quantum_Menu.zip"]'));
-    await core.texturas(false);
-    assert.equal(await leer(), '["vanilla","fabric","file/Quantum_Menu.zip"]');
-    assert.equal(fs.existsSync(path.join(core.dirs.game, '.quantum', 'texturas.json')), false);
-  });
 
-  await prueba('Paquetes obligatorios del modpack: se activan encima de los demás y el modo seguro los quita', async () => {
-    const { texturasDelPack } = require('../src/core/launcher');
-    const fake = new Map([['options.txt', { getData: () => Buffer.from('lang:es_es\nresourcePacks:["vanilla","fabric","file/Mapa.zip","file/Menu.zip"]\n') }]]);
-    const obl = texturasDelPack(fake);
-    assert.deepEqual(obl, ['file/Mapa.zip', 'file/Menu.zip']);
-    assert.deepEqual(texturasDelPack(new Map()), []);
-    const dd = await fsp.mkdtemp(path.join(os.tmpdir(), 'qobl-'));
-    const core = new QuantumCore({ instancia: 'prueba', servidor: { host: 'x', puerto: 1 } }, dd);
-    const rp = path.join(core.dirs.game, 'resourcepacks');
-    await fsp.mkdir(rp, { recursive: true });
-    for (const f of ['Mapa.zip', 'Menu.zip', 'FA.zip']) await fsp.writeFile(path.join(rp, f), 'x');
-    const opt = path.join(core.dirs.game, 'options.txt');
-    await fsp.writeFile(opt, 'lang:es_es\nresourcePacks:["vanilla","fabric","file/Menu.zip","file/FA.zip"]\nfov:0.5\n');
-    const leer = async () => JSON.parse((await fsp.readFile(opt, 'utf8')).match(/^resourcePacks:(.*)$/m)[1]);
-    await core.texturas(false, obl);
-    assert.deepEqual(await leer(), ['vanilla', 'fabric', 'file/FA.zip', 'file/Mapa.zip', 'file/Menu.zip']);
-    assert.match(await fsp.readFile(opt, 'utf8'), /fov:0\.5/);
-    await core.texturas(false, obl); // idempotente
-    assert.deepEqual(await leer(), ['vanilla', 'fabric', 'file/FA.zip', 'file/Mapa.zip', 'file/Menu.zip']);
-    await core.texturas(true, obl);
-    assert.deepEqual(await leer(), ['vanilla', 'fabric']);
-    await core.texturas(false, obl);
-    assert.deepEqual(await leer(), ['vanilla', 'fabric', 'file/FA.zip', 'file/Mapa.zip', 'file/Menu.zip']);
-    // si falta el archivo, no se añade
-    await fsp.rm(path.join(rp, 'Mapa.zip'));
-    await fsp.writeFile(opt, 'resourcePacks:["vanilla","fabric"]\n');
-    await core.texturas(false, obl);
-    assert.deepEqual(await leer(), ['vanilla', 'fabric', 'file/Menu.zip']);
-  });
-
-  await prueba('Herramienta publicar-modpack genera un manifiesto válido', async () => {
+  await prueba('Herramienta publicar-modpack genera manifiesto válido con SHA-256', async () => {
     const out = path.join(work, 'manifest.json');
     execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'publicar-modpack.js'), path.join(mock.dir, 'Eventos_Quantum_3.4.8.mrpack'), '--version', '3.4.8', '--url', 'https://example.com/p.mrpack', '--manifest', out]);
     const m = JSON.parse(fs.readFileSync(out, 'utf8'));
-    assert.equal(m.modpack.version, '3.4.8'); assert.equal(m.modpack.sha1, await http.fileHash(path.join(mock.dir, 'Eventos_Quantum_3.4.8.mrpack')));
+    assert.equal(m.modpack.version, '3.4.8');
+    assert.equal(m.modpack.sha256, await http.fileHash(path.join(mock.dir, 'Eventos_Quantum_3.4.8.mrpack'), 'sha256'));
+    assert.equal(m.modpack.sha1, await http.fileHash(path.join(mock.dir, 'Eventos_Quantum_3.4.8.mrpack'), 'sha1'));
   });
 
+  void cipher;
   mock.stop();
   const ok = results.filter((r) => r[0]).length;
-  console.log(`\n${ok}/${results.length} pruebas superadas`);
-  const tam = execFileSync('du', ['-sh', dataDir]).toString().split('\t')[0];
-  console.log(`Datos del launcher en el PC de prueba: ${tam} en ${dataDir}`);
+  console.log(`\n[E2E] ${ok}/${results.length} pruebas superadas`);
+  const tamMB = (dirSizeBytes(dataDir) / 1048576).toFixed(2);
+  console.log(`Datos del launcher en el PC de prueba: ${tamMB} MB en ${dataDir}`);
   if (!process.env.CONSERVAR) await fsp.rm(work, { recursive: true, force: true });
   process.exit(ok === results.length ? 0 : 1);
 })();

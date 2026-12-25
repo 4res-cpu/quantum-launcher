@@ -136,10 +136,11 @@ function irA(pagina) {
   document.documentElement.dataset.pagina = pagina;
 }
 
-// ---------- Apariencia ----------
+// ---------- Apariencia oficial única (sin selector de temas ni colores) ----------
 function aplicarApariencia() {
   const a = estado.ajustes, r = document.documentElement;
-  r.dataset.tema = a.tema; r.dataset.acento = a.acento;
+  r.removeAttribute('data-tema');
+  r.removeAttribute('data-acento');
   r.dataset.anim = a.animaciones ? 'si' : 'no';
 }
 async function guardar(cambios) {
@@ -251,6 +252,11 @@ function pintarCuentas() {
   $('cuenta-nombre').textContent = activa ? activa.nombre : t('anadirCuenta');
   $('cuenta-tipo').textContent = activa ? (activa.tipo === 'microsoft' ? t('premium') : t('noPremium')) : t('premiumONo');
   cara(activa, $('cara'));
+  if ($('aj-cuenta-activa')) $('aj-cuenta-activa').textContent = activa ? activa.nombre : '—';
+  if ($('aj-cuenta-tipo')) $('aj-cuenta-tipo').textContent = activa ? (activa.tipo === 'microsoft' ? t('premium') : t('noPremium')) : '—';
+  if ($('aj-safe-storage') && estado.init?.seguridad) {
+    $('aj-safe-storage').textContent = estado.init.seguridad.almacenamientoSeguro ? t('seguroActivo') : t('seguroNoDisp');
+  }
   $('skin-nota').textContent = activa ? (activa.tipo === 'microsoft' ? t('skinPremium') : t('skinNoPremium')) : '';
   $('skin-subir').hidden = !activa || activa.tipo !== 'microsoft';
   if ($('dlg-cuentas').open) cargarSkin();
@@ -318,10 +324,8 @@ function interruptor(id, valor, alCambiar) {
 function configurarAjustes() {
   const { ram, hw, perfilAuto } = estado.init;
   const a = estado.ajustes;
-  // Personalizar
+  // General (identidad visual oficial única — sin selector de temas ni colores)
   chips('op-idioma', a.idioma, async (v) => { await guardar({ idioma: v }); LANG = v; traducir(); repintarTodo(); });
-  chips('op-tema', a.tema, (v) => guardar({ tema: v }));
-  chips('op-acento', a.acento, (v) => guardar({ acento: v }));
   interruptor('op-ilus-animada', a.ilusAnimada, (v) => guardar({ ilusAnimada: v }).then(() => mostrarIlustracion(ilustraciones()[arte.indice])));
   interruptor('op-animaciones', a.animaciones, (v) => guardar({ animaciones: v }).then(() => mostrarIlustracion(ilustraciones()[arte.indice])));
   interruptor('op-intro', a.intro, (v) => guardar({ intro: v }));
@@ -329,6 +333,7 @@ function configurarAjustes() {
   const vol = $('op-volumen'); vol.value = a.volumen; $('op-volumen-v').textContent = `${a.volumen}%`;
   vol.addEventListener('input', () => { $('op-volumen-v').textContent = `${vol.value}%`; });
   vol.addEventListener('change', () => guardar({ volumen: Number(vol.value) }).then(() => sonar('clic')));
+  if ($('btn-gestionar-cuentas')) $('btn-gestionar-cuentas').addEventListener('click', () => { sonar('clic'); $('dlg-cuentas').showModal(); cargarSkin(); });
   // Juego
   const res = $('op-res'), an = $('op-ancho'), al = $('op-alto');
   an.value = a.ancho; al.value = a.alto;
@@ -367,12 +372,63 @@ function configurarAjustes() {
   // Java
   $('op-java').value = a.javaArgs || '';
   $('op-java').addEventListener('change', () => guardar({ javaArgs: $('op-java').value.trim() }));
-  // Instalación
+  if ($('btn-java-elegir')) {
+    $('btn-java-elegir').addEventListener('click', async () => {
+      try {
+        const info = await llamar(quantum.seleccionarJava);
+        if (info) { pintarJavaDiag(info); aviso(`Java ${info.version} configurado.`); sonar('ok'); }
+      } catch (e) { aviso(e.message); sonar('error'); }
+    });
+  }
+  if ($('btn-java-auto')) {
+    $('btn-java-auto').addEventListener('click', async () => {
+      await guardar({ javaPath: '' });
+      try { pintarJavaDiag(await llamar(quantum.detectarJava)); sonar('ok'); } catch { /* */ }
+    });
+  }
+  // Instalación y diagnóstico
   $('ruta-datos').textContent = estado.init.rutas.datos;
   $('ruta-juego').textContent = estado.init.rutas.juego;
   $('btn-carpeta-datos').addEventListener('click', () => llamar(quantum.abrirCarpeta, 'datos'));
   $('btn-carpeta-juego').addEventListener('click', () => llamar(quantum.abrirCarpeta, 'juego'));
+  if ($('btn-cambiar-ruta')) {
+    $('btn-cambiar-ruta').addEventListener('click', async () => {
+      try {
+        const r = await llamar(quantum.cambiarRutaInstalacion);
+        if (r) {
+          estado.init.rutas = r;
+          $('ruta-datos').textContent = r.datos;
+          $('ruta-juego').textContent = r.juego;
+          cargarDiagnostico();
+          aviso(`Ruta actualizada: ${r.datos}`);
+          sonar('ok');
+        }
+      } catch (e) { aviso(e.message); sonar('error'); }
+    });
+  }
+  if ($('btn-rollback')) {
+    $('btn-rollback').addEventListener('click', async () => {
+      const v = $('btn-rollback').dataset.version;
+      if (!v || !confirm(t('rollbackConfirma', { v }))) return;
+      try {
+        const r = await llamar(quantum.rollbackModpack);
+        estado.init.instalado = r.packVersion;
+        pintarAcerca(r.packVersion);
+        cargarDiagnostico();
+        aviso(t('rollbackOk', { v: r.packVersion }));
+        sonar('ok');
+      } catch (e) { aviso(e.message); sonar('error'); }
+    });
+  }
+  if ($('btn-diag-refresh')) $('btn-diag-refresh').addEventListener('click', () => { sonar('clic'); cargarDiagnostico(); });
   $('btn-reparar').addEventListener('click', () => { irA('inicio'); jugar(true); });
+  if ($('btn-cancelar-descarga')) {
+    $('btn-cancelar-descarga').addEventListener('click', async () => {
+      $('btn-cancelar-descarga').disabled = true;
+      $('prog-etapa').textContent = t('cancelando');
+      await llamar(quantum.cancelarDescarga).catch(() => {});
+    });
+  }
   // Pestañas
   const tabs = $$('.ajustes-tabs [data-tab]');
   for (const b of tabs) {
@@ -380,6 +436,7 @@ function configurarAjustes() {
       sonar('clic');
       for (const o of tabs) o.setAttribute('aria-selected', String(o === b));
       for (const s of $$('.ajustes-cuerpo [data-panel]')) s.hidden = s.dataset.panel !== b.dataset.tab;
+      if (b.dataset.tab === 'java' || b.dataset.tab === 'instalacion') cargarDiagnostico();
     });
   }
   $('btn-modulos').addEventListener('click', () => { irA('ajustes'); $$('.ajustes-tabs [data-tab="modulos"]')[0].click(); });
@@ -441,7 +498,9 @@ function pintarComunidad() {
 }
 function pintarAcerca(pack) {
   const i = estado.init;
-  $('acerca-version').textContent = `${t('lanzador', { v: i.version })}${i.portable ? ' (portable)' : ''} · ${t('pack', { v: pack || '-' })} · Minecraft 1.21.1`;
+  const mc = i.evento?.minecraft || '1.21.1';
+  $('acerca-version').textContent = `${t('lanzador', { v: i.version })}${i.portable ? ' (portable)' : ''} · ${t('pack', { v: pack || '-' })} · Minecraft ${mc}`;
+  if ($('version-badge')) $('version-badge').textContent = i.canal === 'alpha' ? `Alpha ${i.version}` : i.version;
   $('legal').textContent = campo(i.legal, 'aviso');
 }
 
@@ -473,23 +532,68 @@ function configurarSoporte() {
 }
 
 // ---------- Progreso y jugar ----------
+function pintarJavaDiag(j) {
+  if (!$('java-estado')) return;
+  if (!j) { $('java-estado').textContent = '—'; return; }
+  $('java-estado').textContent = j.listo ? `Listo · Java ${j.version}` : (j.error || 'Pendiente de descarga');
+  $('java-origen').textContent = j.origen || '—';
+  $('java-ruta').textContent = j.path || 'Automático (se descarga al jugar)';
+}
+async function cargarDiagnostico() {
+  try {
+    const d = await llamar(quantum.estadoDiagnostico);
+    pintarJavaDiag(d.java);
+    if ($('diag-espacio')) $('diag-espacio').textContent = d.espacioLibreMB != null ? mb(d.espacioLibreMB) : '—';
+    if ($('diag-firma')) {
+      const f = d.firmaManifiesto || {};
+      $('diag-firma').textContent = f.verified ? `Verificada (${f.keyId || 'Ed25519'})` : 'Sin firma (hash verificado)';
+    }
+    if ($('diag-pack')) $('diag-pack').textContent = d.modpackInstalado || 'No instalado';
+    if ($('diag-rollback')) {
+      $('diag-rollback').textContent = d.rollback?.disponible ? d.rollback.version : 'Sin respaldo previo';
+    }
+    if ($('btn-rollback')) {
+      $('btn-rollback').hidden = !d.rollback?.disponible;
+      $('btn-rollback').dataset.version = d.rollback?.version || '';
+    }
+    if ($('aj-safe-storage')) $('aj-safe-storage').textContent = d.almacenamientoSeguro ? t('seguroActivo') : t('seguroNoDisp');
+  } catch { /* sin diagnóstico */ }
+}
+function formatEta(seg) {
+  if (!(seg > 0)) return '';
+  if (seg < 60) return `${seg}s`;
+  return `${Math.floor(seg / 60)}m ${seg % 60}s`;
+}
 function progreso(p) {
   const etapas = { cuenta: t('cuenta'), manifiesto: t('actualizaciones'), java: 'Java', minecraft: t('minecraft'), modpack: t('modpack'), juego: t('jugar'), listo: t('listo') };
-  $('prog-etapa').textContent = p.texto || etapas[p.etapa] || '';
+  const pct = p.porcentaje != null ? ` (${Math.round(p.porcentaje)}%)` : '';
+  $('prog-etapa').textContent = `${p.texto || etapas[p.etapa] || ''}${pct}`;
   const rel = $('jugar-relleno');
   if (p.total) {
     rel.classList.remove('indet');
     rel.style.width = `${Math.min(100, (p.actual / p.total) * 100).toFixed(1)}%`;
-    $('prog-detalle').textContent = p.bytes ? `${bytes(p.actual)} / ${bytes(p.total)}` : `${p.actual} / ${p.total}`;
-  } else { rel.classList.add('indet'); rel.style.width = ''; $('prog-detalle').textContent = ''; }
+    const partes = [p.bytes ? `${bytes(p.actual)} / ${bytes(p.total)}` : `${p.actual} / ${p.total}`];
+    if (p.velocidadBps > 0) partes.push(`${(p.velocidadBps / 1048576).toFixed(1)} MB/s`);
+    if (p.etaSeg > 0) partes.push(`ETA ${formatEta(p.etaSeg)}`);
+    $('prog-detalle').textContent = partes.join(' · ');
+  } else {
+    rel.classList.add('indet');
+    rel.style.width = '';
+    $('prog-detalle').textContent = '';
+  }
 }
 function finProgreso(texto) {
   const rel = $('jugar-relleno'); rel.classList.remove('indet'); rel.style.width = '0';
   $('prog-etapa').textContent = texto; $('prog-detalle').textContent = '';
+  if ($('btn-cancelar-descarga')) { $('btn-cancelar-descarga').classList.add('oculto'); $('btn-cancelar-descarga').disabled = false; }
 }
 function botonJugar(texto, ocupado) {
   const b = $('jugar'); $('jugar-txt').textContent = texto; b.disabled = ocupado; b.classList.toggle('ocupado', ocupado);
   document.body.classList.toggle('ocupado', ocupado);
+  if ($('btn-cancelar-descarga')) {
+    $('btn-cancelar-descarga').classList.toggle('oculto', !ocupado);
+    $('btn-cancelar-descarga').disabled = false;
+  }
 }
 function elegirTexturas() {
   return new Promise((resolve) => {
@@ -511,9 +615,14 @@ async function jugar(reparar = false) {
     const r = await llamar(quantum.jugar, { reparar, sinTexturas });
     pintarAcerca(r.packVersion);
   } catch (e) {
-    finProgreso(t('noSePudo')); sonar('error');
-    if (e.reLogin) aviso(e.message, { texto: t('iniciarSesion'), accion: () => $('dlg-cuentas').showModal() }); else abrirRegistro(e.message);
-  } finally { estado.jugando = false; botonJugar(t('jugar'), false); }
+    if (e.message && /cancelad/i.test(e.message)) {
+      finProgreso(t('descargaCancelada'));
+      aviso(t('descargaCancelada'));
+    } else {
+      finProgreso(t('noSePudo')); sonar('error');
+      if (e.reLogin) aviso(e.message, { texto: t('iniciarSesion'), accion: () => $('dlg-cuentas').showModal() }); else abrirRegistro(e.message);
+    }
+  } finally { estado.jugando = false; botonJugar(t('jugar'), false); if ($('btn-cancelar-descarga')) $('btn-cancelar-descarga').classList.add('oculto'); }
 }
 quantum.on('progreso', progreso);
 quantum.on('juego', (j) => {
@@ -775,9 +884,19 @@ async function cargarContenido() {
 async function comprobarActualizacion() {
   try {
     const u = await llamar(quantum.actualizacion);
+    if ($('version-instalada')) $('version-instalada').textContent = u.instalada || u.disponible || '—';
+    if ($('version-estado')) {
+      $('version-estado').textContent = u.hayNueva
+        ? t('modpackDisponible', { v: u.disponible })
+        : t('modpackAlDia');
+    }
+    if ($('ficha-version')) $('ficha-version').classList.toggle('con-update', !!u.hayNueva);
     if (u.hayNueva && u.instalada) aviso(t('packNuevo', { v: u.disponible }));
     if (u.launcherNuevo && u.launcherDescarga) aviso(t('launcherNuevo', { v: u.launcherVersion }), { texto: t('descargar'), accion: () => llamar(quantum.abrirEnlace, u.launcherDescarga) });
-  } catch { /* sin conexión */ }
+  } catch {
+    if ($('version-instalada')) $('version-instalada').textContent = estado.init?.instalado || '—';
+    if ($('version-estado')) $('version-estado').textContent = t('noComprobar');
+  }
 }
 
 function repintarTodo() {

@@ -37,7 +37,7 @@ function plain(c) {
   return s.replace(/§./g, '');
 }
 
-function ping(host, port = 25565, { timeoutMs = 5000, protocol = 772 } = {}) {
+function ping(host, port = 25565, { timeoutMs = 5000, protocol = 767 } = {}) {
   return new Promise((resolve) => {
     const start = Date.now();
     const sock = net.createConnection({ host, port });

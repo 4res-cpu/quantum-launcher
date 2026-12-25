@@ -1,8 +1,9 @@
 'use strict';
-// Puente seguro entre la interfaz y el proceso principal (la interfaz no tiene acceso a Node).
+// Puente seguro entre la interfaz y el proceso principal (sin acceso a Node desde el renderer).
 const { contextBridge, ipcRenderer } = require('electron');
 
 const invoke = (canal) => (...args) => ipcRenderer.invoke(canal, ...args);
+const ALLOWED_EVENTS = new Set(['progreso', 'log', 'juego', 'launcher:update', 'cuentas:codigo']);
 
 contextBridge.exposeInMainWorld('quantum', {
   init: invoke('init'),
@@ -22,6 +23,13 @@ contextBridge.exposeInMainWorld('quantum', {
   guardarRegistro: invoke('registro:guardar'),
   instalarActualizacion: invoke('launcher:instalarActualizacion'),
   jugar: invoke('jugar'),
+  cancelarDescarga: invoke('descarga:cancelar'),
+  rollbackModpack: invoke('modpack:rollback'),
+  estadoDiagnostico: invoke('diagnostico:estado'),
+  cambiarRutaInstalacion: invoke('instalacion:cambiarRuta'),
+  restablecerRutaInstalacion: invoke('instalacion:restablecerRuta'),
+  seleccionarJava: invoke('java:seleccionar'),
+  detectarJava: invoke('java:detectar'),
   contenido: invoke('contenido'),
   stats: invoke('stats'),
   capturas: invoke('capturas:listar'),
@@ -37,9 +45,11 @@ contextBridge.exposeInMainWorld('quantum', {
   abrirConsola: invoke('consola:abrir'),
   historialConsola: invoke('consola:historial'),
   creditos: invoke('creditos'),
-  ventana: (accion) => ipcRenderer.send('ventana', accion),
+  ventana: (accion) => ipcRenderer.send('ventana', String(accion || '')),
   on: (canal, fn) => {
-    if (!['progreso', 'log', 'juego', 'launcher:update', 'cuentas:codigo'].includes(canal)) return;
-    ipcRenderer.on(canal, (_e, datos) => fn(datos));
+    if (!ALLOWED_EVENTS.has(canal) || typeof fn !== 'function') return () => {};
+    const listener = (_e, datos) => fn(datos);
+    ipcRenderer.on(canal, listener);
+    return () => ipcRenderer.removeListener(canal, listener);
   },
 });
