@@ -12,6 +12,7 @@ const hardware = require('../src/core/hardware');
 const { ensureServer, readServers } = require('../src/core/servers-dat');
 const { analizarMod, analizarTexturas } = require('../src/core/anticheat');
 const { canonicalizeJson } = require('../src/core/security');
+const { encodeFrame } = require('../src/core/discord-rpc');
 const { makeZip } = require('./util-zip');
 
 const results = [];
@@ -100,6 +101,15 @@ async function test(name, fn) {
     const m = new ProgressMeter((p) => { last = p; });
     m.send({ etapa: 'modpack', actual: 50, total: 200, bytes: true });
     assert.equal(last.porcentaje, 25);
+  });
+
+  await test('DiscordRPC.encodeFrame genera cabecera IPC binaria válida', async () => {
+    const payload = { v: 1, client_id: '1234567890' };
+    const buf = encodeFrame(0, payload);
+    assert.equal(buf.readInt32LE(0), 0);
+    const len = buf.readInt32LE(4);
+    assert.equal(len, buf.length - 8);
+    assert.deepEqual(JSON.parse(buf.subarray(8).toString('utf8')), payload);
   });
 
   const ok = results.filter((r) => r[0]).length;

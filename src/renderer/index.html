@@ -7,328 +7,395 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Intro -->
-  <div class="intro" id="intro" aria-hidden="true">
-    <img class="intro-arte" id="intro-arte" alt="">
-    <div class="intro-halo"></div>
-    <div class="intro-linea"></div>
-    <img class="intro-logo" src="../../assets/genesect.png" alt="">
-    <div class="intro-nombre"><span>Quantum</span><b>Network</b></div>
-  </div>
+  <div class="fondo-mesh" aria-hidden="true"></div>
 
-  <div class="fondo-tinta" aria-hidden="true"></div>
-  <div class="arte" id="arte" aria-hidden="true"><div class="arte-capa" data-capa="0"><img alt=""><video muted loop playsinline preload="none"></video></div><div class="arte-capa" data-capa="1"><img alt=""><video muted loop playsinline preload="none"></video></div><div class="arte-velo"></div></div>
-  <div class="grano" aria-hidden="true"></div>
-
+  <!-- ================= BARRA SUPERIOR APPLE MINIMAL ================= -->
   <header class="barra">
-    <div class="marca">
-      <img src="../../assets/marca.png" alt="">
-      <span>Quantum <b>Network</b></span>
-      <span class="badge-canal" id="version-badge">Alpha</span>
+    <div class="barra-izq">
+      <div class="marca">
+        <img src="../../assets/marca.png" alt="">
+        <span>Quantum</span>
+        <span class="badge-canal" id="version-badge">2.7.0</span>
+      </div>
+      <button type="button" class="pill-update oculto" id="btn-update-pill" data-t="actDisponible">Actualizar</button>
     </div>
-    <div class="barra-centro" id="barra-titulo"></div>
-    <div class="ventana">
-      <button type="button" class="win-btn" id="win-min" data-t-aria="minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
-      <button type="button" class="win-btn" id="win-max" data-t-aria="maximizar"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
-      <button type="button" class="win-btn cerrar" id="win-cerrar" data-t-aria="cerrar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+
+    <nav class="top-nav" id="top-nav" role="tablist" aria-label="Navegación">
+      <button type="button" class="nav-pill activo" data-pagina="inicio" data-t="inicio">Inicio</button>
+      <button type="button" class="nav-pill" data-pagina="mods" data-t="mods">Mods</button>
+      <button type="button" class="nav-pill" data-pagina="noticias">
+        <span data-t="noticias">Noticias</span><em class="punto oculto" id="punto-noticias"></em>
+      </button>
+      <button type="button" class="nav-pill" data-pagina="eventos" id="nav-eventos" data-t="eventos" hidden>Eventos</button>
+      <button type="button" class="nav-pill" data-pagina="pase" id="nav-pase" data-t="pase" hidden>Pase</button>
+      <button type="button" class="nav-pill" data-pagina="capturas" data-t="capturas">Capturas</button>
+      <button type="button" class="nav-pill" data-pagina="normas" data-t="normas">Normas</button>
+      <button type="button" class="nav-pill" data-pagina="creditos" data-t="creditosT">Créditos</button>
+      <button type="button" class="nav-pill" data-pagina="ajustes" data-t="ajustes">Ajustes</button>
+    </nav>
+
+    <div class="barra-der">
+      <button type="button" class="top-icon-btn" id="btn-soporte" data-icon="soporte" data-t-title="soporte" data-t-aria="soporte"></button>
+      <button type="button" class="cuenta-top" id="cuenta" data-t-title="cuentas">
+        <span class="cara" id="cara" aria-hidden="true"></span>
+        <span class="cuenta-top-txt">
+          <b id="cuenta-nombre" data-t="anadirCuenta">Añadir cuenta</b>
+        </span>
+      </button>
+      <div class="ventana">
+        <button type="button" class="win-btn" id="win-min" data-t-aria="minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+        <button type="button" class="win-btn" id="win-max" data-t-aria="maximizar"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+        <button type="button" class="win-btn cerrar" id="win-cerrar" data-t-aria="cerrar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+      </div>
     </div>
   </header>
 
-  <nav class="riel" id="riel">
-    <div class="riel-grupo">
-      <button type="button" class="riel-btn activo" data-pagina="inicio" data-icon="inicio"><span data-t="inicio">Inicio</span></button>
-      <button type="button" class="riel-btn" data-pagina="noticias" data-icon="noticias"><span data-t="noticias">Noticias</span><em class="punto oculto" id="punto-noticias"></em></button>
-      <button type="button" class="riel-btn" data-pagina="eventos" data-icon="calendario"><span data-t="eventos">Eventos</span></button>
-      <button type="button" class="riel-btn" data-pagina="pase" data-icon="pase"><span data-t="pase">Pase</span></button>
-      <button type="button" class="riel-btn" data-pagina="capturas" data-icon="camara"><span data-t="capturas">Capturas</span></button>
-      <button type="button" class="riel-btn" data-pagina="mods" data-icon="mods"><span data-t="mods">Mods</span></button>
-      <button type="button" class="riel-btn" data-pagina="normas" data-icon="normas"><span data-t="normas">Normas</span></button>
-      <button type="button" class="riel-btn" data-pagina="creditos" data-icon="creditos"><span data-t="creditosT">Créditos</span></button>
-    </div>
-    <div class="riel-grupo">
-      <button type="button" class="riel-btn" id="btn-comunidad" data-icon="globo"><span data-t="comunidad">Comunidad</span></button>
-      <button type="button" class="riel-btn" id="btn-soporte" data-icon="soporte"><span data-t="soporte">Soporte</span></button>
-      <button type="button" class="riel-btn" data-pagina="ajustes" data-icon="ajustes"><span data-t="ajustes">Ajustes</span></button>
-    </div>
-  </nav>
-
   <div class="aviso oculto" id="aviso" role="status"></div>
 
-  <main class="paginas">
-    <!-- ================= INICIO ================= -->
-    <section class="pagina inicio activa" data-pagina="inicio">
-      <div class="inicio-col">
-        <img class="logo" id="logo" src="../../assets/logo-network.png" alt="Quantum Network">
-        <p class="lema" id="lema">Cobblemon · Región de Quanta</p>
+  <!-- Menú rápido de acciones junto a JUGAR -->
+  <div class="pop oculto" id="pop-acciones" role="menu">
+    <button type="button" role="menuitem" id="qa-reparar" data-icon="escudo"><span data-t="reparar">Reparar instalación</span></button>
+    <button type="button" role="menuitem" id="qa-consola" data-icon="consola"><span data-t="abrirConsola">Abrir consola</span></button>
+    <button type="button" role="menuitem" id="qa-carpeta" data-icon="mods"><span data-t="abrirCarpeta">Abrir carpeta</span></button>
+    <button type="button" role="menuitem" id="qa-informe" data-icon="normas"><span data-t="informe">Informe técnico</span></button>
+    <button type="button" role="menuitem" id="qa-soporte" data-icon="soporte"><span data-t="soporte">Soporte</span></button>
+  </div>
 
-        <div class="servidor" id="servidor">
-          <div class="srv-estado">
-            <span class="led" id="led"></span>
-            <div>
-              <b class="srv-num" id="srv-num">--</b><span class="srv-max" id="srv-max"></span>
-              <p class="srv-txt" id="srv-txt" data-t="comprobando">Comprobando el servidor…</p>
+  <!-- Popover Comunidad -->
+  <div class="pop oculto" id="pop-comunidad" role="menu"></div>
+
+  <main class="paginas">
+    <!-- ================= INICIO (APPLE BENTO + SKIN 3D) ================= -->
+    <section class="pagina inicio activa" data-pagina="inicio">
+      <div class="bento-wrap">
+        <div class="bento-hero-grid">
+          <!-- Tarjeta principal: Identidad + Servidor + Jugar -->
+          <div class="bento-card hero-card">
+            <div class="hero-top">
+              <div class="hero-brand">
+                <img class="hero-logo" id="logo" src="../../assets/logo-network.png" alt="Quantum Network">
+                <p class="lema" id="lema">Cobblemon · Región de Quanta</p>
+              </div>
+              <div class="servidor" id="servidor">
+                <span class="led" id="led"></span>
+                <div class="srv-info">
+                  <div class="srv-count"><b id="srv-num">--</b><span id="srv-max"></span></div>
+                  <small id="srv-txt" data-t="comprobando">Comprobando…</small>
+                </div>
+                <button type="button" class="ip-chip" id="ip" data-t-title="copiarIp">
+                  <code id="ip-txt"></code>
+                  <i data-icon="copiar"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-status-row">
+              <div class="status-pill" id="ficha-version">
+                <i data-icon="escudo"></i>
+                <div>
+                  <span class="etq" data-t="estadoModpack">Modpack</span>
+                  <b id="version-instalada">—</b>
+                  <small id="version-estado" data-t="comprobandoAct">Comprobando…</small>
+                </div>
+              </div>
+              <div class="status-pill">
+                <i data-icon="mods"></i>
+                <div>
+                  <span class="etq" data-t="entornoT">Entorno</span>
+                  <b id="srv-version">1.21.1 · Cobblemon</b>
+                  <small id="srv-loader">Fabric 0.20.1 · Java 21</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-controls">
+              <div class="controls-top-row">
+                <div class="edicion" id="edicion" role="radiogroup" aria-label="Edición">
+                  <button type="button" data-ed="normal" role="radio">Normal</button>
+                  <button type="button" data-ed="plus" role="radio" title="Gráficos mejorados: horizonte lejano, luces y sonido 3D.">Plus ✦</button>
+                </div>
+                <div class="prog-linea">
+                  <span id="prog-etapa" data-t="listo">Listo para jugar</span>
+                  <span id="prog-detalle"></span>
+                  <button type="button" class="btn-cancelar-inline oculto" id="btn-cancelar-descarga" data-t="cancelar">Cancelar</button>
+                </div>
+              </div>
+              <div class="play-row">
+                <button type="button" class="jugar" id="jugar">
+                  <span class="jugar-relleno" id="jugar-relleno"></span>
+                  <span class="jugar-txt" id="jugar-txt" data-t="jugar">Jugar</span>
+                </button>
+                <button type="button" class="btn-mas" id="btn-acciones-rapidas" aria-haspopup="menu" aria-expanded="false" data-t-title="accionesRapidas" data-t-aria="accionesRapidas">•••</button>
+              </div>
             </div>
           </div>
-          <div class="srv-ip">
-            <span class="etq" data-t="ip">IP del servidor</span>
-            <button type="button" class="ip" id="ip" data-t-title="copiarIp"><code id="ip-txt"></code><i data-icon="copiar"></i></button>
-          </div>
-          <div class="srv-meta">
-            <span class="etq" data-t="version">Versión</span>
-            <b id="srv-version">1.21.1 · Cobblemon</b>
+
+          <!-- Tarjeta derecha: Tu Skin 3D interactiva -->
+          <div class="bento-card skin-card">
+            <div class="skin-card-head">
+              <div>
+                <span class="etq" data-t="tuPersonaje">Tu personaje</span>
+                <b id="dash-cuenta-nombre" data-t="anadirCuenta">Añadir cuenta</b>
+                <small id="dash-cuenta-tipo" data-t="premiumONo">Premium o no premium</small>
+              </div>
+              <button type="button" class="chip-btn" id="btn-dash-cuentas" data-t="cambiar">Cambiar</button>
+            </div>
+            <div class="dash-skin-stage">
+              <canvas id="dash-skin-3d" width="260" height="290"></canvas>
+              <span class="skin-hint" data-t="arrastraGirar">Arrastra para girar</span>
+            </div>
           </div>
         </div>
 
-        <div class="fichas">
-          <div class="ficha" id="ficha-version">
-            <i data-icon="escudo"></i>
-            <span class="etq" data-t="estadoModpack">Modpack y estado</span>
-            <b id="version-instalada">—</b>
-            <small id="version-estado" data-t="comprobandoAct">Comprobando…</small>
-          </div>
-          <div class="ficha" id="ficha-tiempo">
-            <i data-icon="reloj"></i>
-            <span class="etq" data-t="tiempoJugado">Tiempo jugado</span>
-            <b id="tiempo-total">0 min</b>
+        <!-- Fila inferior Bento: 3 tarjetas limpias -->
+        <div class="bento-bottom-grid">
+          <div class="bento-card mini-card" id="ficha-tiempo">
+            <div class="mini-head"><span class="etq" data-t="tiempoJugado">Tiempo jugado</span><i data-icon="reloj"></i></div>
+            <b class="big-stat" id="tiempo-total">0 min</b>
             <small id="tiempo-sesiones"></small>
           </div>
-          <button type="button" class="ficha" data-pagina-ir="eventos">
-            <i data-icon="calendario"></i>
-            <span class="etq" data-t="proximoEvento">Próximo evento</span>
-            <b id="evento-titulo" data-t="sinEventos">Sin eventos</b>
-            <small id="evento-cuando"></small>
-          </button>
-          <button type="button" class="ficha" data-pagina-ir="noticias">
-            <i data-icon="noticias"></i>
-            <span class="etq" data-t="ultimaNoticia">Última noticia</span>
-            <b id="noticia-titulo">—</b>
-            <small id="noticia-fecha"></small>
-          </button>
-        </div>
 
-        <div class="mando">
-          <button type="button" class="cuenta" id="cuenta">
-            <span class="cara" id="cara" aria-hidden="true"></span>
-            <span class="cuenta-txt"><b id="cuenta-nombre" data-t="anadirCuenta">Añadir cuenta</b><small id="cuenta-tipo" data-t="premiumONo">Premium o no premium</small></span>
-            <svg class="chev" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg>
-          </button>
-          <div class="lanzar">
-            <div class="edicion" id="edicion" role="radiogroup" aria-label="Edición"><button type="button" data-ed="normal" role="radio">Normal</button><button type="button" data-ed="plus" role="radio" title="Gráficos mejorados: horizonte lejano, luces y sonido 3D. Necesita un PC potente.">Plus ✦</button></div>
-            <div class="prog-linea">
-              <span id="prog-etapa" data-t="listo">Listo para jugar</span>
-              <span id="prog-detalle"></span>
-              <button type="button" class="btn-cancelar-inline oculto" id="btn-cancelar-descarga" data-t="cancelar">Cancelar</button>
+          <div class="bento-card mini-card" id="ficha-comunidad">
+            <div class="mini-head"><span class="etq" id="com-etq" data-t="comunidad">Comunidad</span><i data-icon="noticias"></i></div>
+            <div id="dash-noticia-wrap" hidden>
+              <button type="button" class="link-card-btn" data-pagina-ir="noticias">
+                <b id="noticia-titulo">—</b>
+                <small id="noticia-fecha"></small>
+              </button>
             </div>
-            <button type="button" class="jugar" id="jugar"><span class="jugar-relleno" id="jugar-relleno"></span><span class="jugar-txt" id="jugar-txt" data-t="jugar">Jugar</span></button>
+            <div class="quick-links" id="dash-links-wrap"></div>
+          </div>
+
+          <div class="bento-card mini-card">
+            <div class="mini-head"><span class="etq" data-t="seguridadSistema">Seguridad y sistema</span><i data-icon="escudo"></i></div>
+            <div class="sys-pills">
+              <span class="sys-pill ok" id="dash-safe-pill">Cifrado SO activo</span>
+              <span class="sys-pill" id="dash-tray-pill">Bandeja activa</span>
+            </div>
+            <small id="dash-java-summary" data-t="javaAutoChip">Java 21 gestionado automáticamente</small>
           </div>
         </div>
       </div>
-
-      <div class="galeria" id="galeria"><b id="ilus-titulo"></b><span id="ilus-autor"></span></div>
     </section>
 
     <!-- ================= NOTICIAS ================= -->
     <section class="pagina" data-pagina="noticias">
-      <header class="cab"><div><h1 data-t="noticias">Noticias</h1><p data-t="noticiasSub">Lo último de Quantum Network</p></div></header>
-      <ol class="noticias" id="noticias"><li class="vacio" data-t="cargando">Cargando…</li></ol>
+      <div class="page-wrap">
+        <header class="cab"><div><h1 data-t="noticias">Noticias</h1><p data-t="noticiasSub">Lo último de Quantum Network</p></div></header>
+        <ol class="noticias" id="noticias"><li class="vacio" data-t="cargando">Cargando…</li></ol>
+      </div>
     </section>
 
     <!-- ================= EVENTOS ================= -->
     <section class="pagina" data-pagina="eventos">
-      <header class="cab"><div><h1 data-t="eventos">Eventos</h1><p data-t="eventosSub">Calendario de la región de Quanta</p></div></header>
-      <div class="eventos-cuerpo">
-        <div class="calendario">
-          <div class="cal-cab"><button type="button" class="ico-btn" id="cal-ant" data-icon="izq" data-t-aria="anterior"></button><b id="cal-mes"></b><button type="button" class="ico-btn" id="cal-sig" data-icon="der" data-t-aria="siguiente"></button></div>
-          <div class="cal-dias" id="cal-semana"></div>
-          <div class="cal-grid" id="cal-grid"></div>
+      <div class="page-wrap">
+        <header class="cab"><div><h1 data-t="eventos">Eventos</h1><p data-t="eventosSub">Calendario de la región de Quanta</p></div></header>
+        <div class="eventos-cuerpo">
+          <div class="calendario">
+            <div class="cal-cab"><button type="button" class="ico-btn" id="cal-ant" data-icon="izq" data-t-aria="anterior"></button><b id="cal-mes"></b><button type="button" class="ico-btn" id="cal-sig" data-icon="der" data-t-aria="siguiente"></button></div>
+            <div class="cal-dias" id="cal-semana"></div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+          <ol class="lista-eventos" id="lista-eventos"></ol>
         </div>
-        <ol class="lista-eventos" id="lista-eventos"></ol>
       </div>
     </section>
 
     <!-- ================= PASE ================= -->
     <section class="pagina" data-pagina="pase">
-      <header class="cab"><div><h1 id="pase-nombre" data-t="pase">Pase de temporada</h1><p id="pase-sub"></p></div></header>
-      <div class="pase" id="pase"></div>
-      <p class="nota" id="pase-nota" data-t="paseNota">Tu progreso del pase se gana jugando en el servidor.</p>
+      <div class="page-wrap">
+        <header class="cab"><div><h1 id="pase-nombre" data-t="pase">Pase de temporada</h1><p id="pase-sub"></p></div></header>
+        <div class="pase" id="pase"></div>
+        <p class="nota" id="pase-nota" data-t="paseNota">Tu progreso del pase se gana jugando en el servidor.</p>
+      </div>
     </section>
 
     <!-- ================= CAPTURAS ================= -->
     <section class="pagina" data-pagina="capturas">
-      <header class="cab"><div><h1 data-t="capturas">Capturas</h1><p data-t="capturasSub">Pulsa F2 dentro del juego para guardar una</p></div><button type="button" class="btn" id="btn-carpeta-capturas" data-t="abrirCarpeta">Abrir carpeta</button></header>
-      <div class="capturas" id="capturas"></div>
+      <div class="page-wrap">
+        <header class="cab"><div><h1 data-t="capturas">Capturas</h1><p data-t="capturasSub">Pulsa F2 dentro del juego para guardar una</p></div><button type="button" class="btn" id="btn-carpeta-capturas" data-t="abrirCarpeta">Abrir carpeta</button></header>
+        <div class="capturas" id="capturas"></div>
+      </div>
     </section>
 
     <!-- ================= MODS ================= -->
     <section class="pagina" data-pagina="mods">
-      <header class="cab"><div><h1 data-t="mods">Mods</h1><p id="mods-sub"></p></div>
-        <div class="cab-acciones"><input type="search" id="mods-buscar" data-t-ph="buscar" placeholder="Buscar"><button type="button" class="btn" id="btn-modulos" data-t="modulos">Módulos</button></div></header>
-      <div class="segmentos" role="tablist"><button type="button" role="tab" aria-selected="true" data-seg="pack" data-t="modsPack">Del servidor</button><button type="button" role="tab" aria-selected="false" data-seg="jugador" data-t="misMods">Mis mods</button><button type="button" role="tab" aria-selected="false" data-seg="texturas" data-t="texturas">Paquetes de texturas</button></div>
-      <div class="antitrampas"><i data-icon="escudo"></i><div><b data-t="antiT">Anti-trampas activo</b><small data-t="antiSub">Cada mod y paquete de texturas se revisa antes de entrar. Hacks, X-Ray, radares y cámara libre se bloquean solos.</small></div><span id="anti-bloq"></span></div>
-      <ul class="lista-mods" id="lista-mods"></ul>
-      <div class="fila"><button type="button" class="btn btn-acento" id="btn-anadir-mod" data-t="anadirMod">Añadir mod</button><button type="button" class="btn" id="btn-carpeta-mods" data-t="abrirCarpeta">Abrir carpeta</button></div>
+      <div class="page-wrap">
+        <header class="cab"><div><h1 data-t="mods">Mods</h1><p id="mods-sub"></p></div>
+          <div class="cab-acciones"><input type="search" id="mods-buscar" data-t-ph="buscar" placeholder="Buscar"><button type="button" class="btn" id="btn-modulos" data-t="modulos">Módulos</button></div></header>
+        <div class="segmentos" role="tablist"><button type="button" role="tab" aria-selected="true" data-seg="pack" data-t="modsPack">Del servidor</button><button type="button" role="tab" aria-selected="false" data-seg="jugador" data-t="misMods">Mis mods</button><button type="button" role="tab" aria-selected="false" data-seg="texturas" data-t="texturas">Paquetes de texturas</button></div>
+        <div class="antitrampas"><i data-icon="escudo"></i><div><b data-t="antiT">Anti-trampas activo</b><small data-t="antiSub">Cada mod y paquete de texturas se revisa antes de entrar. Hacks, X-Ray, radares y cámara libre se bloquean solos.</small></div><span id="anti-bloq"></span></div>
+        <ul class="lista-mods" id="lista-mods"></ul>
+        <div class="fila"><button type="button" class="btn btn-acento" id="btn-anadir-mod" data-t="anadirMod">Añadir mod</button><button type="button" class="btn" id="btn-carpeta-mods" data-t="abrirCarpeta">Abrir carpeta</button></div>
+      </div>
     </section>
 
     <!-- ================= NORMAS ================= -->
     <section class="pagina" data-pagina="normas">
-      <header class="cab"><div><h1 data-t="normas">Normas</h1><p data-t="normasSub">Para que todos disfrutemos de Quanta</p></div><input type="search" id="normas-buscar" data-t-ph="buscarNorma" placeholder="Buscar una norma"></header>
-      <p class="normas-intro" id="normas-intro"></p>
-      <div class="normas-cuerpo"><nav class="normas-indice" id="normas-indice"></nav><div class="normas" id="normas"></div></div>
+      <div class="page-wrap">
+        <header class="cab"><div><h1 data-t="normas">Normas</h1><p data-t="normasSub">Para que todos disfrutemos de Quanta</p></div><input type="search" id="normas-buscar" data-t-ph="buscarNorma" placeholder="Buscar una norma"></header>
+        <p class="normas-intro" id="normas-intro"></p>
+        <div class="normas-cuerpo"><nav class="normas-indice" id="normas-indice"></nav><div class="normas" id="normas"></div></div>
+      </div>
     </section>
 
     <!-- ================= CRÉDITOS ================= -->
     <section class="pagina" data-pagina="creditos">
-      <header class="cab"><div><h1 data-t="creditosT">Créditos</h1><p data-t="creditosSub">Las personas y proyectos que hacen posible Quantum Network</p></div><input type="search" id="creditos-buscar" data-t-ph="buscar" placeholder="Buscar"></header>
-      <div class="creditos-arte" id="creditos-arte"></div>
-      <div class="segmentos" role="tablist" id="creditos-seg"><button type="button" role="tab" aria-selected="true" data-seg="mods" data-t="mods">Mods</button><button type="button" role="tab" aria-selected="false" data-seg="paquetes" data-t="paquetesShaders">Texturas y shaders</button><button type="button" role="tab" aria-selected="false" data-seg="servidor" data-t="servidorT">Servidor</button><button type="button" role="tab" aria-selected="false" data-seg="launcher" data-t="launcherT">Launcher</button></div>
-      <ul class="lista-creditos" id="lista-creditos"></ul>
-      <p class="legal" id="creditos-aviso"></p>
+      <div class="page-wrap">
+        <header class="cab"><div><h1 data-t="creditosT">Créditos</h1><p data-t="creditosSub">Las personas y proyectos que hacen posible Quantum Network</p></div><input type="search" id="creditos-buscar" data-t-ph="buscar" placeholder="Buscar"></header>
+        <div class="segmentos" role="tablist" id="creditos-seg"><button type="button" role="tab" aria-selected="true" data-seg="mods" data-t="mods">Mods</button><button type="button" role="tab" aria-selected="false" data-seg="paquetes" data-t="paquetesShaders">Texturas y shaders</button><button type="button" role="tab" aria-selected="false" data-seg="servidor" data-t="servidorT">Servidor</button><button type="button" role="tab" aria-selected="false" data-seg="launcher" data-t="launcherT">Launcher</button></div>
+        <ul class="lista-creditos" id="lista-creditos"></ul>
+        <p class="legal" id="creditos-aviso"></p>
+      </div>
     </section>
 
     <!-- ================= AJUSTES ================= -->
     <section class="pagina ajustes" data-pagina="ajustes">
-      <nav class="ajustes-tabs" role="tablist">
-        <button type="button" data-tab="general" aria-selected="true" data-t="general">General</button>
-        <button type="button" data-tab="cuenta" data-t="cuenta">Cuenta</button>
-        <button type="button" data-tab="memoria" data-t="memoria">Memoria</button>
-        <button type="button" data-tab="juego" data-t="juego">Juego</button>
-        <button type="button" data-tab="rendimiento" data-t="rendimiento">Rendimiento</button>
-        <button type="button" data-tab="modulos" data-t="modulos">Módulos</button>
-        <button type="button" data-tab="java" data-t="java">Java</button>
-        <button type="button" data-tab="instalacion" data-t="instalacion">Instalación</button>
-        <button type="button" data-tab="acerca" data-t="acerca">Acerca y legal</button>
-      </nav>
-      <div class="ajustes-cuerpo">
-        <section data-panel="general">
-          <h2 data-t="general">General</h2>
-          <p class="sub" data-t="generalSub">Preferencias básicas de la interfaz oficial de Quantum Network.</p>
-          <div class="opcion"><div><b data-t="idioma">Idioma</b><small data-t="idiomaSub">Idioma del launcher</small></div>
-            <div class="chips" id="op-idioma"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button><button type="button" data-v="pt">Português</button></div></div>
-          <label class="interruptor"><input type="checkbox" id="op-ilus-animada"><span class="sw"></span><span><b data-t="ilusAnimada">Ilustraciones animadas</b><small data-t="ilusAnimadaSub">Usa la versión en movimiento cuando la haya</small></span></label>
-          <label class="interruptor"><input type="checkbox" id="op-animaciones"><span class="sw"></span><span><b data-t="animaciones">Animaciones</b><small data-t="animacionesSub">Transiciones, brillo y movimiento de la interfaz</small></span></label>
-          <label class="interruptor"><input type="checkbox" id="op-intro"><span class="sw"></span><span><b data-t="intro">Animación al abrir</b><small data-t="introSub">Animación breve al iniciar el launcher</small></span></label>
-          <label class="interruptor"><input type="checkbox" id="op-sonidos"><span class="sw"></span><span><b data-t="sonidos">Sonidos</b><small data-t="sonidosSub">Efectos suaves al navegar y al jugar</small></span></label>
-          <div class="opcion"><div><b data-t="volumen">Volumen</b></div><div class="rango"><input type="range" id="op-volumen" min="0" max="100" step="5"><output id="op-volumen-v"></output></div></div>
-        </section>
-
-        <section data-panel="cuenta" hidden>
-          <h2 data-t="cuenta">Cuenta</h2>
-          <p class="sub" data-t="cuentaSub">Gestiona tu sesión de Microsoft o cuenta no premium.</p>
-          <div class="diag-card">
-            <div class="diag-row"><span data-t="cuentaActiva">Cuenta activa</span><b id="aj-cuenta-activa">—</b></div>
-            <div class="diag-row"><span data-t="tipoCuenta">Tipo</span><b id="aj-cuenta-tipo">—</b></div>
-            <div class="diag-row"><span data-t="almacenamientoSeguro">Almacenamiento seguro (SO)</span><b id="aj-safe-storage">—</b></div>
-          </div>
-          <div class="fila"><button type="button" class="btn btn-acento" id="btn-gestionar-cuentas" data-t="gestionarCuentas">Gestionar cuentas</button></div>
-        </section>
-
-        <section data-panel="memoria" hidden>
-          <h2 data-t="memoria">Memoria</h2>
-          <p class="sub" data-t="memoriaSub">RAM que puede usar Minecraft.</p>
-          <div class="ram"><input type="range" id="op-ram" step="256"><output id="op-ram-v"></output></div>
-          <div class="ram-escala" id="ram-escala"></div>
-          <p class="ayuda" id="ram-ayuda"></p>
-        </section>
-
-        <section data-panel="juego" hidden>
-          <h2 data-t="juego">Juego</h2>
-          <div class="opcion"><div><b data-t="resolucion">Resolución</b><small data-t="resolucionSub">Tamaño de la ventana de Minecraft</small></div>
-            <div class="fila"><select id="op-res"><option value="1280x720">1280 × 720</option><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="2560x1440">2560 × 1440</option><option value="x" data-t="personalizada">Personalizada</option></select>
-            <input type="number" id="op-ancho" min="640" max="7680"><span class="por">×</span><input type="number" id="op-alto" min="480" max="4320"></div></div>
-          <label class="interruptor"><input type="checkbox" id="op-completa"><span class="sw"></span><span><b data-t="pantallaCompleta">Pantalla completa</b><small data-t="pantallaCompletaSub">Abrir el juego a pantalla completa</small></span></label>
-          <label class="interruptor"><input type="checkbox" id="op-ocultar"><span class="sw"></span><span><b data-t="ocultarLauncher">Ocultar el launcher al jugar</b><small data-t="ocultarLauncherSub">Vuelve a aparecer al cerrar el juego</small></span></label>
-          <label class="interruptor"><input type="checkbox" id="op-directo"><span class="sw"></span><span><b data-t="directo">Entrar directo a Quanta</b><small data-t="directoSub">Sin pasar por el menú de Minecraft</small></span></label>
-          <div class="opcion"><div><b data-t="idiomaJuego">Idioma del juego</b></div>
-            <select id="op-idioma-juego"><option value="es_es">Español (España)</option><option value="es_mx">Español (México)</option><option value="en_us">English</option><option value="pt_br">Português (Brasil)</option></select></div>
-          <label class="interruptor"><input type="checkbox" id="op-consola"><span class="sw"></span><span><b data-t="consolaOp">Abrir la consola al jugar</b><small data-t="consolaSub">Muestra en una ventana aparte lo que hace el juego en tiempo real</small></span></label>
-          <div class="fila"><button type="button" class="btn" id="btn-consola" data-t="abrirConsola">Abrir consola</button></div>
-        </section>
-
-        <section data-panel="rendimiento" hidden>
-          <h2 data-t="rendimiento">Rendimiento</h2>
-          <p class="sub" id="pc-info"></p>
-          <div class="perfiles" id="op-perfil">
-            <button type="button" data-v="auto"><b data-t="auto">Auto</b><small id="perfil-auto"></small></button>
-            <button type="button" data-v="bajo"><b data-t="bajo">Baja</b><small>FPS+</small></button>
-            <button type="button" data-v="medio"><b data-t="medio">Media</b><small data-t="equilibrio">Equilibrio</small></button>
-            <button type="button" data-v="alto"><b data-t="alto">Alta</b><small data-t="calidad">Calidad</small></button>
-            <button type="button" data-v="ultra"><b>Ultra</b><small data-t="maximo">Máximo</small></button>
-          </div>
-          <div class="fila"><button type="button" class="btn" id="btn-optimizar" data-t="aplicarJuego">Aplicar al juego</button></div>
-          <h3 class="sep" data-t="modsOptim">Mods de optimización</h3>
-          <p class="sub" data-t="modsOptimSub">Activa o desactiva cada mejora a tu gusto. Se aplica la próxima vez que pulses Jugar.</p>
-          <div class="optim" id="optim"></div>
-          <label class="interruptor"><input type="checkbox" id="op-ligero"><span class="sw"></span><span><b data-t="ligero">Modo bajo consumo</b><small data-t="ligeroSub">Quita efectos visuales y sonidos ambientales</small></span></label>
-          <label class="interruptor"><input type="checkbox" id="op-seguro"><span class="sw"></span><span><b data-t="seguro">Modo seguro</b><small data-t="seguroSub">Permite iniciar sin paquetes de texturas si el juego se cierra al cargar</small></span></label>
-        </section>
-
-        <section data-panel="modulos" hidden>
-          <h2 data-t="modulos">Módulos</h2>
-          <p class="sub"><span data-t="modulosSub">Enciende solo lo que usas. Se aplica la próxima vez que pulses Jugar.</span> <b id="mod-cuenta"></b></p>
-          <div class="modulos" id="modulos"></div>
-        </section>
-
-        <section data-panel="java" hidden>
-          <h2>Java</h2>
-          <p class="sub" data-t="javaAutoSub">Quantum gestiona Java 21 automáticamente. Solo cambia la ruta si necesitas usar una instalación específica.</p>
-          <div class="diag-card">
-            <div class="diag-row"><span data-t="javaEstado">Estado</span><b id="java-estado">—</b></div>
-            <div class="diag-row"><span data-t="javaOrigen">Origen</span><b id="java-origen">—</b></div>
-            <div class="diag-row"><span data-t="javaRuta">Ejecutable</span><small id="java-ruta">—</small></div>
-          </div>
-          <div class="fila java-acciones">
-            <button type="button" class="btn" id="btn-java-elegir" data-t="javaElegir">Elegir Java manualmente</button>
-            <button type="button" class="btn" id="btn-java-auto" data-t="javaRestablecer">Usar automático</button>
-          </div>
-          <h3 data-t="javaArgsT">Argumentos JVM adicionales</h3>
-          <p class="sub" data-t="javaSub">Argumentos extra para usuarios avanzados. La RAM se ajusta en Memoria.</p>
-          <textarea id="op-java" rows="4" spellcheck="false" placeholder="-XX:+UseZGC"></textarea>
-          <p class="ayuda" data-t="javaAyuda">Solo se aceptan argumentos que empiezan por -XX:, -D o -X. Déjalo vacío si no sabes qué es.</p>
-        </section>
-
-        <section data-panel="instalacion" hidden>
-          <h2 data-t="instalacion">Instalación</h2>
-          <div class="opcion">
-            <div><b data-t="directorio">Ruta de instalación</b><small id="ruta-datos"></small></div>
-            <div class="fila">
-              <button type="button" class="btn" id="btn-cambiar-ruta" data-t="cambiarRuta">Cambiar</button>
-              <button type="button" class="btn" id="btn-carpeta-datos" data-t="abrir">Abrir</button>
+      <div class="ajustes-wrap">
+        <nav class="ajustes-tabs" role="tablist">
+          <button type="button" data-tab="general" aria-selected="true" data-t="general">General</button>
+          <button type="button" data-tab="cuenta" data-t="cuenta">Cuenta</button>
+          <button type="button" data-tab="memoria" data-t="memoria">Memoria</button>
+          <button type="button" data-tab="juego" data-t="juego">Juego</button>
+          <button type="button" data-tab="rendimiento" data-t="rendimiento">Rendimiento</button>
+          <button type="button" data-tab="modulos" data-t="modulos">Módulos</button>
+          <button type="button" data-tab="java" data-t="java">Java</button>
+          <button type="button" data-tab="instalacion" data-t="instalacion">Instalación</button>
+          <button type="button" data-tab="acerca" data-t="acerca">Acerca y legal</button>
+        </nav>
+        <div class="ajustes-cuerpo">
+          <section data-panel="general">
+            <h2 data-t="general">General</h2>
+            <p class="sub" data-t="generalSub">Preferencias básicas de la interfaz oficial de Quantum Network.</p>
+            <div class="opcion"><div><b data-t="idioma">Idioma</b><small data-t="idiomaSub">Idioma del launcher</small></div>
+              <div class="chips" id="op-idioma"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button><button type="button" data-v="pt">Português</button></div></div>
+            <label class="interruptor"><input type="checkbox" id="op-bandeja"><span class="sw"></span><span><b data-t="minimizarBandeja">Minimizar a la bandeja al cerrar</b><small data-t="minimizarBandejaSub">Al pulsar X el launcher queda en los iconos de la barra de tareas</small></span></label>
+            <label class="interruptor"><input type="checkbox" id="op-notificaciones"><span class="sw"></span><span><b data-t="notificacionesOp">Notificaciones de escritorio</b><small data-t="notificacionesSub">Avisa cuando termina una actualización en segundo plano</small></span></label>
+            <label class="interruptor"><input type="checkbox" id="op-discord-rpc"><span class="sw"></span><span><b data-t="discordRpcOp">Estado en Discord (Rich Presence)</b><small data-t="discordRpcSub">Muestra en tu perfil cuando estás jugando en Quantum Network</small></span></label>
+            <label class="interruptor"><input type="checkbox" id="op-animaciones"><span class="sw"></span><span><b data-t="animaciones">Animaciones</b><small data-t="animacionesSub">Transiciones suaves de la interfaz</small></span></label>
+            <label class="interruptor"><input type="checkbox" id="op-sonidos"><span class="sw"></span><span><b data-t="sonidos">Sonidos</b><small data-t="sonidosSub">Efectos suaves al navegar y al jugar</small></span></label>
+            <div class="opcion"><div><b data-t="volumen">Volumen</b></div><div class="rango"><input type="range" id="op-volumen" min="0" max="100" step="5"><output id="op-volumen-v"></output></div></div>
+            <div class="fila java-acciones">
+              <button type="button" class="btn" id="btn-check-update" data-t="comprobarActAhora">Comprobar actualizaciones</button>
+              <button type="button" class="btn btn-link" id="btn-salir-total" data-t="salirTotal">Salir completamente</button>
             </div>
-          </div>
-          <div class="opcion">
-            <div><b data-t="carpetaJuego">Carpeta del juego</b><small id="ruta-juego"></small></div>
-            <button type="button" class="btn" id="btn-carpeta-juego" data-t="abrir">Abrir</button>
-          </div>
-          <div class="diag-card" id="diag-card">
-            <div class="diag-row"><span data-t="espacioLibre">Espacio libre en disco</span><b id="diag-espacio">—</b></div>
-            <div class="diag-row"><span data-t="firmaManifiesto">Firma de manifiesto (Ed25519)</span><b id="diag-firma">—</b></div>
-            <div class="diag-row"><span data-t="modpackInstalado">Modpack instalado</span><b id="diag-pack">—</b></div>
-            <div class="diag-row"><span data-t="respaldoRollback">Respaldo para rollback</span><b id="diag-rollback">—</b></div>
-          </div>
-          <div class="fila">
-            <button type="button" class="btn btn-acento" id="btn-reparar" data-t="reparar">Reparar instalación</button>
-            <button type="button" class="btn" id="btn-rollback" data-t="revertirVersion" hidden>Revertir versión anterior</button>
-            <button type="button" class="btn" id="btn-diag-refresh" data-t="actualizarDiag">Actualizar diagnóstico</button>
-            <button type="button" class="btn" id="btn-registro" data-t="informe">Ver informe técnico</button>
-          </div>
-          <p class="ayuda" data-t="repararAyuda">Reparar vuelve a comprobar todos los archivos. Tus mundos y ajustes se conservan.</p>
-        </section>
+          </section>
 
-        <section data-panel="acerca" hidden>
-          <h2 data-t="acerca">Acerca y legal</h2>
-          <img class="acerca-logo" src="../../assets/logo-network.png" alt="Quantum Network">
-          <p class="ayuda" id="acerca-version"></p>
-          <div class="redes" id="redes-acerca"></div>
-          <h3 data-t="legal">Aviso legal</h3>
-          <p class="legal" id="legal"></p>
-          <p class="legal" id="creditos"></p>
-        </section>
+          <section data-panel="cuenta" hidden>
+            <h2 data-t="cuenta">Cuenta</h2>
+            <p class="sub" data-t="cuentaSub">Gestiona tu sesión de Microsoft o cuenta no premium.</p>
+            <div class="diag-card">
+              <div class="diag-row"><span data-t="cuentaActiva">Cuenta activa</span><b id="aj-cuenta-activa">—</b></div>
+              <div class="diag-row"><span data-t="tipoCuenta">Tipo</span><b id="aj-cuenta-tipo">—</b></div>
+              <div class="diag-row"><span data-t="almacenamientoSeguro">Almacenamiento seguro (SO)</span><b id="aj-safe-storage">—</b></div>
+            </div>
+            <div class="fila"><button type="button" class="btn btn-acento" id="btn-gestionar-cuentas" data-t="gestionarCuentas">Gestionar cuentas</button></div>
+          </section>
+
+          <section data-panel="memoria" hidden>
+            <h2 data-t="memoria">Memoria</h2>
+            <p class="sub" data-t="memoriaSub">RAM que puede usar Minecraft.</p>
+            <div class="ram"><input type="range" id="op-ram" step="256"><output id="op-ram-v"></output></div>
+            <div class="ram-escala" id="ram-escala"></div>
+            <p class="ayuda" id="ram-ayuda"></p>
+          </section>
+
+          <section data-panel="juego" hidden>
+            <h2 data-t="juego">Juego</h2>
+            <div class="opcion"><div><b data-t="resolucion">Resolución</b><small data-t="resolucionSub">Tamaño de la ventana de Minecraft</small></div>
+              <div class="fila"><select id="op-res"><option value="1280x720">1280 × 720</option><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="2560x1440">2560 × 1440</option><option value="x" data-t="personalizada">Personalizada</option></select>
+              <input type="number" id="op-ancho" min="640" max="7680"><span class="por">×</span><input type="number" id="op-alto" min="480" max="4320"></div></div>
+            <label class="interruptor"><input type="checkbox" id="op-completa"><span class="sw"></span><span><b data-t="pantallaCompleta">Pantalla completa</b><small data-t="pantallaCompletaSub">Abrir el juego a pantalla completa</small></span></label>
+            <label class="interruptor"><input type="checkbox" id="op-ocultar"><span class="sw"></span><span><b data-t="ocultarLauncher">Ocultar el launcher al jugar</b><small data-t="ocultarLauncherSub">Vuelve a aparecer al cerrar el juego</small></span></label>
+            <label class="interruptor"><input type="checkbox" id="op-directo"><span class="sw"></span><span><b data-t="directo">Entrar directo a Quanta</b><small data-t="directoSub">Sin pasar por el menú de Minecraft</small></span></label>
+            <div class="opcion"><div><b data-t="idiomaJuego">Idioma del juego</b></div>
+              <select id="op-idioma-juego"><option value="es_es">Español (España)</option><option value="es_mx">Español (México)</option><option value="en_us">English</option><option value="pt_br">Português (Brasil)</option></select></div>
+            <label class="interruptor"><input type="checkbox" id="op-consola"><span class="sw"></span><span><b data-t="consolaOp">Abrir la consola al jugar</b><small data-t="consolaSub">Muestra en una ventana aparte lo que hace el juego en tiempo real</small></span></label>
+            <div class="fila"><button type="button" class="btn" id="btn-consola" data-t="abrirConsola">Abrir consola</button></div>
+          </section>
+
+          <section data-panel="rendimiento" hidden>
+            <h2 data-t="rendimiento">Rendimiento</h2>
+            <p class="sub" id="pc-info"></p>
+            <div class="perfiles" id="op-perfil">
+              <button type="button" data-v="auto"><b data-t="auto">Auto</b><small id="perfil-auto"></small></button>
+              <button type="button" data-v="bajo"><b data-t="bajo">Baja</b><small>FPS+</small></button>
+              <button type="button" data-v="medio"><b data-t="medio">Media</b><small data-t="equilibrio">Equilibrio</small></button>
+              <button type="button" data-v="alto"><b data-t="alto">Alta</b><small data-t="calidad">Calidad</small></button>
+              <button type="button" data-v="ultra"><b>Ultra</b><small data-t="maximo">Máximo</small></button>
+            </div>
+            <div class="fila"><button type="button" class="btn" id="btn-optimizar" data-t="aplicarJuego">Aplicar al juego</button></div>
+            <h3 class="sep" data-t="modsOptim">Mods de optimización</h3>
+            <p class="sub" data-t="modsOptimSub">Activa o desactiva cada mejora a tu gusto. Se aplica la próxima vez que pulses Jugar.</p>
+            <div class="optim" id="optim"></div>
+            <label class="interruptor"><input type="checkbox" id="op-ligero"><span class="sw"></span><span><b data-t="ligero">Modo bajo consumo</b><small data-t="ligeroSub">Quita efectos visuales y sonidos ambientales</small></span></label>
+            <label class="interruptor"><input type="checkbox" id="op-seguro"><span class="sw"></span><span><b data-t="seguro">Modo seguro</b><small data-t="seguroSub">Permite iniciar sin paquetes de texturas si el juego se cierra al cargar</small></span></label>
+          </section>
+
+          <section data-panel="modulos" hidden>
+            <h2 data-t="modulos">Módulos</h2>
+            <p class="sub"><span data-t="modulosSub">Enciende solo lo que usas. Se aplica la próxima vez que pulses Jugar.</span> <b id="mod-cuenta"></b></p>
+            <div class="modulos" id="modulos"></div>
+          </section>
+
+          <section data-panel="java" hidden>
+            <h2>Java</h2>
+            <p class="sub" data-t="javaAutoSub">Quantum gestiona Java 21 automáticamente. Solo cambia la ruta si necesitas usar una instalación específica.</p>
+            <div class="diag-card">
+              <div class="diag-row"><span data-t="javaEstado">Estado</span><b id="java-estado">—</b></div>
+              <div class="diag-row"><span data-t="javaOrigen">Origen</span><b id="java-origen">—</b></div>
+              <div class="diag-row"><span data-t="javaRuta">Ejecutable</span><small id="java-ruta">—</small></div>
+            </div>
+            <div class="fila java-acciones">
+              <button type="button" class="btn" id="btn-java-elegir" data-t="javaElegir">Elegir Java manualmente</button>
+              <button type="button" class="btn" id="btn-java-auto" data-t="javaRestablecer">Usar automático</button>
+            </div>
+            <h3 data-t="javaArgsT">Argumentos JVM adicionales</h3>
+            <p class="sub" data-t="javaSub">Argumentos extra para usuarios avanzados. La RAM se ajusta en Memoria.</p>
+            <textarea id="op-java" rows="4" spellcheck="false" placeholder="-XX:+UseZGC"></textarea>
+            <p class="ayuda" data-t="javaAyuda">Solo se aceptan argumentos que empiezan por -XX:, -D o -X. Déjalo vacío si no sabes qué es.</p>
+          </section>
+
+          <section data-panel="instalacion" hidden>
+            <h2 data-t="instalacion">Instalación</h2>
+            <div class="opcion">
+              <div><b data-t="directorio">Ruta de instalación</b><small id="ruta-datos"></small></div>
+              <div class="fila">
+                <button type="button" class="btn" id="btn-cambiar-ruta" data-t="cambiarRuta">Cambiar</button>
+                <button type="button" class="btn" id="btn-carpeta-datos" data-t="abrir">Abrir</button>
+              </div>
+            </div>
+            <div class="opcion">
+              <div><b data-t="carpetaJuego">Carpeta del juego</b><small id="ruta-juego"></small></div>
+              <button type="button" class="btn" id="btn-carpeta-juego" data-t="abrir">Abrir</button>
+            </div>
+            <div class="diag-card" id="diag-card">
+              <div class="diag-row"><span data-t="espacioLibre">Espacio libre en disco</span><b id="diag-espacio">—</b></div>
+              <div class="diag-row"><span data-t="firmaManifiesto">Firma de manifiesto (Ed25519)</span><b id="diag-firma">—</b></div>
+              <div class="diag-row"><span data-t="modpackInstalado">Modpack instalado</span><b id="diag-pack">—</b></div>
+              <div class="diag-row"><span data-t="respaldoRollback">Respaldo para rollback</span><b id="diag-rollback">—</b></div>
+            </div>
+            <div class="fila">
+              <button type="button" class="btn btn-acento" id="btn-reparar" data-t="reparar">Reparar instalación</button>
+              <button type="button" class="btn" id="btn-rollback" data-t="revertirVersion" hidden>Revertir versión anterior</button>
+              <button type="button" class="btn" id="btn-diag-refresh" data-t="actualizarDiag">Actualizar diagnóstico</button>
+              <button type="button" class="btn" id="btn-registro" data-t="informe">Ver informe técnico</button>
+            </div>
+            <p class="ayuda" data-t="repararAyuda">Reparar vuelve a comprobar todos los archivos. Tus mundos y ajustes se conservan.</p>
+          </section>
+
+          <section data-panel="acerca" hidden>
+            <h2 data-t="acerca">Acerca y legal</h2>
+            <img class="acerca-logo" src="../../assets/logo-network.png" alt="Quantum Network">
+            <p class="ayuda" id="acerca-version"></p>
+            <div class="redes" id="redes-acerca"></div>
+            <h3 data-t="legal">Aviso legal</h3>
+            <p class="legal" id="legal"></p>
+          </section>
+        </div>
       </div>
     </section>
   </main>
-
-  <!-- Comunidad -->
-  <div class="pop oculto" id="pop-comunidad" role="menu"></div>
 
   <!-- Cuentas -->
   <dialog class="modal" id="dlg-cuentas">

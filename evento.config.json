@@ -26,6 +26,7 @@
     "37.187.159.20:9236"
   ],
   "discord": "https://discord.gg/srGGsHJug8",
+  "discordClientId": "",
   "textos": {
     "lema": "Cobblemon · Región de Quanta"
   },
@@ -256,126 +257,7 @@
       "estado": "abierto"
     }
   ],
-  "ilustraciones": [
-    {
-      "id": "umbreon",
-      "archivo": "umbreon.webp",
-      "video": "umbreon.webm",
-      "titulo": "Umbreon",
-      "autor": "ownyousumer",
-      "color": "#04091b"
-    },
-    {
-      "id": "legendarios",
-      "archivo": "legendarios.webp",
-      "titulo": "Legendarios de Hoenn",
-      "autor": "ownyousumer",
-      "color": "#050a19"
-    },
-    {
-      "id": "lugia-sombra",
-      "archivo": "lugia-sombra.webp",
-      "video": "lugia-sombra.webm",
-      "titulo": "Dragonite",
-      "autor": "ownyousumer",
-      "color": "#070b16"
-    },
-    {
-      "id": "arceus",
-      "archivo": "arceus.webp",
-      "titulo": "Arceus y el trío de la creación",
-      "autor": "ownyousumer",
-      "color": "#ede9db",
-      "claro": true
-    },
-    {
-      "id": "metagross",
-      "archivo": "metagross.webp",
-      "video": "metagross.webm",
-      "titulo": "Metagross",
-      "autor": "ownyousumer",
-      "color": "#020b2c"
-    },
-    {
-      "id": "eevee-leafeon",
-      "archivo": "eevee-leafeon.jpg",
-      "titulo": "Bosque de Eevee y Leafeon",
-      "autor": "ownyousumer",
-      "color": "#ece4d6",
-      "claro": true,
-      "horizontal": true
-    },
-    {
-      "id": "gyarados",
-      "archivo": "gyarados.jpg",
-      "titulo": "Marea de Gyarados",
-      "autor": "ownyousumer",
-      "color": "#ece4d6",
-      "claro": true,
-      "horizontal": true
-    },
-    {
-      "id": "ampharos",
-      "archivo": "ampharos.jpg",
-      "titulo": "Ampharos bajo la luna",
-      "autor": "ownyousumer",
-      "color": "#f0dcb8",
-      "claro": true,
-      "horizontal": true,
-      "video": "ampharos.webm"
-    },
-    {
-      "id": "puente-lunar",
-      "archivo": "puente-lunar.jpg",
-      "video": "puente-lunar.webm",
-      "titulo": "Puente lunar de Quanta",
-      "autor": "ownyousumer",
-      "color": "#f0dcb8",
-      "claro": true,
-      "horizontal": true
-    },
-    {
-      "id": "rotom",
-      "archivo": "rotom.jpg",
-      "video": "rotom.webm",
-      "titulo": "Rotom eléctrico",
-      "autor": "ownyousumer",
-      "color": "#f3dfc2",
-      "claro": true,
-      "horizontal": true
-    },
-    {
-      "id": "tyranitar",
-      "archivo": "tyranitar.jpg",
-      "video": "tyranitar.webm",
-      "titulo": "Tyranitar de la tormenta",
-      "autor": "ownyousumer",
-      "color": "#ecd7b8",
-      "claro": true,
-      "horizontal": true
-    },
-    {
-      "id": "eevee-evoluciones",
-      "archivo": "eevee-evoluciones.webp",
-      "titulo": "Evoluciones de Eevee",
-      "autor": "ownyousumer",
-      "color": "#050a19"
-    },
-    {
-      "id": "honchkrow",
-      "archivo": "honchkrow.webp",
-      "titulo": "Honchkrow y Murkrow",
-      "autor": "ownyousumer",
-      "color": "#050a19"
-    },
-    {
-      "id": "flygon",
-      "archivo": "flygon.webp",
-      "titulo": "Flygon del desierto",
-      "autor": "ownyousumer",
-      "color": "#050a19"
-    }
-  ],
+  "ilustraciones": [],
   "enlaces": {
     "discord": "https://discord.gg/srGGsHJug8",
     "web": "https://quantum-web-kohl.vercel.app",

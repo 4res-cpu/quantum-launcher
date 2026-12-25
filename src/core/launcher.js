@@ -119,7 +119,7 @@ class ProgressMeter {
 }
 
 class QuantumCore {
-  constructor(cfg, dataDir, { onProgress = () => {}, onLog = () => {}, launcherVersion = '2.6.0', getSecrets = () => [] } = {}) {
+  constructor(cfg, dataDir, { onProgress = () => {}, onLog = () => {}, launcherVersion = '2.7.0', getSecrets = () => [] } = {}) {
     this.cfg = cfg;
     this.launcherVersion = launcherVersion;
     this.getSecrets = getSecrets;

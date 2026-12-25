@@ -1,9 +1,14 @@
 'use strict';
-/* global quantum, I18N */
-// Interfaz del launcher. Todo lo que llega de internet se pinta con textContent (nunca innerHTML).
+/* global quantum, I18N, skinview3d */
+// Quantum Launcher 2.7.0 · Interfaz Apple Minimal Top-Pill + Bento Dashboard + Skin 3D.
+// Sin ilustraciones de fondo, sin intros largas, con render 3D pausado automáticamente en segundo plano.
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
-const estado = { init: null, cuentas: [], ajustes: null, jugando: false, logBuffer: [], contenido: null, noticias: [], mods: null, segMods: 'pack' };
+const estado = {
+  init: null, cuentas: [], ajustes: null, jugando: false, logBuffer: [],
+  contenido: null, noticias: [], mods: null, segMods: 'pack',
+  paginaActual: 'inicio', updateLauncher: null,
+};
 
 function el(tag, attrs = {}, ...hijos) {
   const n = document.createElement(tag);
@@ -35,21 +40,16 @@ function traducir() {
   for (const n of $$('[data-t-aria]')) n.setAttribute('aria-label', t(n.dataset.tAria));
   for (const n of $$('[data-t-title]')) n.title = t(n.dataset.tTitle);
 }
-// Texto remoto con traducción opcional: { titulo, titulo_en, titulo_pt }
 const campo = (x, k) => (x && (x[`${k}_${LANG}`] || x[k])) || '';
 
-// ---------- Iconos ----------
+// ---------- Iconos SVG fijos ----------
 const ICON = {
   inicio: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>',
   noticias: '<path d="M5 5h11v14H7a2 2 0 0 1-2-2zM16 9h3v8a2 2 0 0 1-2 2h-1M8 9h5M8 12.5h5M8 16h3"/>',
   calendario: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-  pase: '<path d="M5 4h14v16l-7-4-7 4z"/><path d="m12 7.5 1.1 2.3 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z"/>',
-  camara: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><circle cx="12" cy="13" r="3.5"/>',
   mods: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
   normas: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/>',
-  globo: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.8 3.5 5.6 3.5 8.5s-1 5.7-3.5 8.5c-2.5-2.8-3.5-5.6-3.5-8.5s1-5.7 3.5-8.5z"/>',
   soporte: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>',
-  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/>',
   copiar: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   izq: '<path d="m14.5 6-6 6 6 6"/>', der: '<path d="m9.5 6 6 6-6 6"/>',
@@ -60,43 +60,41 @@ const ICON = {
   tiktok: '<path d="M13.5 4v10.5a3 3 0 1 1-3-3M13.5 4c.4 2.3 1.8 3.7 4 4"/>',
   instagram: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2h.01"/>',
   x: '<path d="M5 5l14 14M19 5 5 19"/>',
-  creditos: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   consola: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m7.5 10 3 2.5-3 2.5M12.5 15.5h4"/>',
-  chat: '<path d="M4.5 6.5A2 2 0 0 1 6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h0a2 2 0 0 1-2-2z"/>',
   escudo: '<path d="M12 3.5 19 6v5.5c0 4.3-3 7.5-7 9-4-1.5-7-4.7-7-9V6z"/><path d="m9 12 2 2 4-4"/>',
-  pokeball: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h5.5M15 12h5.5"/><circle cx="12" cy="12" r="3"/>',
-  casa: '<path d="M4 11 12 4.5 20 11M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
-  moneda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.1 0-2-.4-2.5-1.2M12 6.5v1.5M12 16v1.5"/>',
-  insignia: '<circle cx="12" cy="9.5" r="5.5"/><path d="m9 14.3-1.5 6.2L12 18l4.5 2.5-1.5-6.2"/>',
 };
 const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
 function pintarIconos(raiz = document) {
   for (const n of $$('[data-icon]', raiz)) {
-    // Los iconos son SVG fijos de este archivo (no vienen de internet)
-    const tmp = document.createElement('template'); tmp.innerHTML = svg(n.dataset.icon);
-    n.prepend(tmp.content.firstChild);
+    if (n.querySelector('svg')) continue;
+    const tmp = document.createElement('template');
+    tmp.innerHTML = svg(n.dataset.icon);
+    if (tmp.content.firstChild) n.prepend(tmp.content.firstChild);
   }
 }
 
-// ---------- Sonidos (sintetizados, sin archivos) ----------
+// ---------- Sonidos sintetizados ----------
 let ctxAudio = null;
 function sonar(tipo) {
   const a = estado.ajustes;
   if (!a || !a.sonidos || !a.volumen) return;
   try {
     ctxAudio ||= new AudioContext();
-    const c = ctxAudio, ahora = c.currentTime, vol = (a.volumen / 100) * 0.16;
+    const c = ctxAudio, ahora = c.currentTime, vol = (a.volumen / 100) * 0.14;
     const nota = (f, ini, dur, forma = 'sine', g = 1) => {
       const o = c.createOscillator(), v = c.createGain();
       o.type = forma; o.frequency.value = f;
-      v.gain.setValueAtTime(0, ahora + ini); v.gain.linearRampToValueAtTime(vol * g, ahora + ini + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, ahora + ini + dur);
-      o.connect(v).connect(c.destination); o.start(ahora + ini); o.stop(ahora + ini + dur + 0.05);
+      v.gain.setValueAtTime(0, ahora + ini);
+      v.gain.linearRampToValueAtTime(vol * g, ahora + ini + 0.01);
+      v.gain.exponentialRampToValueAtTime(0.0001, ahora + ini + dur);
+      o.connect(v).connect(c.destination);
+      o.start(ahora + ini); o.stop(ahora + ini + dur + 0.04);
     };
-    if (tipo === 'clic') nota(880, 0, 0.07, 'triangle', 0.6);
-    if (tipo === 'pagina') { nota(523, 0, 0.12, 'sine', 0.5); nota(784, 0.04, 0.16, 'sine', 0.35); }
-    if (tipo === 'jugar') { [523, 659, 784, 1047].forEach((f, i) => nota(f, i * 0.07, 0.5, 'sine', 0.7)); nota(2093, 0.3, 0.6, 'triangle', 0.15); }
-    if (tipo === 'ok') { nota(660, 0, 0.12, 'sine', 0.6); nota(990, 0.08, 0.18, 'sine', 0.5); }
-    if (tipo === 'error') { nota(220, 0, 0.22, 'triangle', 0.7); nota(185, 0.12, 0.3, 'triangle', 0.6); }
+    if (tipo === 'clic') nota(880, 0, 0.06, 'triangle', 0.5);
+    if (tipo === 'pagina') { nota(523, 0, 0.1, 'sine', 0.4); nota(784, 0.03, 0.12, 'sine', 0.3); }
+    if (tipo === 'jugar') { [523, 659, 784, 1047].forEach((f, i) => nota(f, i * 0.06, 0.42, 'sine', 0.6)); }
+    if (tipo === 'ok') { nota(660, 0, 0.1, 'sine', 0.5); nota(990, 0.07, 0.15, 'sine', 0.4); }
+    if (tipo === 'error') { nota(220, 0, 0.2, 'triangle', 0.6); nota(185, 0.1, 0.25, 'triangle', 0.5); }
   } catch { /* sin audio */ }
 }
 
@@ -108,7 +106,7 @@ function aviso(texto, boton) {
   a.append(el('button', { type: 'button', 'aria-label': t('cerrar'), onclick: () => a.classList.add('oculto') }, '✕'));
   a.classList.remove('oculto');
   clearTimeout(aviso.tm);
-  if (!boton) aviso.tm = setTimeout(() => a.classList.add('oculto'), 6000);
+  if (!boton) aviso.tm = setTimeout(() => a.classList.add('oculto'), 5500);
 }
 
 const mb = (n) => (n >= 1024 ? `${(n / 1024).toFixed(n % 1024 ? 1 : 0)} GB` : `${n} MB`);
@@ -123,20 +121,21 @@ function faltaPara(ms) {
 }
 const fechaCorta = (d, op = { day: 'numeric', month: 'short' }) => new Intl.DateTimeFormat(LOCALE[LANG], op).format(d);
 
-// ---------- Navegación ----------
+// ---------- Navegación superior en cápsula ----------
 function irA(pagina) {
-  for (const b of $$('.riel-btn[data-pagina]')) b.classList.toggle('activo', b.dataset.pagina === pagina);
+  estado.paginaActual = pagina;
+  cerrarPopovers();
+  for (const b of $$('.nav-pill[data-pagina]')) b.classList.toggle('activo', b.dataset.pagina === pagina);
   for (const s of $$('.pagina')) s.classList.toggle('activa', s.dataset.pagina === pagina);
-  $('barra-titulo').textContent = pagina === 'inicio' ? '' : t(pagina === 'creditos' ? 'creditosT' : pagina);
   sonar('pagina');
   if (pagina === 'noticias') $('punto-noticias').classList.add('oculto');
   if (pagina === 'capturas') cargarCapturas();
   if (pagina === 'mods') cargarMods();
   if (pagina === 'creditos') cargarCreditos();
   document.documentElement.dataset.pagina = pagina;
+  sincronizarPausa3D();
 }
 
-// ---------- Apariencia oficial única (sin selector de temas ni colores) ----------
 function aplicarApariencia() {
   const a = estado.ajustes, r = document.documentElement;
   r.removeAttribute('data-tema');
@@ -149,55 +148,55 @@ async function guardar(cambios) {
   return estado.ajustes;
 }
 
-// ---------- Ilustraciones de fondo (rotan solas) ----------
-const arte = { indice: 0, capa: 0, timer: null };
-const ilustraciones = () => estado.init.ilustraciones || [];
-function mostrarIlustracion(il) {
-  if (!il) return;
-  const capas = $$('.arte-capa'), siguiente = capas[1 - arte.capa], actual = capas[arte.capa];
-  const img = siguiente.querySelector('img'), vid = siguiente.querySelector('video');
-  const tok = arte.tok = (arte.tok || 0) + 1;
-  img.onload = null;
-  img.src = `../../assets/ilustraciones/${il.archivo}`;
-  vid.pause(); vid.removeAttribute('src'); vid.classList.remove('lista');
-  if (il.video && estado.ajustes.ilusAnimada && estado.ajustes.animaciones) {
-    vid.src = `../../assets/ilustraciones/${il.video}`;
-    vid.oncanplay = () => { vid.classList.add('lista'); vid.play().catch(() => {}); };
-    vid.load();
-  }
-  siguiente.classList.toggle('claro', !!il.claro);
-  siguiente.classList.toggle('horizontal', !!il.horizontal);
-  const mostrar = () => {
-    if (tok !== arte.tok) return;
-    $('ilus-titulo').textContent = il.titulo || '';
-    $('ilus-autor').textContent = il.autor ? t('arteDe', { a: il.autor }) : '';
-    siguiente.classList.add('visible'); actual.classList.remove('visible'); setTimeout(() => { if (!actual.classList.contains('visible')) actual.querySelector('video').pause(); }, 2400); };
-  if (img.complete) mostrar(); else img.onload = mostrar;
-  arte.capa = 1 - arte.capa;
-}
-function ponerIlustracion() {
-  const l = ilustraciones();
-  $('galeria').hidden = !l.length;
-  mostrarIlustracion(l[arte.indice % (l.length || 1)]);
-  clearInterval(arte.timer);
-  if (l.length > 1) arte.timer = setInterval(() => { if (document.hidden || estado.jugando) return; arte.indice = (arte.indice + 1) % l.length; mostrarIlustracion(l[arte.indice]); }, 20000);
-  $('creditos').textContent = t('creditosArte', { a: (l[0] && l[0].autor) || '' });
+// ---------- Skin 3D (Dashboard + Modal con pausa automática de GPU) ----------
+const fondoDe = (n, url) => { n.style.backgroundImage = `url("${url}")`; return n; };
+const skin3d = { visor: null, dashVisor: null, datos: null, anim: 'caminar', modelo: 'classic', clave: null };
+
+function sincronizarPausa3D() {
+  const ocultarDash = document.hidden || estado.jugando || estado.paginaActual !== 'inicio' || $('dlg-cuentas').open;
+  if (skin3d.dashVisor) skin3d.dashVisor.renderPaused = ocultarDash;
+  if (skin3d.visor) skin3d.visor.renderPaused = document.hidden || !$('dlg-cuentas').open;
 }
 
-// ---------- Skin 3D ----------
-const fondoDe = (n, url) => { n.style.backgroundImage = `url("${url}")`; return n; };
-const skin3d = { visor: null, datos: null, anim: 'caminar', modelo: 'classic', clave: null };
+function crearVisorDash() {
+  if (skin3d.dashVisor || !window.skinview3d || !$('dash-skin-3d')) return skin3d.dashVisor;
+  try {
+    const v = new skinview3d.SkinViewer({ canvas: $('dash-skin-3d'), width: 260, height: 290 });
+    v.fov = 38; v.zoom = 0.88; v.autoRotate = true; v.autoRotateSpeed = 0.45;
+    v.globalLight.intensity = 2.6; v.cameraLight.intensity = 0.7;
+    v.controls.enableZoom = false;
+    v.animation = new skinview3d.IdleAnimation();
+    v.animation.speed = 0.7;
+    $('dash-skin-3d').addEventListener('pointerdown', () => { v.autoRotate = false; });
+    skin3d.dashVisor = v;
+    sincronizarPausa3D();
+    return v;
+  } catch { return null; }
+}
+
 function visorSkin() {
   if (skin3d.visor || !window.skinview3d) return skin3d.visor;
-  const v = new skinview3d.SkinViewer({ canvas: $('skin-3d'), width: 240, height: 320 });
-  v.fov = 40; v.zoom = 0.86; v.autoRotate = true; v.autoRotateSpeed = 0.6;
-  v.globalLight.intensity = 2.6; v.cameraLight.intensity = 0.7;
-  v.controls.enableZoom = false;
-  $('skin-3d').addEventListener('pointerdown', () => { v.autoRotate = false; });
-  skin3d.visor = v;
-  ponerAnimSkin(skin3d.anim);
-  return v;
+  try {
+    const v = new skinview3d.SkinViewer({ canvas: $('skin-3d'), width: 240, height: 320 });
+    v.fov = 40; v.zoom = 0.86; v.autoRotate = true; v.autoRotateSpeed = 0.6;
+    v.globalLight.intensity = 2.6; v.cameraLight.intensity = 0.7;
+    v.controls.enableZoom = false;
+    $('skin-3d').addEventListener('pointerdown', () => { v.autoRotate = false; });
+    skin3d.visor = v;
+    ponerAnimSkin(skin3d.anim);
+    return v;
+  } catch { return null; }
 }
+
+function aplicarSkinEnVisor(v, d, backMode = 'cape') {
+  if (!v) return;
+  if (d && d.skin) v.loadSkin(d.skin, { model: d.modelo === 'slim' ? 'slim' : d.modelo === 'auto' ? 'auto-detect' : 'default' });
+  else v.loadSkin(null);
+  const activa = d && (d.capas || []).find((c) => c.activa);
+  if (activa && activa.img) v.loadCape(activa.img, { backEquipment: backMode });
+  else v.loadCape(null);
+}
+
 function ponerAnimSkin(a) {
   skin3d.anim = a;
   const v = skin3d.visor; if (!v) return;
@@ -208,33 +207,39 @@ function ponerAnimSkin(a) {
   if (capa && capa.img) v.loadCape(capa.img, { backEquipment: a === 'volar' ? 'elytra' : 'cape' });
   for (const b of $$('#skin-anim button')) b.setAttribute('aria-pressed', String(b.dataset.v === a));
 }
+
 function pintarSkin(d) {
   skin3d.datos = d;
-  const v = visorSkin();
-  if (!v) return;
-  if (d && d.skin) v.loadSkin(d.skin, { model: d.modelo === 'slim' ? 'slim' : d.modelo === 'auto' ? 'auto-detect' : 'default' }); else v.loadSkin(null);
-  const activa = d && (d.capas || []).find((c) => c.activa);
-  if (activa && activa.img) v.loadCape(activa.img, { backEquipment: skin3d.anim === 'volar' ? 'elytra' : 'cape' }); else v.loadCape(null);
+  aplicarSkinEnVisor(crearVisorDash(), d, 'cape');
+  if ($('dlg-cuentas').open) aplicarSkinEnVisor(visorSkin(), d, skin3d.anim === 'volar' ? 'elytra' : 'cape');
   const caja = $('capas');
   const capas = (d && d.capas) || [];
   if (!d || !d.premium) { caja.replaceChildren(); return; }
   if (!capas.length) { caja.replaceChildren(el('small', {}, t('sinCapas'))); return; }
-  const boton = (c) => el('button', { type: 'button', class: 'capa', 'aria-pressed': String(c ? c.activa : !activa), title: c ? c.nombre : t('sinCapa'),
-    onclick: () => cambiarCapa(c ? c.id : null) }, c && c.img ? fondoDe(el('span', { class: 'capa-img' }), c.img) : el('span', { class: 'capa-img nada' }, '∅'), el('small', {}, c ? c.nombre : t('sinCapa')));
+  const activa = capas.find((c) => c.activa);
+  const boton = (c) => el('button', {
+    type: 'button', class: 'capa', 'aria-pressed': String(c ? c.activa : !activa), title: c ? c.nombre : t('sinCapa'),
+    onclick: () => cambiarCapa(c ? c.id : null),
+  }, c && c.img ? fondoDe(el('span', { class: 'capa-img' }), c.img) : el('span', { class: 'capa-img nada' }, '∅'), el('small', {}, c ? c.nombre : t('sinCapa')));
   caja.replaceChildren(el('b', {}, t('capas')), el('div', { class: 'capas-lista' }, boton(null), ...capas.map(boton)));
 }
+
 async function cargarSkin(forzar = false) {
   const activa = estado.cuentas.find((c) => c.activa);
   const clave = activa ? activa.id : null;
   if (!forzar && clave === skin3d.clave && skin3d.datos) { pintarSkin(skin3d.datos); return; }
   skin3d.clave = clave;
   if (!activa) { pintarSkin(null); return; }
-  $('skin-cargando').classList.add('on');
-  try { pintarSkin(await llamar(quantum.skin)); } catch { pintarSkin(null); } finally { $('skin-cargando').classList.remove('on'); }
+  if ($('skin-cargando')) $('skin-cargando').classList.add('on');
+  try { pintarSkin(await llamar(quantum.skin)); } catch { pintarSkin(null); }
+  finally { if ($('skin-cargando')) $('skin-cargando').classList.remove('on'); }
 }
+
 async function cambiarCapa(id) {
   $('skin-cargando').classList.add('on');
-  try { pintarSkin(await llamar(quantum.ponerCapa, id)); sonar('ok'); } catch (e) { aviso(e.message); } finally { $('skin-cargando').classList.remove('on'); }
+  try { pintarSkin(await llamar(quantum.ponerCapa, id)); sonar('ok'); }
+  catch (e) { aviso(e.message); }
+  finally { $('skin-cargando').classList.remove('on'); }
 }
 
 // ---------- Cuentas ----------
@@ -249,17 +254,20 @@ function cara(c, nodo) {
 }
 function pintarCuentas() {
   const activa = estado.cuentas.find((c) => c.activa);
-  $('cuenta-nombre').textContent = activa ? activa.nombre : t('anadirCuenta');
-  $('cuenta-tipo').textContent = activa ? (activa.tipo === 'microsoft' ? t('premium') : t('noPremium')) : t('premiumONo');
+  const nom = activa ? activa.nombre : t('anadirCuenta');
+  const tip = activa ? (activa.tipo === 'microsoft' ? t('premium') : t('noPremium')) : t('premiumONo');
+  $('cuenta-nombre').textContent = nom;
+  if ($('dash-cuenta-nombre')) $('dash-cuenta-nombre').textContent = nom;
+  if ($('dash-cuenta-tipo')) $('dash-cuenta-tipo').textContent = tip;
   cara(activa, $('cara'));
   if ($('aj-cuenta-activa')) $('aj-cuenta-activa').textContent = activa ? activa.nombre : '—';
-  if ($('aj-cuenta-tipo')) $('aj-cuenta-tipo').textContent = activa ? (activa.tipo === 'microsoft' ? t('premium') : t('noPremium')) : '—';
+  if ($('aj-cuenta-tipo')) $('aj-cuenta-tipo').textContent = activa ? tip : '—';
   if ($('aj-safe-storage') && estado.init?.seguridad) {
     $('aj-safe-storage').textContent = estado.init.seguridad.almacenamientoSeguro ? t('seguroActivo') : t('seguroNoDisp');
   }
   $('skin-nota').textContent = activa ? (activa.tipo === 'microsoft' ? t('skinPremium') : t('skinNoPremium')) : '';
   $('skin-subir').hidden = !activa || activa.tipo !== 'microsoft';
-  if ($('dlg-cuentas').open) cargarSkin();
+  cargarSkin();
   const ul = $('lista-cuentas');
   ul.replaceChildren();
   if (!estado.cuentas.length) ul.append(el('li', { class: 'vacio' }, t('anadeCuenta')));
@@ -272,23 +280,39 @@ function pintarCuentas() {
       el('button', { type: 'button', onclick: () => quitarCuenta(c) }, t('quitar'))));
   }
 }
+function abrirModalCuentas() {
+  sonar('clic');
+  $('dlg-cuentas').showModal();
+  sincronizarPausa3D();
+  cargarSkin();
+}
 async function usarCuenta(id) { estado.cuentas = await llamar(quantum.seleccionarCuenta, id); skin3d.clave = null; pintarCuentas(); sonar('ok'); }
 async function quitarCuenta(c) {
   if (!confirm(t('quitarConfirma', { n: c.nombre }))) return;
-  estado.cuentas = await llamar(quantum.eliminarCuenta, c.id); pintarCuentas();
+  estado.cuentas = await llamar(quantum.eliminarCuenta, c.id);
+  skin3d.clave = null;
+  pintarCuentas();
 }
 function configurarCuentas() {
-  $('cuenta').addEventListener('click', () => { sonar('clic'); $('dlg-cuentas').showModal(); cargarSkin(); });
+  $('cuenta').addEventListener('click', abrirModalCuentas);
+  if ($('btn-dash-cuentas')) $('btn-dash-cuentas').addEventListener('click', abrirModalCuentas);
+  $('dlg-cuentas').addEventListener('close', () => {
+    sincronizarPausa3D();
+    aplicarSkinEnVisor(crearVisorDash(), skin3d.datos, 'cape');
+  });
   chips('skin-anim', skin3d.anim, (v) => ponerAnimSkin(v));
   chips('skin-modelo', skin3d.modelo, (v) => { skin3d.modelo = v; });
   $('btn-skin').addEventListener('click', async () => {
     $('skin-cargando').classList.add('on');
-    try { const d = await llamar(quantum.subirSkin, skin3d.modelo); if (d) { pintarSkin(d); aviso(t('skinSubida')); sonar('ok'); } } catch (e) { aviso(e.message); } finally { $('skin-cargando').classList.remove('on'); }
+    try { const d = await llamar(quantum.subirSkin, skin3d.modelo); if (d) { pintarSkin(d); aviso(t('skinSubida')); sonar('ok'); } }
+    catch (e) { aviso(e.message); }
+    finally { $('skin-cargando').classList.remove('on'); }
   });
   $('btn-ms').addEventListener('click', async () => {
     const b = $('btn-ms'); b.disabled = true; $('offline-error').textContent = '';
-    try { estado.cuentas = await llamar(quantum.cuentaMicrosoft); pintarCuentas(); $('dlg-cuentas').close(); sonar('ok'); }
-    catch (e) { $('offline-error').textContent = e.message; } finally { b.disabled = false; $('ms-codigo').hidden = true; }
+    try { estado.cuentas = await llamar(quantum.cuentaMicrosoft); skin3d.clave = null; pintarCuentas(); $('dlg-cuentas').close(); sonar('ok'); }
+    catch (e) { $('offline-error').textContent = e.message; }
+    finally { b.disabled = false; $('ms-codigo').hidden = true; }
   });
   let codigoMs = null;
   quantum.on('cuentas:codigo', (d) => {
@@ -302,7 +326,7 @@ function configurarCuentas() {
   input.addEventListener('input', () => { input.value = input.value.replace(/[^A-Za-z0-9_]/g, ''); $('offline-error').textContent = ''; });
   $('form-offline').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    try { estado.cuentas = await llamar(quantum.cuentaOffline, input.value); input.value = ''; pintarCuentas(); $('dlg-cuentas').close(); sonar('ok'); }
+    try { estado.cuentas = await llamar(quantum.cuentaOffline, input.value); input.value = ''; skin3d.clave = null; pintarCuentas(); $('dlg-cuentas').close(); sonar('ok'); }
     catch (e) { $('offline-error').textContent = e.message; sonar('error'); }
   });
 }
@@ -318,22 +342,35 @@ function chips(id, valor, alCambiar) {
   });
 }
 function interruptor(id, valor, alCambiar) {
-  const i = $(id); i.checked = !!valor;
+  const i = $(id); if (!i) return;
+  i.checked = !!valor;
   i.addEventListener('change', () => { sonar('clic'); alCambiar(i.checked); });
 }
 function configurarAjustes() {
   const { ram, hw, perfilAuto } = estado.init;
   const a = estado.ajustes;
-  // General (identidad visual oficial única — sin selector de temas ni colores)
   chips('op-idioma', a.idioma, async (v) => { await guardar({ idioma: v }); LANG = v; traducir(); repintarTodo(); });
-  interruptor('op-ilus-animada', a.ilusAnimada, (v) => guardar({ ilusAnimada: v }).then(() => mostrarIlustracion(ilustraciones()[arte.indice])));
-  interruptor('op-animaciones', a.animaciones, (v) => guardar({ animaciones: v }).then(() => mostrarIlustracion(ilustraciones()[arte.indice])));
-  interruptor('op-intro', a.intro, (v) => guardar({ intro: v }));
+  interruptor('op-bandeja', a.minimizarABandeja !== false, (v) => guardar({ minimizarABandeja: v }));
+  interruptor('op-notificaciones', a.notificaciones !== false, (v) => guardar({ notificaciones: v }));
+  interruptor('op-discord-rpc', a.discordRpc !== false, (v) => guardar({ discordRpc: v }));
+  interruptor('op-animaciones', a.animaciones, (v) => guardar({ animaciones: v }));
   interruptor('op-sonidos', a.sonidos, (v) => guardar({ sonidos: v }).then(() => sonar('ok')));
   const vol = $('op-volumen'); vol.value = a.volumen; $('op-volumen-v').textContent = `${a.volumen}%`;
   vol.addEventListener('input', () => { $('op-volumen-v').textContent = `${vol.value}%`; });
   vol.addEventListener('change', () => guardar({ volumen: Number(vol.value) }).then(() => sonar('clic')));
-  if ($('btn-gestionar-cuentas')) $('btn-gestionar-cuentas').addEventListener('click', () => { sonar('clic'); $('dlg-cuentas').showModal(); cargarSkin(); });
+  if ($('btn-check-update')) {
+    $('btn-check-update').addEventListener('click', async () => {
+      try {
+        const u = await llamar(quantum.comprobarActualizacionAhora);
+        if (u.launcherNuevo) aviso(t('launcherNuevo', { v: u.launcherVersion }), { texto: t('descargar'), accion: () => llamar(quantum.abrirEnlace, u.launcherDescarga) });
+        else if (u.hayNueva) aviso(t('packNuevo', { v: u.disponible }));
+        else aviso(t('sinActNueva'));
+      } catch (e) { aviso(e.message); }
+    });
+  }
+  if ($('btn-salir-total')) $('btn-salir-total').addEventListener('click', () => llamar(quantum.salirApp));
+  if ($('btn-gestionar-cuentas')) $('btn-gestionar-cuentas').addEventListener('click', abrirModalCuentas);
+
   // Juego
   const res = $('op-res'), an = $('op-ancho'), al = $('op-alto');
   an.value = a.ancho; al.value = a.alto;
@@ -348,6 +385,7 @@ function configurarAjustes() {
   $('btn-consola').addEventListener('click', () => { sonar('clic'); llamar(quantum.abrirConsola); });
   $('op-idioma-juego').value = a.idiomaJuego || 'es_es';
   $('op-idioma-juego').addEventListener('change', () => guardar({ idiomaJuego: $('op-idioma-juego').value }));
+
   // Memoria
   const r = $('op-ram'); r.min = ram.min; r.max = ram.max; r.value = a.ramMB;
   const pintarRam = () => {
@@ -357,6 +395,7 @@ function configurarAjustes() {
   };
   $('ram-escala').replaceChildren(el('span', {}, mb(ram.min)), el('span', {}, mb(ram.max)));
   pintarRam(); r.addEventListener('input', pintarRam); r.addEventListener('change', () => guardar({ ramMB: Number(r.value) }));
+
   // Rendimiento
   $('pc-info').textContent = `${hw.cpu} · ${hw.gpu} · ${mb(hw.ramMB)}`;
   $('perfil-auto').textContent = t(perfilAuto);
@@ -366,9 +405,9 @@ function configurarAjustes() {
   });
   interruptor('op-ligero', a.modoLigero ?? perfilAuto === 'bajo', (v) => guardar({ modoLigero: v }));
   interruptor('op-seguro', a.modoSeguro, (v) => guardar({ modoSeguro: v }));
-  // Módulos y mods de optimización
   pintarModulos();
   prepararEdicion();
+
   // Java
   $('op-java').value = a.javaArgs || '';
   $('op-java').addEventListener('change', () => guardar({ javaArgs: $('op-java').value.trim() }));
@@ -386,6 +425,7 @@ function configurarAjustes() {
       try { pintarJavaDiag(await llamar(quantum.detectarJava)); sonar('ok'); } catch { /* */ }
     });
   }
+
   // Instalación y diagnóstico
   $('ruta-datos').textContent = estado.init.rutas.datos;
   $('ruta-juego').textContent = estado.init.rutas.juego;
@@ -394,13 +434,13 @@ function configurarAjustes() {
   if ($('btn-cambiar-ruta')) {
     $('btn-cambiar-ruta').addEventListener('click', async () => {
       try {
-        const r = await llamar(quantum.cambiarRutaInstalacion);
-        if (r) {
-          estado.init.rutas = r;
-          $('ruta-datos').textContent = r.datos;
-          $('ruta-juego').textContent = r.juego;
+        const rr = await llamar(quantum.cambiarRutaInstalacion);
+        if (rr) {
+          estado.init.rutas = rr;
+          $('ruta-datos').textContent = rr.datos;
+          $('ruta-juego').textContent = rr.juego;
           cargarDiagnostico();
-          aviso(`Ruta actualizada: ${r.datos}`);
+          aviso(`Ruta actualizada: ${rr.datos}`);
           sonar('ok');
         }
       } catch (e) { aviso(e.message); sonar('error'); }
@@ -411,11 +451,11 @@ function configurarAjustes() {
       const v = $('btn-rollback').dataset.version;
       if (!v || !confirm(t('rollbackConfirma', { v }))) return;
       try {
-        const r = await llamar(quantum.rollbackModpack);
-        estado.init.instalado = r.packVersion;
-        pintarAcerca(r.packVersion);
+        const rr = await llamar(quantum.rollbackModpack);
+        estado.init.instalado = rr.packVersion;
+        pintarAcerca(rr.packVersion);
         cargarDiagnostico();
-        aviso(t('rollbackOk', { v: r.packVersion }));
+        aviso(t('rollbackOk', { v: rr.packVersion }));
         sonar('ok');
       } catch (e) { aviso(e.message); sonar('error'); }
     });
@@ -429,7 +469,7 @@ function configurarAjustes() {
       await llamar(quantum.cancelarDescarga).catch(() => {});
     });
   }
-  // Pestañas
+
   const tabs = $$('.ajustes-tabs [data-tab]');
   for (const b of tabs) {
     b.addEventListener('click', () => {
@@ -441,6 +481,7 @@ function configurarAjustes() {
   }
   $('btn-modulos').addEventListener('click', () => { irA('ajustes'); $$('.ajustes-tabs [data-tab="modulos"]')[0].click(); });
 }
+
 function pintarEdicion() {
   const plus = !!((estado.ajustes.modulos || {}).plus);
   for (const b of $$('#edicion button')) b.setAttribute('aria-checked', String((b.dataset.ed === 'plus') === plus));
@@ -449,7 +490,10 @@ function prepararEdicion() {
   for (const b of $$('#edicion button')) b.addEventListener('click', () => {
     if (estado.jugando) return;
     sonar('clic');
-    guardar({ modulos: { ...(estado.ajustes.modulos || {}), plus: b.dataset.ed === 'plus' } }).then(() => { pintarEdicion(); pintarModulos(); aviso(b.dataset.ed === 'plus' ? 'Edición Plus: se aplica al pulsar Jugar.' : 'Edición Normal: se aplica al pulsar Jugar.'); });
+    guardar({ modulos: { ...(estado.ajustes.modulos || {}), plus: b.dataset.ed === 'plus' } }).then(() => {
+      pintarEdicion(); pintarModulos();
+      aviso(b.dataset.ed === 'plus' ? 'Edición Plus: se aplica al pulsar Jugar.' : 'Edición Normal: se aplica al pulsar Jugar.');
+    });
   });
   pintarEdicion();
 }
@@ -477,10 +521,43 @@ function pintarModulos() {
       el('span', { class: 'optim-estado' }, on ? t('activado') : t('desactivado')));
   }));
 }
-function abrirAjustes(tab) { irA('ajustes'); const b = $$(`.ajustes-tabs [data-tab="${tab}"]`)[0]; if (b) b.click(); }
 
-// ---------- Acerca, legal y comunidad ----------
-const REDES = ['discord', 'web', 'tienda', 'youtube', 'tiktok', 'instagram', 'x'];
+// ---------- Menú rápido & popovers ----------
+function cerrarPopovers() {
+  $('pop-acciones')?.classList.add('oculto');
+  $('pop-comunidad')?.classList.add('oculto');
+  if ($('btn-acciones-rapidas')) $('btn-acciones-rapidas').setAttribute('aria-expanded', 'false');
+}
+function configurarAccionesRapidas() {
+  const btn = $('btn-acciones-rapidas');
+  const pop = $('pop-acciones');
+  if (!btn || !pop) return;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sonar('clic');
+    const open = pop.classList.contains('oculto');
+    cerrarPopovers();
+    if (!open) return;
+    const rect = btn.getBoundingClientRect();
+    pop.style.left = `${Math.max(12, rect.right - 220)}px`;
+    pop.style.top = `${Math.max(60, rect.top - 220)}px`;
+    pop.classList.remove('oculto');
+    btn.setAttribute('aria-expanded', 'true');
+  });
+  $('qa-reparar').addEventListener('click', () => { cerrarPopovers(); jugar(true); });
+  $('qa-consola').addEventListener('click', () => { cerrarPopovers(); llamar(quantum.abrirConsola); });
+  $('qa-carpeta').addEventListener('click', () => { cerrarPopovers(); llamar(quantum.abrirCarpeta, 'juego'); });
+  $('qa-informe').addEventListener('click', () => { cerrarPopovers(); abrirRegistro(); });
+  $('qa-soporte').addEventListener('click', () => { cerrarPopovers(); $('dlg-soporte').showModal(); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#pop-acciones') && !e.target.closest('#btn-acciones-rapidas') && !e.target.closest('#pop-comunidad')) {
+      cerrarPopovers();
+    }
+  });
+}
+
+// ---------- Comunidad, Acerca y Sistema ----------
+const REDES = ['web', 'tienda', 'discord', 'youtube', 'tiktok', 'instagram', 'x'];
 function redesConfiguradas() {
   const e = { ...(estado.init.enlaces || {}), ...((estado.contenido && estado.contenido.enlaces) || {}) };
   if (!e.discord) e.discord = estado.init.evento.discord;
@@ -490,21 +567,35 @@ const nombreRed = (k) => ({ discord: 'Discord', web: t('web'), tienda: t('tienda
 function pintarComunidad() {
   const redes = redesConfiguradas();
   const boton = (r) => { const b = el('button', { type: 'button', class: 'btn', onclick: () => llamar(quantum.abrirEnlace, r.url) }, nombreRed(r.k)); b.dataset.icon = r.k; return b; };
-  const pop = $('pop-comunidad');
-  pop.replaceChildren(...redes.map((r) => { const b = el('button', { type: 'button', role: 'menuitem', onclick: () => { pop.classList.add('oculto'); llamar(quantum.abrirEnlace, r.url); } }, nombreRed(r.k)); b.dataset.icon = r.k; return b; }));
-  if (redes.length < 2) pop.append(el('p', {}, t('sinRedes')));
   $('redes-acerca').replaceChildren(...redes.map(boton));
-  pintarIconos(pop); pintarIconos($('redes-acerca'));
+  pintarIconos($('redes-acerca'));
+  const dash = $('dash-links-wrap');
+  if (dash) {
+    dash.replaceChildren(...redes.slice(0, 3).map((r) => {
+      const b = el('button', { type: 'button', onclick: () => llamar(quantum.abrirEnlace, r.url) }, nombreRed(r.k));
+      b.dataset.icon = r.k;
+      return b;
+    }));
+    pintarIconos(dash);
+  }
 }
 function pintarAcerca(pack) {
   const i = estado.init;
   const mc = i.evento?.minecraft || '1.21.1';
+  const loader = i.evento?.fabricLoader || '0.20.1';
   $('acerca-version').textContent = `${t('lanzador', { v: i.version })}${i.portable ? ' (portable)' : ''} · ${t('pack', { v: pack || '-' })} · Minecraft ${mc}`;
-  if ($('version-badge')) $('version-badge').textContent = i.canal === 'alpha' ? `Alpha ${i.version}` : i.version;
+  if ($('version-badge')) $('version-badge').textContent = i.version;
+  if ($('srv-loader')) $('srv-loader').textContent = `Fabric ${loader} · Java 21`;
   $('legal').textContent = campo(i.legal, 'aviso');
+  if ($('dash-safe-pill')) {
+    const ok = !!i.seguridad?.almacenamientoSeguro;
+    $('dash-safe-pill').textContent = ok ? 'Cifrado SO activo' : 'Almacén bloqueado';
+    $('dash-safe-pill').classList.toggle('ok', ok);
+  }
+  if ($('dash-tray-pill')) $('dash-tray-pill').textContent = i.bandejaActiva ? 'Bandeja activa' : 'Modo ventana';
 }
 
-// ---------- Registro ----------
+// ---------- Registro y Soporte ----------
 function abrirRegistro(resumen) {
   const res = $('error-resumen');
   if (resumen) { res.textContent = resumen; res.classList.remove('oculto'); } else res.classList.add('oculto');
@@ -518,8 +609,6 @@ function configurarRegistro() {
   $('btn-guardar-reg').addEventListener('click', () => llamar(quantum.guardarRegistro, $('registro').textContent));
   quantum.on('log', (l) => { estado.logBuffer.push(l); if (estado.logBuffer.length > 3000) estado.logBuffer.splice(0, 500); });
 }
-
-// ---------- Soporte ----------
 function configurarSoporte() {
   $('btn-soporte').addEventListener('click', () => { sonar('clic'); $('dlg-soporte').showModal(); });
   $('sop-informe').addEventListener('click', async () => {
@@ -527,17 +616,16 @@ function configurarSoporte() {
     llamar(quantum.guardarRegistro, texto);
   });
   $('sop-discord').addEventListener('click', () => llamar(quantum.abrirEnlace, estado.init.evento.discord));
-  $('btn-comunidad').addEventListener('click', (e) => { e.stopPropagation(); sonar('clic'); $('pop-comunidad').classList.toggle('oculto'); });
-  document.addEventListener('click', (e) => { if (!e.target.closest('#pop-comunidad')) $('pop-comunidad').classList.add('oculto'); });
 }
 
-// ---------- Progreso y jugar ----------
+// ---------- Diagnóstico, Progreso y Jugar ----------
 function pintarJavaDiag(j) {
   if (!$('java-estado')) return;
   if (!j) { $('java-estado').textContent = '—'; return; }
   $('java-estado').textContent = j.listo ? `Listo · Java ${j.version}` : (j.error || 'Pendiente de descarga');
   $('java-origen').textContent = j.origen || '—';
   $('java-ruta').textContent = j.path || 'Automático (se descarga al jugar)';
+  if ($('dash-java-summary')) $('dash-java-summary').textContent = j.listo ? `Java ${j.version} (${j.origen}) listo` : 'Java 21 se descargará al jugar';
 }
 async function cargarDiagnostico() {
   try {
@@ -549,9 +637,7 @@ async function cargarDiagnostico() {
       $('diag-firma').textContent = f.verified ? `Verificada (${f.keyId || 'Ed25519'})` : 'Sin firma (hash verificado)';
     }
     if ($('diag-pack')) $('diag-pack').textContent = d.modpackInstalado || 'No instalado';
-    if ($('diag-rollback')) {
-      $('diag-rollback').textContent = d.rollback?.disponible ? d.rollback.version : 'Sin respaldo previo';
-    }
+    if ($('diag-rollback')) $('diag-rollback').textContent = d.rollback?.disponible ? d.rollback.version : 'Sin respaldo previo';
     if ($('btn-rollback')) {
       $('btn-rollback').hidden = !d.rollback?.disponible;
       $('btn-rollback').dataset.version = d.rollback?.version || '';
@@ -561,8 +647,7 @@ async function cargarDiagnostico() {
 }
 function formatEta(seg) {
   if (!(seg > 0)) return '';
-  if (seg < 60) return `${seg}s`;
-  return `${Math.floor(seg / 60)}m ${seg % 60}s`;
+  return seg < 60 ? `${seg}s` : `${Math.floor(seg / 60)}m ${seg % 60}s`;
 }
 function progreso(p) {
   const etapas = { cuenta: t('cuenta'), manifiesto: t('actualizaciones'), java: 'Java', minecraft: t('minecraft'), modpack: t('modpack'), juego: t('jugar'), listo: t('listo') };
@@ -606,10 +691,12 @@ function elegirTexturas() {
 }
 async function jugar(reparar = false) {
   if (estado.jugando) return;
-  if (!estado.cuentas.some((c) => c.activa)) { $('dlg-cuentas').showModal(); return; }
+  if (!estado.cuentas.some((c) => c.activa)) { abrirModalCuentas(); return; }
   let sinTexturas = false;
   if (estado.ajustes?.modoSeguro) { sinTexturas = await elegirTexturas(); if (sinTexturas === null) return; }
-  estado.jugando = true; sonar('jugar');
+  estado.jugando = true;
+  sincronizarPausa3D();
+  sonar('jugar');
   botonJugar(reparar ? t('reparando') : t('preparando'), true);
   try {
     const r = await llamar(quantum.jugar, { reparar, sinTexturas });
@@ -620,11 +707,21 @@ async function jugar(reparar = false) {
       aviso(t('descargaCancelada'));
     } else {
       finProgreso(t('noSePudo')); sonar('error');
-      if (e.reLogin) aviso(e.message, { texto: t('iniciarSesion'), accion: () => $('dlg-cuentas').showModal() }); else abrirRegistro(e.message);
+      if (e.reLogin) aviso(e.message, { texto: t('iniciarSesion'), accion: abrirModalCuentas }); else abrirRegistro(e.message);
     }
-  } finally { estado.jugando = false; botonJugar(t('jugar'), false); if ($('btn-cancelar-descarga')) $('btn-cancelar-descarga').classList.add('oculto'); }
+  } finally {
+    estado.jugando = false;
+    sincronizarPausa3D();
+    botonJugar(t('jugar'), false);
+    if ($('btn-cancelar-descarga')) $('btn-cancelar-descarga').classList.add('oculto');
+  }
 }
+
 quantum.on('progreso', progreso);
+quantum.on('tray:accion', (accion) => {
+  if (accion === 'jugar') { irA('inicio'); jugar(false); }
+  if (accion === 'actualizacion') comprobarActualizacion();
+});
 quantum.on('juego', (j) => {
   if (j.estado === 'abierto') { botonJugar(t('enJuego'), true); finProgreso(t('suerte')); }
   if (j.estado === 'cerrado') {
@@ -643,18 +740,26 @@ quantum.on('juego', (j) => {
 });
 quantum.on('launcher:update', (u) => {
   if (u.estado === 'descargando') aviso(t('descargandoAct', { v: u.version }));
-  if (u.estado === 'listo') aviso(t('actLista', { v: u.version }), { texto: t('reiniciar'), accion: () => llamar(quantum.instalarActualizacion) });
+  if (u.estado === 'listo') {
+    estado.updateLauncher = u;
+    const pill = $('btn-update-pill');
+    if (pill) { pill.textContent = `${t('reiniciar')} (${u.version})`; pill.classList.remove('oculto'); pill.onclick = () => llamar(quantum.instalarActualizacion); }
+    aviso(t('actLista', { v: u.version }), { texto: t('reiniciar'), accion: () => llamar(quantum.instalarActualizacion) });
+  }
 });
 
-// ---------- Inicio: servidor, tiempo, evento y noticia ----------
+// ---------- Servidor, Tiempo, Noticias, Eventos y Pase ----------
 async function estadoServidor() {
+  if (document.hidden || estado.jugando) return;
   try {
     const s = await llamar(quantum.estadoServidor);
     $('led').className = `led ${s.online ? 'on' : 'off'}`;
     $('srv-num').textContent = s.online ? s.jugadores : 'OFF';
-    $('srv-max').textContent = s.online ? ` / ${s.max}` : '';
-    $('srv-txt').textContent = s.online ? `${t('enLinea')} · ${t('ping', { ms: s.latencia })}` : t('fuera');
-  } catch { $('led').className = 'led off'; $('srv-num').textContent = '--'; $('srv-max').textContent = ''; $('srv-txt').textContent = t('noComprobar'); }
+    $('srv-max').textContent = s.online ? `/${s.max}` : '';
+    $('srv-txt').textContent = s.online ? `${s.latencia} ms` : t('fuera');
+  } catch {
+    $('led').className = 'led off'; $('srv-num').textContent = '--'; $('srv-max').textContent = ''; $('srv-txt').textContent = t('noComprobar');
+  }
 }
 function pintarTiempo(s) {
   $('tiempo-total').textContent = duracion(s.totalMs || 0);
@@ -664,15 +769,6 @@ function eventos() {
   const l = (estado.contenido && Array.isArray(estado.contenido.eventos)) ? estado.contenido.eventos : [];
   return l.map((e) => ({ ...e, ini: new Date(e.inicio), fin: e.fin ? new Date(e.fin) : null })).filter((e) => !Number.isNaN(+e.ini)).sort((a, b) => a.ini - b.ini);
 }
-function pintarFichaEvento() {
-  const ahora = Date.now();
-  const e = eventos().find((x) => (x.fin ? x.fin : new Date(+x.ini + 3600000)) > ahora);
-  if (!e) { $('evento-titulo').textContent = t('sinEventos'); $('evento-cuando').textContent = ''; return; }
-  $('evento-titulo').textContent = campo(e, 'titulo');
-  $('evento-cuando').textContent = e.ini <= ahora ? t('ahora') : `${fechaCorta(e.ini, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${t('faltan', { t: faltaPara(e.ini - ahora) })}`;
-}
-
-// ---------- Noticias ----------
 async function cargarNoticias() {
   try { const n = await llamar(quantum.noticias); estado.noticias = Array.isArray(n) ? n : n.noticias || []; } catch { estado.noticias = null; }
   pintarNoticias();
@@ -681,10 +777,13 @@ function pintarNoticias() {
   const ol = $('noticias');
   if (estado.noticias === null) { ol.replaceChildren(el('li', { class: 'vacio' }, t('errorNoticias'))); return; }
   const lista = estado.noticias.slice(0, 24);
+  const dashNewsWrap = $('dash-noticia-wrap');
+  const dashLinksWrap = $('dash-links-wrap');
   if (!lista.length) {
-    const il = ilustraciones()[2] || ilustraciones()[0];
-    ol.replaceChildren(el('li', { class: 'noticias-vacio' }, il ? el('img', { src: `../../assets/ilustraciones/${il.archivo}`, alt: '' }) : null,
-      el('div', {}, el('span', { class: 'etq' }, t('noticias')), el('b', {}, t('noticiasPronto')), el('p', {}, t('noticiasProntoSub')))));
+    ol.replaceChildren(el('li', { class: 'noticias-vacio' }, el('span', { class: 'etq' }, t('noticias')), el('b', {}, t('noticiasPronto')), el('p', {}, t('noticiasProntoSub'))));
+    if (dashNewsWrap) dashNewsWrap.hidden = true;
+    if (dashLinksWrap) dashLinksWrap.hidden = false;
+    if ($('com-etq')) $('com-etq').textContent = t('comunidad');
     return;
   }
   const fmt = (x) => { if (!x.fecha) return ''; const d = new Date(`${x.fecha}${x.fecha.length === 10 ? 'T12:00:00' : ''}`); return Number.isNaN(+d) ? '' : fechaCorta(d, { day: 'numeric', month: 'long', year: 'numeric' }); };
@@ -694,15 +793,19 @@ function pintarNoticias() {
       fmt(x) ? el('time', {}, fmt(x)) : null, el('h3', {}, campo(x, 'titulo')), el('p', {}, campo(x, 'texto')),
       x.enlace && /^https:\/\//.test(x.enlace) ? el('button', { class: 'enlace', type: 'button', onclick: () => llamar(quantum.abrirEnlace, x.enlace) }, campo(x, 'textoEnlace') || t('verMas')) : null))));
   const top = lista.find((x) => x.destacada) || lista[0];
-  $('noticia-titulo').textContent = campo(top, 'titulo') || '—';
-  $('noticia-fecha').textContent = fmt(top);
+  if ($('noticia-titulo')) $('noticia-titulo').textContent = campo(top, 'titulo') || '—';
+  if ($('noticia-fecha')) $('noticia-fecha').textContent = fmt(top);
+  if (dashNewsWrap) dashNewsWrap.hidden = false;
+  if ($('com-etq')) $('com-etq').textContent = t('ultimaNoticia');
   $('punto-noticias').classList.remove('oculto');
 }
 
-// ---------- Eventos (calendario) ----------
 let mesVista = new Date(); mesVista.setDate(1);
 function pintarCalendario() {
-  const evs = eventos(), hoy = new Date();
+  const evs = eventos();
+  if ($('nav-eventos')) $('nav-eventos').hidden = !evs.length;
+  if (!evs.length) return;
+  const hoy = new Date();
   $('cal-mes').textContent = fechaCorta(mesVista, { month: 'long', year: 'numeric' });
   $('cal-semana').replaceChildren(...t('dia').map((d) => el('span', {}, d)));
   const primero = new Date(mesVista), desde = (primero.getDay() + 6) % 7;
@@ -710,7 +813,7 @@ function pintarCalendario() {
   for (let i = 0; i < 42; i++) {
     const d = new Date(primero.getFullYear(), primero.getMonth(), 1 - desde + i);
     const conEvento = evs.some((e) => e.ini.toDateString() === d.toDateString());
-    const c = ['fuera', 'hoy', 'con-evento'].filter((k, j) => [d.getMonth() !== mesVista.getMonth(), d.toDateString() === hoy.toDateString(), conEvento][j]).join(' ');
+    const c = ['fuera', 'hoy', 'con-evento'].filter((_, j) => [d.getMonth() !== mesVista.getMonth(), d.toDateString() === hoy.toDateString(), conEvento][j]).join(' ');
     celdas.push(el('span', { class: c }, d.getDate()));
   }
   $('cal-grid').replaceChildren(...celdas);
@@ -727,21 +830,20 @@ function pintarCalendario() {
   }));
 }
 
-// ---------- Pase de temporada ----------
 function pintarPase() {
   const p = estado.contenido && estado.contenido.pase;
-  const caja = $('pase');
-  if (!p || !Array.isArray(p.niveles) || !p.niveles.length) { $('pase-nombre').textContent = t('pase'); $('pase-sub').textContent = t('paseSinTemporada'); caja.replaceChildren(); return; }
+  const hayPase = !!(p && Array.isArray(p.niveles) && p.niveles.length);
+  if ($('nav-pase')) $('nav-pase').hidden = !hayPase;
+  if (!hayPase) return;
   $('pase-nombre').textContent = campo(p, 'nombre') || t('pase');
   const fin = p.fin ? new Date(p.fin) : null;
   $('pase-sub').textContent = fin && fin > Date.now() ? t('terminaEn', { t: faltaPara(fin - Date.now()) }) : '';
-  caja.replaceChildren(...p.niveles.map((n, i) => el('div', { class: 'nivel' },
+  $('pase').replaceChildren(...p.niveles.map((n, i) => el('div', { class: 'nivel' },
     el('b', {}, `${t('nivel')} ${n.nivel ?? i + 1}`),
     el('div', { class: 'premio' }, el('small', {}, t('gratis')), el('span', {}, campo(n, 'gratis') || '—')),
     el('div', { class: 'premio premium' }, el('small', {}, t('premiumPase')), el('span', {}, campo(n, 'premium') || '—')))));
 }
 
-// ---------- Normas ----------
 function pintarNormas() {
   const c = estado.contenido || {};
   const reg = c.reglamento;
@@ -759,13 +861,20 @@ function pintarNormas() {
     const reglas = (cat.reglas || []).filter((r) => !q || `${campo(r, 't')} ${campo(r, 'd')}`.toLowerCase().includes(q));
     if (!reglas.length) return null;
     const cab = el('header', { class: 'cat-cab' }, el('i', { 'data-icon': cat.icono || 'normas' }), el('h2', {}, campo(cat, 'titulo')), el('small', {}, String(reglas.length)));
-    return el('section', { class: 'cat', id: `cat-${cat.id}` }, cab, ...reglas.map((r) => { n += 1; return el('details', { class: 'norma', open: !!q },
-      el('summary', {}, el('span', { class: 'num' }, String(n).padStart(2, '0')), el('b', {}, campo(r, 't'))),
-      el('p', {}, campo(r, 'd')),
-      campo(r, 's') && campo(r, 's') !== '—' ? el('p', { class: 'sancion' }, el('span', {}, t('sancion')), campo(r, 's')) : null); }));
+    return el('section', { class: 'cat', id: `cat-${cat.id}` }, cab, ...reglas.map((r) => {
+      n += 1;
+      return el('details', { class: 'norma', open: !!q },
+        el('summary', {}, el('span', { class: 'num' }, String(n).padStart(2, '0')), el('b', {}, campo(r, 't'))),
+        el('p', {}, campo(r, 'd')),
+        campo(r, 's') && campo(r, 's') !== '—' ? el('p', { class: 'sancion' }, el('span', {}, t('sancion')), campo(r, 's')) : null);
+    }));
   }).filter(Boolean);
   caja.replaceChildren(...(bloques.length ? bloques : [el('p', { class: 'vacio' }, t('sinResultados'))]));
-  indice.replaceChildren(...reg.categorias.map((cat) => { const b = el('button', { type: 'button', onclick: () => { const d = $(`cat-${cat.id}`); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, campo(cat, 'titulo')); b.dataset.icon = cat.icono || 'normas'; return b; }));
+  indice.replaceChildren(...reg.categorias.map((cat) => {
+    const b = el('button', { type: 'button', onclick: () => { const d = $(`cat-${cat.id}`); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, campo(cat, 'titulo'));
+    b.dataset.icon = cat.icono || 'normas';
+    return b;
+  }));
   pintarIconos(caja); pintarIconos(indice);
 }
 
@@ -778,20 +887,13 @@ async function cargarCreditos() {
 function pintarCreditos() {
   const d = creditos.datos;
   if (!d) { $('lista-creditos').replaceChildren(el('li', { class: 'vacio' }, t('cargando'))); return; }
-  const l = ilustraciones();
-  $('creditos-arte').replaceChildren(
-    el('div', { class: 'arte-tiras' }, ...l.map((il) => el('img', { src: `../../assets/ilustraciones/${il.archivo}`, alt: il.titulo, title: il.titulo, loading: 'lazy' }))),
-    el('div', { class: 'arte-txt' }, el('span', { class: 'etq' }, t('ilustraciones')), el('b', {}, d.ilustraciones.autor), el('p', {}, t('arteNota'))));
   const q = ($('creditos-buscar').value || '').trim().toLowerCase();
   const lista = (d[creditos.seg] || []).filter((x) => !q || JSON.stringify(x).toLowerCase().includes(q));
   $('lista-creditos').replaceChildren(...lista.map((x) => el('li', {},
     el('div', {}, el('b', {}, x.nombre), x.version ? el('span', { class: 'ver' }, x.version) : null, el('small', {}, [x.tipo, (x.autores || []).join(', ')].filter(Boolean).join(' · '))),
     x.licencia ? el('span', { class: 'lic' }, x.licencia) : null,
     x.url ? el('button', { type: 'button', class: 'btn', onclick: () => llamar(quantum.abrirEnlace, x.url) }, t('ver')) : null)));
-  for (const b of $$('#creditos-seg [data-seg]')) {
-    const n = (d[b.dataset.seg] || []).length;
-    b.dataset.n = n;
-  }
+  for (const b of $$('#creditos-seg [data-seg]')) b.dataset.n = (d[b.dataset.seg] || []).length;
   $('creditos-aviso').textContent = d.aviso || '';
 }
 function configurarCreditos() {
@@ -806,7 +908,7 @@ function configurarCreditos() {
   }
 }
 
-// ---------- Capturas ----------
+// ---------- Capturas & Mods ----------
 async function cargarCapturas() {
   const caja = $('capturas');
   let l = [];
@@ -821,8 +923,6 @@ async function verCaptura(c) {
   $('dlg-visor').showModal();
   try { $('visor-img').src = await llamar(quantum.verCaptura, c.nombre); } catch { /* */ }
 }
-
-// ---------- Mods ----------
 async function cargarMods() {
   try { estado.mods = await llamar(quantum.mods); } catch { estado.mods = { pack: [], jugador: [], bloqueados: [], texturas: [] }; }
   pintarMods();
@@ -870,29 +970,27 @@ function configurarMods() {
     try {
       const r = await llamar(quantum.anadirMods); estado.mods = r.lista; pintarMods();
       const malos = r.resultado.filter((x) => !x.ok);
-      if (malos.length) { aviso(`${t('rechazado')}: ${malos.map((x) => x.motivo).join(' · ')}`); sonar('error'); } else if (r.resultado.length) { aviso(t('modsAnadidos', { n: r.resultado.length })); sonar('ok'); }
+      if (malos.length) { aviso(`${t('rechazado')}: ${malos.map((x) => x.motivo).join(' · ')}`); sonar('error'); }
+      else if (r.resultado.length) { aviso(t('modsAnadidos', { n: r.resultado.length })); sonar('ok'); }
     } catch (e) { aviso(e.message); }
   });
   $('btn-carpeta-capturas').addEventListener('click', () => llamar(quantum.abrirCarpeta, 'capturas'));
 }
 
-// ---------- Contenido remoto, actualizaciones y GIFs ----------
 async function cargarContenido() {
   try { estado.contenido = await llamar(quantum.contenido); } catch { estado.contenido = null; }
-  pintarFichaEvento(); pintarCalendario(); pintarPase(); pintarNormas(); pintarComunidad();
+  pintarCalendario(); pintarPase(); pintarNormas(); pintarComunidad();
 }
 async function comprobarActualizacion() {
   try {
     const u = await llamar(quantum.actualizacion);
     if ($('version-instalada')) $('version-instalada').textContent = u.instalada || u.disponible || '—';
-    if ($('version-estado')) {
-      $('version-estado').textContent = u.hayNueva
-        ? t('modpackDisponible', { v: u.disponible })
-        : t('modpackAlDia');
-    }
+    if ($('version-estado')) $('version-estado').textContent = u.hayNueva ? t('modpackDisponible', { v: u.disponible }) : t('modpackAlDia');
     if ($('ficha-version')) $('ficha-version').classList.toggle('con-update', !!u.hayNueva);
-    if (u.hayNueva && u.instalada) aviso(t('packNuevo', { v: u.disponible }));
-    if (u.launcherNuevo && u.launcherDescarga) aviso(t('launcherNuevo', { v: u.launcherVersion }), { texto: t('descargar'), accion: () => llamar(quantum.abrirEnlace, u.launcherDescarga) });
+    if (u.launcherNuevo && u.launcherDescarga) {
+      const pill = $('btn-update-pill');
+      if (pill) { pill.textContent = `${t('actDisponible')} ${u.launcherVersion}`; pill.classList.remove('oculto'); pill.onclick = () => llamar(quantum.abrirEnlace, u.launcherDescarga); }
+    }
   } catch {
     if ($('version-instalada')) $('version-instalada').textContent = estado.init?.instalado || '—';
     if ($('version-estado')) $('version-estado').textContent = t('noComprobar');
@@ -900,13 +998,15 @@ async function comprobarActualizacion() {
 }
 
 function repintarTodo() {
-  pintarCuentas(); pintarNoticias(); pintarFichaEvento(); pintarCalendario(); pintarPase(); pintarNormas(); pintarComunidad();
-  pintarTiempo(estado.init.stats || {}); pintarAcerca(estado.init.instalado); ponerIlustracion(); pintarModulos(); estadoServidor(); if (estado.mods) pintarMods(); if (creditos.datos) pintarCreditos();
+  pintarCuentas(); pintarNoticias(); pintarCalendario(); pintarPase(); pintarNormas(); pintarComunidad();
+  pintarTiempo(estado.init.stats || {}); pintarAcerca(estado.init.instalado); pintarModulos(); estadoServidor();
+  if (estado.mods) pintarMods();
+  if (creditos.datos) pintarCreditos();
   $('perfil-auto').textContent = t(estado.init.perfilAuto);
   if (!estado.jugando) { $('jugar-txt').textContent = t('jugar'); $('prog-etapa').textContent = estado.init.instalado ? t('listo') : t('primeraVez'); }
 }
 
-// ---------- Arranque ----------
+// ---------- Arranque instantáneo ----------
 (async () => {
   pintarIconos();
   $('win-min').addEventListener('click', () => quantum.ventana('minimizar'));
@@ -917,32 +1017,26 @@ function repintarTodo() {
   estado.ajustes = estado.init.ajustes;
   LANG = estado.ajustes.idioma || 'es';
   aplicarApariencia();
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (estado.ajustes.intro && estado.ajustes.animaciones && !reducido) {
-    const ils = estado.init.ilustraciones || [];
-    const il = ils[Math.floor(Math.random() * ils.length)];
-    if (il) { const im = $('intro-arte'); im.src = `../../assets/ilustraciones/${il.archivo}`; im.classList.toggle('claro', !!il.claro); im.classList.toggle('horizontal', !!il.horizontal); arte.indice = ils.indexOf(il); }
-    document.body.classList.add('con-intro');
-    const quitar = () => document.body.classList.remove('con-intro');
-    setTimeout(quitar, 2400);
-    $('intro').addEventListener('click', quitar);
-    addEventListener('keydown', quitar, { once: true });
-  }
   traducir();
   document.title = estado.init.evento.nombre;
   $('ip-txt').textContent = estado.init.evento.ip;
   $('lema').textContent = (estado.init.evento.textos && estado.init.evento.textos.lema) || $('lema').textContent;
-  for (const b of $$('.riel-btn[data-pagina]')) b.addEventListener('click', () => irA(b.dataset.pagina));
+  for (const b of $$('.nav-pill[data-pagina]')) b.addEventListener('click', () => irA(b.dataset.pagina));
   for (const b of $$('[data-pagina-ir]')) b.addEventListener('click', () => irA(b.dataset.paginaIr));
   $('ip').addEventListener('click', async () => { try { await navigator.clipboard.writeText(estado.init.evento.ip); aviso(t('ipCopiada')); sonar('ok'); } catch { /* */ } });
   $('cal-ant').addEventListener('click', () => { mesVista.setMonth(mesVista.getMonth() - 1); pintarCalendario(); });
   $('cal-sig').addEventListener('click', () => { mesVista.setMonth(mesVista.getMonth() + 1); pintarCalendario(); });
   $('jugar').addEventListener('click', () => jugar(false));
-  configurarCuentas(); configurarAjustes(); configurarRegistro(); configurarSoporte(); configurarMods(); configurarCreditos();
+  configurarCuentas(); configurarAjustes(); configurarRegistro(); configurarSoporte(); configurarMods(); configurarCreditos(); configurarAccionesRapidas();
+  document.addEventListener('visibilitychange', () => { sincronizarPausa3D(); if (!document.hidden) estadoServidor(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') cerrarPopovers();
+    if (e.ctrlKey && e.key === ',') { e.preventDefault(); irA('ajustes'); }
+    if (e.key === 'F5') { e.preventDefault(); estadoServidor(); }
+  });
   document.documentElement.dataset.pagina = 'inicio';
   repintarTodo();
-  cargarNoticias(); cargarContenido(); comprobarActualizacion();
+  cargarNoticias(); cargarContenido(); comprobarActualizacion(); cargarDiagnostico();
   setInterval(estadoServidor, 30000);
-  setInterval(pintarFichaEvento, 60000);
-  if (!estado.cuentas.length) setTimeout(() => $('dlg-cuentas').showModal(), estado.ajustes.intro ? 2300 : 200);
+  if (!estado.cuentas.length) setTimeout(() => abrirModalCuentas(), 220);
 })();

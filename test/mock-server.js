@@ -340,7 +340,7 @@ class Mock {
     this.putJson('/remote/noticias.json', { noticias: [{ titulo: 'Prueba', fecha: '2026-10-20', texto: 'Hola' }] });
   }
 
-  publish(version, launcherVersion = '2.6.0') {
+  publish(version, launcherVersion = '2.7.0') {
     const b = this.packs[version];
     this.putJson('/remote/manifest.json', {
       modpack: { version, url: this.url(`/releases/Eventos_Quantum_${version}.mrpack`), size: b.length, sha256: sha('sha256', b), sha1: sha('sha1', b), sha512: sha('sha512', b) },

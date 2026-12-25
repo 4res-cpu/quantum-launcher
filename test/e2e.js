@@ -257,7 +257,7 @@ function dirSizeBytes(dir) {
     fs.writeFileSync(path.join(game, 'config', 'dynamic_fps.json'), '{"jugador":"mi ajuste"}');
     fs.writeFileSync(path.join(game, 'config', 'beautify.json'), '{"jugador":"mi ajuste"}');
     fs.writeFileSync(path.join(game, 'mods', 'xray-hack.jar'), 'trampa');
-    mock.publish('3.4.8', '2.7.0');
+    mock.publish('3.4.8', '2.8.0');
     const upd = await core.comprobarActualizacion();
     assert.equal(upd.hayNueva, true); assert.equal(upd.instalada, '3.4.7'); assert.equal(upd.disponible, '3.4.8');
     assert.equal(upd.launcherNuevo, true);

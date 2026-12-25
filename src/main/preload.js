@@ -3,13 +3,14 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const invoke = (canal) => (...args) => ipcRenderer.invoke(canal, ...args);
-const ALLOWED_EVENTS = new Set(['progreso', 'log', 'juego', 'launcher:update', 'cuentas:codigo']);
+const ALLOWED_EVENTS = new Set(['progreso', 'log', 'juego', 'launcher:update', 'cuentas:codigo', 'tray:accion']);
 
 contextBridge.exposeInMainWorld('quantum', {
   init: invoke('init'),
   noticias: invoke('noticias'),
   estadoServidor: invoke('servidor:estado'),
   actualizacion: invoke('actualizacion'),
+  comprobarActualizacionAhora: invoke('launcher:comprobarActualizacion'),
   cuentaOffline: invoke('cuentas:offline'),
   cuentaMicrosoft: invoke('cuentas:microsoft'),
   cancelarMicrosoft: invoke('cuentas:cancelarMicrosoft'),
@@ -23,6 +24,7 @@ contextBridge.exposeInMainWorld('quantum', {
   guardarRegistro: invoke('registro:guardar'),
   instalarActualizacion: invoke('launcher:instalarActualizacion'),
   jugar: invoke('jugar'),
+  detenerJuego: invoke('juego:detener'),
   cancelarDescarga: invoke('descarga:cancelar'),
   rollbackModpack: invoke('modpack:rollback'),
   estadoDiagnostico: invoke('diagnostico:estado'),
@@ -45,6 +47,7 @@ contextBridge.exposeInMainWorld('quantum', {
   abrirConsola: invoke('consola:abrir'),
   historialConsola: invoke('consola:historial'),
   creditos: invoke('creditos'),
+  salirApp: invoke('app:salir'),
   ventana: (accion) => ipcRenderer.send('ventana', String(accion || '')),
   on: (canal, fn) => {
     if (!ALLOWED_EVENTS.has(canal) || typeof fn !== 'function') return () => {};

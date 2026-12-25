@@ -166,19 +166,22 @@ async function test(name, fn) {
     assert.equal(security.isAllowedExternalUrl('file:///etc/passwd'), false);
   });
 
-  await test('sanitizeSettingsPatch elimina tema/acento y bloquea propiedades arbitrarias', async () => {
+  await test('sanitizeSettingsPatch elimina tema/acento/intro/ilusAnimada y bloquea propiedades arbitrarias', async () => {
     const out = security.sanitizeSettingsPatch(
-      { ramMB: 4096, tema: 'papel', acento: 'oro' },
-      { tema: 'papel', acento: 'violeta', __proto__: { hacked: true }, evil: 'x', ramMB: 999999, idioma: 'xx', volumen: 999 },
+      { ramMB: 4096, tema: 'papel', acento: 'oro', intro: true, ilusAnimada: true },
+      { tema: 'papel', acento: 'violeta', intro: false, ilusAnimada: true, __proto__: { hacked: true }, evil: 'x', ramMB: 999999, idioma: 'xx', volumen: 999, minimizarABandeja: false },
       { min: 4096, max: 8192, recomendado: 5120 },
       { modulos: [{ id: 'sodium' }] }
     );
     assert.equal('tema' in out, false);
     assert.equal('acento' in out, false);
+    assert.equal('intro' in out, false);
+    assert.equal('ilusAnimada' in out, false);
     assert.equal('evil' in out, false);
     assert.equal(out.ramMB, 8192);
     assert.equal(out.idioma, 'es');
     assert.equal(out.volumen, 100);
+    assert.equal(out.minimizarABandeja, false);
   });
 
   await test('isTrustedRendererUrl solo acepta HTML dentro de src/renderer', async () => {

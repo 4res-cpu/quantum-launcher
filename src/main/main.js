@@ -1,7 +1,7 @@
 'use strict';
-// Proceso principal de Electron: ventana, IPC validado, safeStorage fail-closed,
-// actualizaciones por canal (alpha/stable) y conexión con el núcleo del launcher.
-const { app, BrowserWindow, ipcMain, shell, net, safeStorage, dialog, nativeImage } = require('electron');
+// Proceso principal de Electron: ventana, System Tray, barra de tareas, notificaciones,
+// Discord Rich Presence, IPC validado, safeStorage fail-closed y actualizaciones.
+const { app, BrowserWindow, ipcMain, shell, net, safeStorage, dialog, nativeImage, Tray, Menu, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('../core/http');
@@ -10,6 +10,7 @@ const accounts = require('../core/accounts');
 const hardware = require('../core/hardware');
 const { ping } = require('../core/status');
 const { inspectJava } = require('../core/java');
+const { DiscordRPC } = require('../core/discord-rpc');
 const {
   createSafeStorageCipher,
   isAllowedExternalUrl,
@@ -34,7 +35,6 @@ const VERSION = app.getVersion();
 const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
 const REAL_SMOKE = process.env.QUANTUM_REAL_SMOKE === '1';
 
-// Carpeta base de configuración (nunca .minecraft). En la versión portable, junto al .exe.
 const baseDataDir = PORTABLE
   ? path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'QuantumLauncher-datos')
   : path.join(app.getPath('appData'), 'QuantumLauncher');
@@ -61,10 +61,15 @@ if (!fs.existsSync(dataDir)) {
 if (!REAL_SMOKE && !app.requestSingleInstanceLock()) { app.quit(); }
 
 let win = null;
+let tray = null;
 let core = null;
 let store = null;
 let hw = null;
 let jugando = false;
+let saliendoDeVerdad = false;
+let avisoBandejaMostrado = false;
+let ultimoEstadoServidor = { online: false, jugadores: 0, max: 0 };
+const rpc = new DiscordRPC();
 const ajustesFile = path.join(baseDataDir, 'ajustes.json');
 const statsFile = path.join(baseDataDir, 'estadisticas.json');
 
@@ -76,6 +81,130 @@ function getKnownSecrets() {
 
 function send(canal, datos) {
   if (win && !win.isDestroyed()) win.webContents.send(canal, datos);
+}
+
+function mostrarVentana() {
+  if (!win || win.isDestroyed()) { crearVentana(); return; }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+function notificar(titulo, cuerpo, { soloSiOculta = true } = {}) {
+  try {
+    const aj = leerAjustes();
+    if (!aj.notificaciones) return;
+    if (soloSiOculta && win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && win.isFocused()) return;
+    if (Notification && Notification.isSupported()) {
+      const iconPath = path.join(__dirname, '..', '..', 'assets', 'icon.png');
+      const n = new Notification({ title: titulo, body: cuerpo, icon: fs.existsSync(iconPath) ? iconPath : undefined, silent: true });
+      n.on('click', () => mostrarVentana());
+      n.show();
+    }
+  } catch { /* sin notificaciones del SO */ }
+}
+
+function actualizarPresencia(modo, startTimestamp = null) {
+  try {
+    const aj = hw ? leerAjustes() : { discordRpc: true };
+    if (!aj.discordRpc || !cfg.discordClientId) { rpc.disconnect(); return; }
+    rpc.connect(cfg.discordClientId);
+    if (modo === 'jugando') {
+      rpc.setActivity({
+        details: 'Jugando en Quantum Network',
+        state: `Cobblemon ${cfg.minecraft || '1.21.1'}`,
+        startTimestamp: startTimestamp || Date.now(),
+        largeImageText: 'Quantum Network',
+      });
+    } else if (modo === 'preparando') {
+      rpc.setActivity({
+        details: 'Preparando Quantum Network',
+        state: 'Verificando archivos…',
+        largeImageText: 'Quantum Launcher',
+      });
+    } else {
+      rpc.setActivity({
+        details: `Quantum Launcher ${VERSION}`,
+        state: 'En el menú principal',
+        largeImageText: 'Quantum Network',
+      });
+    }
+  } catch { /* nunca romper por RPC */ }
+}
+
+function actualizarBarraProgreso(p) {
+  if (!win || win.isDestroyed() || typeof win.setProgressBar !== 'function') return;
+  try {
+    if (!p || p.etapa === 'listo' || p.etapa === 'juego') {
+      win.setProgressBar(-1);
+    } else if (p.total > 0 && p.actual >= 0) {
+      win.setProgressBar(Math.max(0, Math.min(1, p.actual / p.total)));
+    } else {
+      win.setProgressBar(2); // indeterminado en Windows
+    }
+  } catch { /* no soportado */ }
+}
+
+function actualizarMenuTray() {
+  if (!tray || tray.isDestroyed?.() || !Menu?.buildFromTemplate) return;
+  const s = ultimoEstadoServidor;
+  const estadoLabel = s.online
+    ? `Quantum Network · En línea (${s.jugadores}/${s.max})`
+    : 'Quantum Network · Sin conexión';
+  const items = [
+    { label: estadoLabel, enabled: false },
+    { type: 'separator' },
+    { label: 'Abrir Quantum Launcher', click: () => mostrarVentana() },
+    ...(jugando
+      ? [
+          { label: 'Minecraft en ejecución', enabled: false },
+          { label: 'Cerrar Minecraft', click: () => { core?.detener(); } },
+        ]
+      : [
+          { label: 'Jugar ahora', click: () => { mostrarVentana(); send('tray:accion', 'jugar'); } },
+        ]),
+    { label: 'Abrir consola', click: () => abrirConsola() },
+    {
+      label: 'Abrir carpeta del juego',
+      click: () => { const d = carpeta('juego'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); },
+    },
+    {
+      label: 'Comprobar actualizaciones',
+      click: () => {
+        mostrarVentana();
+        send('tray:accion', 'actualizacion');
+        autoUpdater?.checkForUpdates().catch(() => {});
+      },
+    },
+    { type: 'separator' },
+    { label: 'Salir completamente', click: () => { saliendoDeVerdad = true; app.quit(); } },
+  ];
+  tray.setContextMenu(Menu.buildFromTemplate(items));
+  tray.setToolTip(s.online ? `Quantum Launcher · ${s.jugadores}/${s.max} en línea` : 'Quantum Launcher · Quantum Network');
+}
+
+function crearTray() {
+  if (tray || !Tray || !Menu) return;
+  try {
+    const iconCandidate = path.join(__dirname, '..', '..', 'assets', 'icon.png');
+    const marcaCandidate = path.join(__dirname, '..', '..', 'assets', 'marca.png');
+    const imgPath = fs.existsSync(marcaCandidate) ? marcaCandidate : iconCandidate;
+    let img = nativeImage.createFromPath(imgPath);
+    if (img && !img.isEmpty() && typeof img.resize === 'function') {
+      img = img.resize({ width: 16, height: 16, quality: 'best' });
+    }
+    tray = new Tray(img);
+    tray.on('click', () => {
+      if (!win || win.isDestroyed()) { crearVentana(); return; }
+      if (win.isVisible() && !win.isMinimized()) win.focus();
+      else mostrarVentana();
+    });
+    tray.on('double-click', () => mostrarVentana());
+    actualizarMenuTray();
+  } catch (e) {
+    core?.log(`No se pudo crear el icono de bandeja: ${e.message}`);
+    tray = null;
+  }
 }
 
 function leerAjustes() {
@@ -94,8 +223,9 @@ function leerAjustes() {
     sonidos: true,
     volumen: 60,
     animaciones: true,
-    intro: true,
-    ilusAnimada: true,
+    minimizarABandeja: true,
+    notificaciones: true,
+    discordRpc: true,
     consola: false,
     javaArgs: '',
     javaPath: '',
@@ -116,6 +246,7 @@ function guardarAjustes(a) {
   const tmp = `${ajustesFile}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(limpio, null, 1));
   fs.renameSync(tmp, ajustesFile);
+  if (!jugando) actualizarPresencia('idle');
   return limpio;
 }
 
@@ -198,7 +329,7 @@ function initCore() {
   core = new QuantumCore(cfg, dataDir, {
     launcherVersion: VERSION,
     getSecrets: getKnownSecrets,
-    onProgress: (p) => send('progreso', p),
+    onProgress: (p) => { send('progreso', p); actualizarBarraProgreso(p); },
     onLog: (l) => enviarLog(l),
   });
 }
@@ -214,9 +345,25 @@ async function detectarHardware() {
   return hardware.detectar({ nombre: gpu });
 }
 
+function cerrarOOcultarVentana() {
+  if (!win || win.isDestroyed()) return;
+  const aj = leerAjustes();
+  const puedeBandeja = !!tray;
+  if (saliendoDeVerdad || (!jugando && (!aj.minimizarABandeja || !puedeBandeja))) {
+    saliendoDeVerdad = true;
+    app.quit();
+    return;
+  }
+  win.hide();
+  if (!avisoBandejaMostrado && !jugando) {
+    avisoBandejaMostrado = true;
+    notificar('Quantum Launcher sigue activo', 'Puedes abrirlo o cerrarlo desde el icono de la barra de tareas.', { soloSiOculta: false });
+  }
+}
+
 function crearVentana() {
   win = new BrowserWindow({
-    width: 1280, height: 760, minWidth: 1000, minHeight: 640,
+    width: 1200, height: 730, minWidth: 960, minHeight: 620,
     frame: false, backgroundColor: '#070b14', show: false,
     title: cfg.nombre === cfg.evento ? cfg.nombre : `${cfg.nombre}: ${cfg.evento}`,
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
@@ -225,6 +372,12 @@ function crearVentana() {
   win.loadFile(path.join(RENDERER_DIR, 'index.html'));
   win.once('ready-to-show', () => {
     if (!REAL_SMOKE) win.show();
+  });
+  win.on('close', (e) => {
+    if (!saliendoDeVerdad && !REAL_SMOKE && (leerAjustes().minimizarABandeja && tray || jugando)) {
+      e.preventDefault();
+      cerrarOOcultarVentana();
+    }
   });
   win.webContents.setWindowOpenHandler(({ url }) => { abrirExterno(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
@@ -243,6 +396,11 @@ function crearVentana() {
         await new Promise((r) => setTimeout(r, 900));
         const res = await win.webContents.executeJavaScript(`(async () => {
           const hasQuantum = typeof window.quantum === 'object' && typeof window.quantum.init === 'function';
+          const noIllustrations = !document.getElementById('arte') && !document.getElementById('galeria') && !document.getElementById('intro');
+          const noSidebar = !document.getElementById('riel');
+          const hasTopNav = !!document.querySelector('.top-nav');
+          const hasDashSkin = !!document.getElementById('dash-skin-3d');
+          const hasQuickMenu = !!document.getElementById('btn-acciones-rapidas');
           const noThemePicker = !document.getElementById('op-tema');
           const noColorPicker = !document.getElementById('op-acento') && !document.querySelector('.chips.colores');
           const hasPlay = !!document.getElementById('jugar');
@@ -251,13 +409,15 @@ function crearVentana() {
           const hasVersionCard = !!document.getElementById('ficha-version');
           const noDataTheme = !document.documentElement.hasAttribute('data-tema') && !document.documentElement.hasAttribute('data-acento');
           const versionText = document.getElementById('version-badge')?.textContent || '';
-          return { hasQuantum, noThemePicker, noColorPicker, hasPlay, hasCancel, hasServer, hasVersionCard, noDataTheme, versionText, title: document.title };
+          return { hasQuantum, noIllustrations, noSidebar, hasTopNav, hasDashSkin, hasQuickMenu, noThemePicker, noColorPicker, hasPlay, hasCancel, hasServer, hasVersionCard, noDataTheme, versionText, title: document.title };
         })()`, true);
-        console.log('REAL_SMOKE_RESULT', JSON.stringify({ ...res, errs }));
-        const ok = res.hasQuantum && res.noThemePicker && res.noColorPicker && res.hasPlay && res.hasCancel && res.hasServer && res.hasVersionCard && res.noDataTheme && errs.length === 0;
+        console.log('REAL_SMOKE_RESULT', JSON.stringify({ ...res, hasTray: !!tray, errs }));
+        const ok = res.hasQuantum && res.noIllustrations && res.noSidebar && res.hasTopNav && res.hasDashSkin && res.hasQuickMenu && res.noThemePicker && res.noColorPicker && res.hasPlay && res.hasCancel && res.hasServer && res.hasVersionCard && res.noDataTheme && errs.length === 0;
+        saliendoDeVerdad = true;
         app.exit(ok ? 0 : 1);
       } catch (e) {
         console.error('REAL_SMOKE_ERROR', e);
+        saliendoDeVerdad = true;
         app.exit(1);
       }
     });
@@ -346,7 +506,7 @@ function loginVentana() {
   });
 }
 
-// ---------- Actualización del propio launcher (canales alpha / stable) ----------
+// ---------- Actualización del propio launcher ----------
 let autoUpdater = null;
 function iniciarAutoUpdate() {
   if (!app.isPackaged || PORTABLE || REAL_SMOKE) return;
@@ -355,15 +515,22 @@ function iniciarAutoUpdate() {
   autoUpdater.autoDownload = true;
   autoUpdater.allowPrerelease = isAlpha;
   if (isAlpha) autoUpdater.channel = 'alpha';
-  autoUpdater.on('update-available', (i) => send('launcher:update', { estado: 'descargando', version: i.version, canal: isAlpha ? 'alpha' : 'stable' }));
-  autoUpdater.on('download-progress', (p) => send('launcher:update', {
-    estado: 'progreso',
-    porcentaje: Math.round(p.percent || 0),
-    velocidadBps: Math.round(p.bytesPerSecond || 0),
-    actual: p.transferred || 0,
-    total: p.total || 0,
-  }));
-  autoUpdater.on('update-downloaded', (i) => send('launcher:update', { estado: 'listo', version: i.version }));
+  autoUpdater.on('update-available', (i) => {
+    send('launcher:update', { estado: 'descargando', version: i.version, canal: isAlpha ? 'alpha' : 'stable' });
+  });
+  autoUpdater.on('download-progress', (p) => {
+    send('launcher:update', {
+      estado: 'progreso',
+      porcentaje: Math.round(p.percent || 0),
+      velocidadBps: Math.round(p.bytesPerSecond || 0),
+      actual: p.transferred || 0,
+      total: p.total || 0,
+    });
+  });
+  autoUpdater.on('update-downloaded', (i) => {
+    send('launcher:update', { estado: 'listo', version: i.version });
+    notificar('Actualización lista', `Quantum Launcher ${i.version} está listo. Reinicia para instalar.`);
+  });
   autoUpdater.on('error', (e) => core?.log(`Actualizador del launcher: ${e.message}`));
   autoUpdater.checkForUpdates().catch(() => {});
 }
@@ -447,16 +614,13 @@ function enviarLog(l) {
 
 // ---------- IPC seguro ----------
 function verificarOrigenIpc(event) {
-  // En pruebas simuladas (electron-smoke.js) senderFrame no existe.
   if (!event || !event.senderFrame) return true;
   return isTrustedRendererUrl(event.senderFrame.url || '', RENDERER_DIR);
 }
 
 function manejar(canal, fn) {
   ipcMain.handle(canal, async (e, ...args) => {
-    if (!verificarOrigenIpc(e)) {
-      return { ok: false, error: 'Origen IPC no autorizado.' };
-    }
+    if (!verificarOrigenIpc(e)) return { ok: false, error: 'Origen IPC no autorizado.' };
     try {
       return { ok: true, datos: await fn(...args) };
     } catch (err) {
@@ -480,7 +644,6 @@ function registrarIpc() {
       fabricLoader: cfg.fabricLoader,
       textos: cfg.textos || {},
       logo: cfg.logo || null,
-      gifs: cfg.gifs ?? null,
       modos: cfg.modos || [],
       modulos: (cfg.modulos || []).map((m) => ({
         id: m.id, nombre: m.nombre, desc: m.desc, defecto: m.defecto !== false,
@@ -490,6 +653,7 @@ function registrarIpc() {
     version: VERSION,
     canal: VERSION.includes('-alpha') ? 'alpha' : 'stable',
     portable: PORTABLE,
+    bandejaActiva: !!tray,
     seguridad: {
       almacenamientoSeguro: cipher.isAvailable(),
       firmaRequerida: !!cfg.seguridad?.exigirFirma,
@@ -506,7 +670,6 @@ function registrarIpc() {
     rutas: { datos: dataDir, config: baseDataDir, juego: core.dirs.game, personalizada: dataDir !== baseDataDir },
     plataforma: process.platform,
     enlaces: cfg.enlaces || {},
-    ilustraciones: cfg.ilustraciones || [],
     legal: cfg.legal || null,
   }));
 
@@ -545,7 +708,12 @@ function registrarIpc() {
   manejar('consola:historial', () => [...core.logLines.slice(-1500), ...(core.gameLog || []).slice(-3000)]);
   manejar('creditos', () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'creditos.json'), 'utf8')); } catch { return null; } });
   manejar('noticias', () => core.leerNoticias());
-  manejar('servidor:estado', () => ping(cfg.servidor.host, cfg.servidor.puerto));
+  manejar('servidor:estado', async () => {
+    const res = await ping(cfg.servidor.host, cfg.servidor.puerto);
+    ultimoEstadoServidor = res;
+    actualizarMenuTray();
+    return res;
+  });
   manejar('actualizacion', () => core.comprobarActualizacion().then((r) => ({
     instalada: r.instalada,
     disponible: r.disponible,
@@ -557,32 +725,29 @@ function registrarIpc() {
     firmaEstado: r.firmaEstado,
     rollback: r.rollback,
   })));
+  manejar('launcher:comprobarActualizacion', async () => {
+    autoUpdater?.checkForUpdates().catch(() => {});
+    return core.comprobarActualizacion().then((r) => ({
+      instalada: r.instalada, disponible: r.disponible, hayNueva: r.hayNueva,
+      launcherNuevo: r.launcherNuevo, launcherVersion: r.manifiesto?.launcher?.version || null,
+      launcherDescarga: r.manifiesto?.launcher?.descarga || null,
+    }));
+  });
 
   manejar('diagnostico:estado', async () => {
     const aj = leerAjustes();
     const d = await core.diagnostico({ customJavaPath: aj.javaPath || '' });
-    return { ...d, almacenamientoSeguro: cipher.isAvailable(), portable: PORTABLE, hw };
+    return { ...d, almacenamientoSeguro: cipher.isAvailable(), portable: PORTABLE, hw, bandejaActiva: !!tray };
   });
 
   manejar('java:detectar', async () => {
     const aj = leerAjustes();
-    return inspectJava({
-      runtimeDir: core.dirs.runtime,
-      customPath: aj.javaPath || '',
-      major: cfg.java || 21,
-      allowSystem: cfg.usarJavaDelSistema !== false,
-    });
+    return inspectJava({ runtimeDir: core.dirs.runtime, customPath: aj.javaPath || '', major: cfg.java || 21, allowSystem: cfg.usarJavaDelSistema !== false });
   });
 
   manejar('java:seleccionar', async () => {
-    const filters = process.platform === 'win32'
-      ? [{ name: 'Ejecutable Java', extensions: ['exe'] }]
-      : [];
-    const r = await dialog.showOpenDialog(win, {
-      title: 'Selecciona el ejecutable de Java 21',
-      filters,
-      properties: ['openFile'],
-    });
+    const filters = process.platform === 'win32' ? [{ name: 'Ejecutable Java', extensions: ['exe'] }] : [];
+    const r = await dialog.showOpenDialog(win, { title: 'Selecciona el ejecutable de Java 21', filters, properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return null;
     const chosen = r.filePaths[0];
     const info = await inspectJava({ runtimeDir: core.dirs.runtime, customPath: chosen, major: cfg.java || 21, allowSystem: false });
@@ -593,10 +758,7 @@ function registrarIpc() {
 
   manejar('instalacion:cambiarRuta', async () => {
     if (jugando) throw new Error('Cierra el juego antes de cambiar la carpeta de instalación.');
-    const r = await dialog.showOpenDialog(win, {
-      title: 'Elige la carpeta de instalación de Quantum Launcher',
-      properties: ['openDirectory', 'createDirectory'],
-    });
+    const r = await dialog.showOpenDialog(win, { title: 'Elige la carpeta de instalación de Quantum Launcher', properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return null;
     const nueva = path.resolve(r.filePaths[0]);
     const testFile = path.join(nueva, `.quantum-write-test-${Date.now()}`);
@@ -620,17 +782,21 @@ function registrarIpc() {
 
   manejar('descarga:cancelar', async () => {
     const ok = core ? core.cancelarPreparacion() : false;
+    actualizarBarraProgreso(null);
     return { cancelado: ok };
+  });
+
+  manejar('juego:detener', async () => {
+    if (!core?.child) return { detenido: false };
+    core.detener();
+    return { detenido: true };
   });
 
   manejar('modpack:rollback', async () => {
     if (jugando) throw new Error('Cierra el juego antes de revertir el modpack.');
     jugando = true;
-    try {
-      return await core.rollbackModpack({ ajustes: leerAjustes(), hw });
-    } finally {
-      jugando = false;
-    }
+    try { return await core.rollbackModpack({ ajustes: leerAjustes(), hw }); }
+    finally { jugando = false; actualizarBarraProgreso(null); }
   });
 
   manejar('cuentas:offline', async (nombre) => {
@@ -671,7 +837,8 @@ function registrarIpc() {
       fs.writeFileSync(r.filePath, redactSecrets(String(texto || '').slice(0, 5_000_000), getKnownSecrets()));
     }
   });
-  manejar('launcher:instalarActualizacion', async () => { autoUpdater?.quitAndInstall(true, true); });
+  manejar('launcher:instalarActualizacion', async () => { saliendoDeVerdad = true; autoUpdater?.quitAndInstall(true, true); });
+  manejar('app:salir', async () => { saliendoDeVerdad = true; app.quit(); });
 
   manejar('jugar', async (opts = {}) => {
     const { reparar = false, sinTexturas = false } = opts && typeof opts === 'object' ? opts : {};
@@ -679,6 +846,8 @@ function registrarIpc() {
     let cuenta = store.active();
     if (!cuenta) throw new Error('Elige o añade una cuenta antes de jugar.');
     jugando = true;
+    actualizarMenuTray();
+    actualizarPresencia('preparando');
     try {
       const ajustes = leerAjustes();
       if (cuenta.tipo === 'microsoft') {
@@ -688,21 +857,30 @@ function registrarIpc() {
       }
       if (ajustes.consola) abrirConsola();
       const prep = await core.preparar({ reparar: !!reparar, ajustes, hw, sinTexturas: !!sinTexturas });
+      if (prep.reporte?.descargados > 0) {
+        notificar('Quantum Network listo', `Modpack ${prep.packVersion} actualizado. Abriendo Minecraft…`);
+      }
       send('progreso', { etapa: 'juego', texto: 'Abriendo Minecraft…' });
+      actualizarBarraProgreso(null);
       let inicio = 0;
       const r = await core.lanzar(prep, cuenta, ajustes, {
         onStarted: () => {
           inicio = Date.now();
           send('juego', { estado: 'abierto' });
+          actualizarMenuTray();
+          actualizarPresencia('jugando', inicio);
           setTimeout(() => { if (jugando && win) { if (ajustes.cerrarAlJugar) win.hide(); else win.minimize(); } }, 4000);
         },
       });
       if (inicio) sumarSesion(Date.now() - inicio);
-      if (win) { win.show(); win.restore(); }
+      mostrarVentana();
       send('juego', { estado: 'cerrado', ...r, stats: leerStats() });
       return { packVersion: prep.packVersion, reporte: prep.reporte, rollback: prep.rollback };
     } finally {
       jugando = false;
+      actualizarBarraProgreso(null);
+      actualizarMenuTray();
+      actualizarPresencia('idle');
     }
   });
 
@@ -717,7 +895,7 @@ function registrarIpc() {
     if (!win) return;
     if (accion === 'minimizar') win.minimize();
     if (accion === 'maximizar') { if (win.isMaximized()) win.unmaximize(); else win.maximize(); }
-    if (accion === 'cerrar') { if (jugando) win.hide(); else app.quit(); }
+    if (accion === 'cerrar') cerrarOOcultarVentana();
   });
 }
 
@@ -732,9 +910,16 @@ app.whenReady().then(async () => {
   core.log(`Quantum Launcher ${VERSION}${PORTABLE ? ' (portable)' : ''} en ${hw.sistema}, ${hw.cpu}, ${hw.nucleos} hilos, ${Math.round(hw.ramMB / 1024)} GB RAM, GPU ${hw.gpu}`);
   core.log(`Seguridad: almacenamiento cifrado del SO ${cipher.isAvailable() ? 'ACTIVO' : 'NO DISPONIBLE (modo fail-closed)'}`);
   registrarIpc();
+  crearTray();
   crearVentana();
+  actualizarPresencia('idle');
   iniciarAutoUpdate();
 });
 
-app.on('second-instance', () => { if (win) { win.show(); win.restore(); win.focus(); } });
-app.on('window-all-closed', () => { if (!jugando) app.quit(); });
+app.on('before-quit', () => {
+  saliendoDeVerdad = true;
+  rpc.disconnect();
+  if (tray && !tray.isDestroyed?.()) { try { tray.destroy(); } catch { /* */ } tray = null; }
+});
+app.on('second-instance', () => mostrarVentana());
+app.on('window-all-closed', () => { if (!jugando && !tray) app.quit(); });

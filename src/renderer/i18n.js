@@ -216,6 +216,45 @@ Object.assign(window.I18N.pt, {
 Object.assign(window.I18N.es, { faqT: 'Soluciones rápidas', faq4: 'Un mod mío no se activa', faq4r: 'El anti-trampas bloquea mods y texturas que dan ventaja. Mira el motivo en Mods → Mis mods.', noticiasPronto: 'Muy pronto', noticiasProntoSub: 'Aquí aparecerán las novedades de la región de Quanta: eventos, temporadas y actualizaciones.' });
 Object.assign(window.I18N.en, { faqT: 'Quick fixes', faq4: 'One of my mods is not enabled', faq4r: 'The anti-cheat blocks mods and textures that give an advantage. See why in Mods → My mods.', noticiasPronto: 'Coming soon', noticiasProntoSub: 'News from the Quanta region will appear here: events, seasons and updates.' });
 Object.assign(window.I18N.pt, { faqT: 'Soluções rápidas', faq4: 'Um mod meu não ativa', faq4r: 'O anti-trapaça bloqueia mods e texturas que dão vantagem. Veja o motivo em Mods → Meus mods.', noticiasPronto: 'Em breve', noticiasProntoSub: 'Aqui aparecerão as novidades da região de Quanta: eventos, temporadas e atualizações.' });
+Object.assign(window.I18N.es, {
+  actDisponible: 'Actualizar', entornoT: 'Entorno', accionesRapidas: 'Más acciones',
+  tuPersonaje: 'Tu personaje', cambiar: 'Cambiar', arrastraGirar: 'Arrastra para girar',
+  seguridadSistema: 'Seguridad y sistema', javaAutoChip: 'Java 21 gestionado automáticamente',
+  minimizarBandeja: 'Minimizar a la bandeja al cerrar',
+  minimizarBandejaSub: 'Al pulsar X el launcher queda en los iconos de la barra de tareas',
+  notificacionesOp: 'Notificaciones de escritorio',
+  notificacionesSub: 'Avisa cuando termina una actualización en segundo plano',
+  discordRpcOp: 'Estado en Discord (Rich Presence)',
+  discordRpcSub: 'Muestra en tu perfil cuando estás jugando en Quantum Network',
+  comprobarActAhora: 'Comprobar actualizaciones', salirTotal: 'Salir completamente',
+  sinActNueva: 'Ya tienes la última versión.',
+});
+Object.assign(window.I18N.en, {
+  actDisponible: 'Update', entornoT: 'Environment', accionesRapidas: 'More actions',
+  tuPersonaje: 'Your character', cambiar: 'Switch', arrastraGirar: 'Drag to rotate',
+  seguridadSistema: 'Security & system', javaAutoChip: 'Java 21 managed automatically',
+  minimizarBandeja: 'Minimize to tray on close',
+  minimizarBandejaSub: 'Clicking X keeps the launcher in your taskbar tray',
+  notificacionesOp: 'Desktop notifications',
+  notificacionesSub: 'Notify when a background update finishes',
+  discordRpcOp: 'Discord status (Rich Presence)',
+  discordRpcSub: 'Show on your profile when playing on Quantum Network',
+  comprobarActAhora: 'Check for updates', salirTotal: 'Quit completely',
+  sinActNueva: 'You already have the latest version.',
+});
+Object.assign(window.I18N.pt, {
+  actDisponible: 'Atualizar', entornoT: 'Ambiente', accionesRapidas: 'Mais ações',
+  tuPersonaje: 'Seu personagem', cambiar: 'Trocar', arrastraGirar: 'Arraste para girar',
+  seguridadSistema: 'Segurança e sistema', javaAutoChip: 'Java 21 gerenciado automaticamente',
+  minimizarBandeja: 'Minimizar para a bandeja ao fechar',
+  minimizarBandejaSub: 'Ao clicar em X o launcher fica nos ícones da barra de tarefas',
+  notificacionesOp: 'Notificações do sistema',
+  notificacionesSub: 'Avisa quando uma atualização termina em segundo plano',
+  discordRpcOp: 'Status no Discord (Rich Presence)',
+  discordRpcSub: 'Mostra no seu perfil quando estiver jogando na Quantum Network',
+  comprobarActAhora: 'Verificar atualizações', salirTotal: 'Sair completamente',
+  sinActNueva: 'Você já tem a versão mais recente.',
+});
 Object.assign(window.I18N.es, { modsPack: 'Del servidor', misMods: 'Mis mods', antiT: 'Anti-trampas activo', antiSub: 'Cada mod y paquete de texturas se revisa antes de entrar. Hacks, X-Ray, radares y cámara libre se bloquean solos.', anadirMod: 'Añadir mod', bloqueadosN: '{n} bloqueados', obligatorio: 'Necesario', obligatorioSub: 'El servidor lo necesita para entrar', bloqueado: 'Bloqueado', sinMisMods: 'Aún no añadiste mods. Pulsa «Añadir mod» y elige un .jar de Fabric 1.21.1.', modCambio: 'Se aplica la próxima vez que pulses Jugar', rechazado: 'Rechazado', modsAnadidos: '{n} mod(s) añadido(s)' });
 Object.assign(window.I18N.en, { modsPack: 'From the server', misMods: 'My mods', antiT: 'Anti-cheat active', antiSub: 'Every mod and texture pack is checked first. Hacks, X-Ray, radars and freecam are blocked automatically.', anadirMod: 'Add mod', bloqueadosN: '{n} blocked', obligatorio: 'Required', obligatorioSub: 'The server needs it to join', bloqueado: 'Blocked', sinMisMods: 'No mods added yet. Press “Add mod” and pick a Fabric 1.21.1 .jar.', modCambio: 'Applied next time you press Play', rechazado: 'Rejected', modsAnadidos: '{n} mod(s) added' });
 Object.assign(window.I18N.pt, { modsPack: 'Do servidor', misMods: 'Meus mods', antiT: 'Anti-trapaça ativo', antiSub: 'Cada mod e pacote de texturas é verificado antes. Hacks, X-Ray, radares e câmera livre são bloqueados.', anadirMod: 'Adicionar mod', bloqueadosN: '{n} bloqueados', obligatorio: 'Necessário', obligatorioSub: 'O servidor precisa dele para entrar', bloqueado: 'Bloqueado', sinMisMods: 'Nenhum mod adicionado. Clique em “Adicionar mod” e escolha um .jar Fabric 1.21.1.', modCambio: 'Aplica-se na próxima vez que clicar em Jogar', rechazado: 'Rejeitado', modsAnadidos: '{n} mod(s) adicionado(s)' });

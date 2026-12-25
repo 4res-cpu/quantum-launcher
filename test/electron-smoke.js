@@ -1,6 +1,6 @@
 'use strict';
 // Arranca src/main/main.js con un "electron" simulado y verifica todos los canales IPC
-// de Quantum Launcher 2.6.0-alpha.1 (seguridad, sin tema/acento, diagnóstico, cancelación, jugar).
+// de Quantum Launcher 2.7.0 (seguridad, bandeja, notificaciones, sin tema/acento, diagnóstico, cancelación, jugar).
 const Module = require('module');
 const fs = require('fs');
 const os = require('os');
@@ -12,15 +12,25 @@ const handlers = new Map(); const eventos = [];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'quantum-smoke-'));
 class Win {
   constructor() { this.webContents = { send: (c, d) => eventos.push([c, d]), setWindowOpenHandler() {}, on() {}, isDestroyed: () => false }; }
-  loadFile() {} once(e, f) { if (e === 'ready-to-show') f(); } isDestroyed() { return false; }
-  show() {} minimize() {} restore() {} hide() {} focus() {}
+  loadFile() {} once(e, f) { if (e === 'ready-to-show') f(); } on() {} isDestroyed() { return false; }
+  show() {} minimize() {} restore() {} hide() {} focus() {} close() {} setProgressBar() {}
+  isVisible() { return true; } isMinimized() { return false; } isFocused() { return true; }
+}
+class Tray {
+  constructor() { this.destroyed = false; this.menu = null; this.tooltip = ''; }
+  on() {} setContextMenu(m) { this.menu = m; } setToolTip(t) { this.tooltip = t; }
+  destroy() { this.destroyed = true; } isDestroyed() { return this.destroyed; }
 }
 const electron = {
   app: {
-    getVersion: () => '2.6.0', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
+    getVersion: () => '2.7.0', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
     whenReady: () => Promise.resolve(), on() {}, quit() {}, getGPUInfo: async () => ({ auxAttributes: { glRenderer: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)' } }),
   },
   BrowserWindow: Win,
+  Tray,
+  Menu: { buildFromTemplate: (t) => t },
+  nativeImage: { createFromPath: () => ({ isEmpty: () => false, resize: () => ({}) }) },
+  Notification: Object.assign(function Notification() { this.show = () => {}; this.on = () => {}; }, { isSupported: () => false }),
   ipcMain: { handle: (c, f) => handlers.set(c, f), on: (c, f) => handlers.set(`on:${c}`, f) },
   shell: { openExternal() {}, openPath: async () => '' },
   net: { fetch: (...a) => fetch(...a) },
@@ -52,13 +62,19 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   const call = async (c, ...a) => { const r = await handlers.get(c)({}, ...a); if (!r.ok) throw new Error(`${c}: ${r.error}`); return r.datos; };
 
   const init = await call('init');
-  assert.equal(init.version, '2.6.0');
+  assert.equal(init.version, '2.7.0');
   assert.equal(init.canal, 'stable');
+  assert.equal(init.bandejaActiva, true);
   assert.equal(init.seguridad.almacenamientoSeguro, true);
+  assert.equal(init.ajustes.minimizarABandeja, true);
+  assert.equal(init.ajustes.notificaciones, true);
+  assert.equal(init.ajustes.discordRpc, true);
   assert.equal('tema' in init.ajustes, false, 'tema no debe existir');
   assert.equal('acento' in init.ajustes, false, 'acento no debe existir');
+  assert.equal('intro' in init.ajustes, false, 'intro no debe existir');
+  assert.equal('ilusAnimada' in init.ajustes, false, 'ilusAnimada no debe existir');
   assert.equal(init.hw.gpu, 'NVIDIA GeForce GTX 1650');
-  console.log('  init:', init.version, '| canal:', init.canal, '| safeStorage:', init.seguridad.almacenamientoSeguro);
+  console.log('  init:', init.version, '| canal:', init.canal, '| bandeja:', init.bandejaActiva, '| safeStorage:', init.seguridad.almacenamientoSeguro);
 
   const r1 = await handlers.get('cuentas:offline')({}, 'ab');
   assert.equal(r1.ok, false);
@@ -70,20 +86,27 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   console.log('  premium microsoft.com/link ok:', cod[1].codigo);
 
   await call('cuentas:offline', 'Prueba_Quantum');
-  const aj = await call('ajustes:guardar', { ramMB: 99999, ancho: 1600, alto: 900, tema: 'papel', acento: 'oro' });
+  const aj = await call('ajustes:guardar', { ramMB: 99999, ancho: 1600, alto: 900, tema: 'papel', acento: 'oro', intro: true, ilusAnimada: true, minimizarABandeja: false });
   assert.equal(aj.ramMB, init.ram.max);
+  assert.equal(aj.minimizarABandeja, false);
   assert.equal('tema' in aj, false);
   assert.equal('acento' in aj, false);
+  assert.equal('intro' in aj, false);
+  assert.equal('ilusAnimada' in aj, false);
 
   const st = await call('servidor:estado');
   assert.equal(st.jugadores, 7);
 
   const diag = await call('diagnostico:estado');
-  assert.equal(diag.version, '2.6.0');
+  assert.equal(diag.version, '2.7.0');
   assert.equal(diag.almacenamientoSeguro, true);
 
   const cancel = await call('descarga:cancelar');
   assert.equal(cancel.cancelado, false);
+
+  assert.ok(handlers.has('launcher:comprobarActualizacion'), 'falta IPC launcher:comprobarActualizacion');
+  const det = await call('juego:detener');
+  assert.equal(typeof det, 'object');
 
   // Bloqueo de URLs no HTTPS en IPC
   const badUrl = await handlers.get('enlace:abrir')({}, 'javascript:alert(1)');

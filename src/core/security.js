@@ -202,15 +202,18 @@ function sanitizeSettingsPatch(current, patch, ramLimits, cfg = {}) {
   const allowedKeys = new Set([
     'ramMB', 'ancho', 'alto', 'pantallaCompleta', 'perfil', 'modoLigero', 'modoSeguro',
     'conectarDirecto', 'cerrarAlJugar', 'idioma', 'sonidos', 'volumen', 'animaciones',
-    'intro', 'ilusAnimada', 'consola', 'javaArgs', 'javaPath', 'idiomaJuego', 'modsOff',
+    'minimizarABandeja', 'notificaciones', 'discordRpc',
+    'consola', 'javaArgs', 'javaPath', 'idiomaJuego', 'modsOff',
     'modulos', 'canal',
   ]);
 
   const merged = { ...base };
-  // Limpiar claves obsoletas de personalización cromática/temas
+  // Limpiar claves obsoletas de personalización cromática/temas e ilustraciones/intro
   delete merged.tema;
   delete merged.acento;
   delete merged.ilustracion;
+  delete merged.ilusAnimada;
+  delete merged.intro;
 
   for (const [k, v] of Object.entries(input)) {
     if (!allowedKeys.has(k)) continue;
@@ -230,7 +233,7 @@ function sanitizeSettingsPatch(current, patch, ramLimits, cfg = {}) {
   merged.canal = de(merged.canal, ['alpha', 'stable'], cfg.canal === 'stable' ? 'stable' : 'alpha');
   merged.volumen = Math.max(0, Math.min(100, Math.round(Number(merged.volumen) || 0)));
   merged.modoLigero = merged.modoLigero === null || merged.modoLigero === undefined ? null : !!merged.modoLigero;
-  for (const k of ['sonidos', 'animaciones', 'intro', 'pantallaCompleta', 'cerrarAlJugar', 'conectarDirecto', 'modoSeguro', 'ilusAnimada', 'consola']) {
+  for (const k of ['sonidos', 'animaciones', 'minimizarABandeja', 'notificaciones', 'discordRpc', 'pantallaCompleta', 'cerrarAlJugar', 'conectarDirecto', 'modoSeguro', 'consola']) {
     merged[k] = !!merged[k];
   }
   merged.javaArgs = String(merged.javaArgs || '').slice(0, 1000);
