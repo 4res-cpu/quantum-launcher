@@ -306,12 +306,6 @@
    "url": "https://modrinth.com/mod/cobblerun"
   },
   {
-   "nombre": "Cobblemon Leaderboards",
-   "version": "4.0",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblemon-leaderboards"
-  },
-  {
    "nombre": "Cobblemon More Level Up Moves",
    "version": "20.41",
    "licencia": "Todos los derechos reservados (autor: Failsafe)",
@@ -907,12 +901,6 @@
    "url": "https://modrinth.com/mod/quick-pack"
   },
   {
-   "nombre": "Rad Gyms [Cobblemon]",
-   "version": "1.8.3_0.5.2",
-   "licencia": "GPL 3.0 only",
-   "url": "https://modrinth.com/mod/rad-gyms"
-  },
-  {
    "nombre": "Radical Cobblemon Trainers",
    "version": "0.19.2-beta",
    "licencia": "MCOML",
@@ -1170,12 +1158,6 @@
    "tipo": "Combates competitivos",
    "licencia": "Todos los derechos reservados",
    "url": "https://modrinth.com/mod/cobblemon-arena"
-  },
-  {
-   "nombre": "Cobblemon Random Battles",
-   "tipo": "Combates aleatorios",
-   "licencia": "MIT",
-   "url": "https://modrinth.com/mod/cobblemon-random-battles"
   }
  ],
  "servidor": [
@@ -1216,12 +1198,6 @@
    "url": "https://modrinth.com/project/cobblebattlerewards"
   },
   {
-   "nombre": "CobbleBetterNPC",
-   "version": "1.1.1",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblebetternpc"
-  },
-  {
    "nombre": "CobbleDaily",
    "version": "1.0.2",
    "licencia": "All Rights Reserved",
@@ -1238,12 +1214,6 @@
    "version": "1.0.7",
    "licencia": "All Rights Reserved",
    "url": "https://modrinth.com/mod/cobblelibs"
-  },
-  {
-   "nombre": "CobbleMissions",
-   "version": "1.0.2",
-   "licencia": "All Rights Reserved",
-   "url": "https://modrinth.com/mod/cobblemissions"
   },
   {
    "nombre": "Cobblemon - Dex Rewards",
@@ -1544,6 +1514,12 @@
    "tipo": "Datapack y texturas",
    "licencia": "CC BY 4.0",
    "url": "https://modrinth.com/project/xadoks-megas"
+  },
+  {
+   "nombre": "CobbleTCG ResourcePacks (SorEscopeta), reunidas y recomprimidas sin pérdida",
+   "tipo": "Paquete de texturas",
+   "licencia": "CC BY-NC 3.0",
+   "url": "https://www.curseforge.com/minecraft/texture-packs/cobbletcg-resourcepack4"
   }
  ],
  "launcher": [
@@ -1578,5 +1554,9 @@
    "url": "https://github.com/electron-userland/electron-builder"
   }
  ],
- "aviso": "Minecraft es una marca de Mojang Studios / Microsoft. Pokémon es una marca de Nintendo, Creatures Inc. y GAME FREAK inc. Cobblemon es un proyecto de fans no oficial. Quantum Network no está afiliado ni respaldado por ninguna de estas empresas. Cada mod, paquete de texturas y shader pertenece a sus autores y se distribuye según su licencia; los archivos se descargan directamente desde Modrinth."
+ "aviso": "Minecraft es una marca de Mojang Studios / Microsoft. Pokémon es una marca de Nintendo, Creatures Inc. y GAME FREAK inc. Cobblemon es un proyecto de fans no oficial. Quantum Network no está afiliado ni respaldado por ninguna de estas empresas. Cada mod, paquete de texturas y shader pertenece a sus autores y se distribuye según su licencia; los archivos se descargan directamente desde Modrinth.",
+ "propio": {
+  "nombre": "Quantum Launcher y contenido propio de Quantum Network",
+  "licencia": "Todos los derechos reservados (LICENCIA_QUANTUM.txt)"
+ }
 }
