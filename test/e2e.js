@@ -140,7 +140,9 @@ function dirSizeBytes(dir) {
     assert.ok(!inf.args.includes('--demo'));
     assert.ok(inf.maxMemoryMB > 3500 && inf.maxMemoryMB <= 4096, `RAM ${inf.maxMemoryMB}`);
     assert.equal(inf.fabricProp, 'ok');
-    assert.equal(inf.cwd.toLowerCase(), game.toLowerCase());
+    const realCwd = fs.realpathSync.native ? fs.realpathSync.native(inf.cwd) : inf.cwd;
+    const realGame = fs.realpathSync.native ? fs.realpathSync.native(game) : game;
+    assert.equal(realCwd.toLowerCase(), realGame.toLowerCase());
     assert.ok(inf.classpath.includes(path.join('versions', '1.21.8', '1.21.8.jar')));
     assert.ok(inf.classpath.includes('fabric-loader-0.19.5.jar'));
     const nativeFile = process.platform === 'win32' ? 'lwjgl.dll' : process.platform === 'darwin' ? 'liblwjgl.dylib' : 'liblwjgl.so';
