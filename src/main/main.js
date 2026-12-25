@@ -100,7 +100,7 @@ function leerAjustes() {
     javaArgs: '',
     javaPath: '',
     idiomaJuego: 'es_es',
-    canal: VERSION.includes('-alpha') ? 'alpha' : (cfg.canal || 'stable'),
+    canal: VERSION.includes('-alpha') ? 'alpha' : 'stable',
     modsOff: [],
     modulos: {},
   };
@@ -351,8 +351,7 @@ let autoUpdater = null;
 function iniciarAutoUpdate() {
   if (!app.isPackaged || PORTABLE || REAL_SMOKE) return;
   try { ({ autoUpdater } = require('electron-updater')); } catch { return; }
-  const aj = leerAjustes();
-  const isAlpha = VERSION.includes('-alpha') || aj.canal === 'alpha';
+  const isAlpha = VERSION.includes('-alpha');
   autoUpdater.autoDownload = true;
   autoUpdater.allowPrerelease = isAlpha;
   if (isAlpha) autoUpdater.channel = 'alpha';
@@ -489,7 +488,7 @@ function registrarIpc() {
       })),
     },
     version: VERSION,
-    canal: VERSION.includes('-alpha') ? 'alpha' : (cfg.canal || 'stable'),
+    canal: VERSION.includes('-alpha') ? 'alpha' : 'stable',
     portable: PORTABLE,
     seguridad: {
       almacenamientoSeguro: cipher.isAvailable(),

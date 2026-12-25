@@ -14,8 +14,8 @@
     "nota": "Quantum Network 0.9.6 — Las armaduras se activan con su propia tecla (G) y las que tienen alas ya vuelan."
   },
   "launcher": {
-    "version": "2.6.0-alpha.1",
-    "canal": "alpha",
+    "version": "2.6.0",
+    "canal": "stable",
     "descarga": "https://github.com/4res-cpu/quantum-launcher/releases/latest"
   }
 }

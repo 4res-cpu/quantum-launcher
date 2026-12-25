@@ -291,7 +291,7 @@ function buildLaunchArgs(install, dirs, opts) {
     quickPlayPath: '',
     natives_directory: opts.nativesDir,
     launcher_name: 'QuantumLauncher',
-    launcher_version: opts.launcherVersion || '2.6.0-alpha.1',
+    launcher_version: opts.launcherVersion || '2.6.0',
     classpath: cp.join(sep),
     classpath_separator: sep,
     library_directory: dirs.libraries,

@@ -5,7 +5,7 @@
   "instancia": "quantum-network",
   "minecraft": "1.21.1",
   "fabricLoader": "0.20.1",
-  "canal": "alpha",
+  "canal": "stable",
   "seguridad": {
     "clavePublicaManifest": "",
     "exigirFirma": false

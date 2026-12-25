@@ -17,7 +17,7 @@ class Win {
 }
 const electron = {
   app: {
-    getVersion: () => '2.6.0-alpha.1', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
+    getVersion: () => '2.6.0', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
     whenReady: () => Promise.resolve(), on() {}, quit() {}, getGPUInfo: async () => ({ auxAttributes: { glRenderer: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)' } }),
   },
   BrowserWindow: Win,
@@ -52,8 +52,8 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   const call = async (c, ...a) => { const r = await handlers.get(c)({}, ...a); if (!r.ok) throw new Error(`${c}: ${r.error}`); return r.datos; };
 
   const init = await call('init');
-  assert.equal(init.version, '2.6.0-alpha.1');
-  assert.equal(init.canal, 'alpha');
+  assert.equal(init.version, '2.6.0');
+  assert.equal(init.canal, 'stable');
   assert.equal(init.seguridad.almacenamientoSeguro, true);
   assert.equal('tema' in init.ajustes, false, 'tema no debe existir');
   assert.equal('acento' in init.ajustes, false, 'acento no debe existir');
@@ -79,7 +79,7 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   assert.equal(st.jugadores, 7);
 
   const diag = await call('diagnostico:estado');
-  assert.equal(diag.version, '2.6.0-alpha.1');
+  assert.equal(diag.version, '2.6.0');
   assert.equal(diag.almacenamientoSeguro, true);
 
   const cancel = await call('descarga:cancelar');
