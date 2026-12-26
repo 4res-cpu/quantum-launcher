@@ -1628,6 +1628,17 @@
    ],
    "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/project/Ua7DFN59"
+  },
+  {
+   "nombre": "Quantum Blabber (derivado de Blabber 1.8.1)",
+   "version": "1.0.0",
+   "autores": [
+    "Pyrofab",
+    "Sekoia (Ladysnake)",
+    "Quantum"
+   ],
+   "licencia": "LGPL-3.0-or-later",
+   "url": "https://github.com/Ladysnake/Blabber"
   }
  ],
  "servidor": [
@@ -2039,20 +2050,6 @@
    "nombre": "APS Trophies",
    "autores": [
     "Leclowndu93150"
-   ],
-   "licencia": "MIT"
-  },
-  {
-   "nombre": "Dochi's Cobblemon Editor",
-   "autores": [
-    "hodu3"
-   ],
-   "licencia": "MIT"
-  },
-  {
-   "nombre": "Dochi's RPG Maker",
-   "autores": [
-    "Great_dochi"
    ],
    "licencia": "MIT"
   },
