@@ -615,7 +615,7 @@ function configurarSoporte() {
     const texto = (await llamar(quantum.registro).catch(() => '')) || estado.logBuffer.join('\n');
     llamar(quantum.guardarRegistro, texto);
   });
-  $('sop-discord').addEventListener('click', () => llamar(quantum.abrirEnlace, estado.init.evento.discord));
+  $('sop-discord').addEventListener('click', () => llamar(quantum.abrirEnlace, (estado.contenido && estado.contenido.enlaces && estado.contenido.enlaces.discord) || estado.init.evento.discord));
 }
 
 // ---------- Diagnóstico, Progreso y Jugar ----------
