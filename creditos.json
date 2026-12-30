@@ -570,15 +570,6 @@
    "url": "https://modrinth.com/project/vFAmwl6B"
   },
   {
-   "nombre": "Drippy Loading Screen",
-   "version": "3.1.2_MC_",
-   "autores": [
-    "Keksuccino"
-   ],
-   "licencia": "DSMSLv3 (DON'T SNATCH MA STUFF LICENSE v3)",
-   "url": "https://modrinth.com/project/v3CYg2V9"
-  },
-  {
    "nombre": "Dynamic Crosshair",
    "version": "9.11",
    "autores": [
@@ -742,15 +733,6 @@
    "url": "https://modrinth.com/project/lzVo0Dll"
   },
   {
-   "nombre": "FancyMenu",
-   "version": "3.9.0_MC_",
-   "autores": [
-    "Keksuccino"
-   ],
-   "licencia": "DSMSLv3 (DON'T SNATCH MA STUFF LICENSE v3)",
-   "url": "https://modrinth.com/project/Wq5SjeWM"
-  },
-  {
    "nombre": "Farmer's Delight",
    "version": "3.3.6",
    "autores": [
@@ -905,15 +887,6 @@
    ],
    "licencia": "CobbleKanto Project Custom License",
    "url": "https://modrinth.com/project/OyzRRBl5"
-  },
-  {
-   "nombre": "Konkrete",
-   "version": "1.9.9_MC_",
-   "autores": [
-    "Keksuccino"
-   ],
-   "licencia": "Apache 2.0",
-   "url": "https://modrinth.com/project/J81TRJWm"
   },
   {
    "nombre": "LambDynamicLights",
@@ -1163,15 +1136,6 @@
    ],
    "licencia": "LGPL 3.0",
    "url": "https://modrinth.com/project/GcWjdA9I"
-  },
-  {
-   "nombre": "Melody",
-   "version": "1.0.10_MC_",
-   "autores": [
-    "Keksuccino"
-   ],
-   "licencia": "MIT",
-   "url": "https://modrinth.com/project/CVT4pFB2"
   },
   {
    "nombre": "MLUM 20.41",
