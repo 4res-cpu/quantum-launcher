@@ -16,7 +16,7 @@
 | Caché basada en tamaño y fecha de modificación | **CONFIRMADO.** `src/core/modpack.js` solo cacheaba `sha1` por `size`+`mtimeMs`. | Ahora almacena `sha1` + `sha256`, fuerza recálculo completo en `reparar` y al cambiar `packVersion`, y rechaza entradas del índice sin hash. | **CORREGIDO Y VERIFICADO** |
 | Concurrencia en publicaciones CI/CD | **CONFIRMADO.** `.github/workflows/compilar.yml` no tenía bloque `concurrency`, usaba `npm install` en lugar de `npm ci` y no generaba `SHA256SUMS.txt`. | Añadido `concurrency`, `npm ci`, matriz de pruebas en Ubuntu + Windows y paso `tools/generar-checksums.js`. | **CORREGIDO (pendiente ejecución en GitHub Actions)** |
 | Estado de builds Windows, Linux y macOS | **EVALUADO.** Windows x64 (`nsis` + `portable`) compila y verifica en este host. Linux (`AppImage` x64) y macOS (`dmg` universal) se compilan en CI (`macos-latest` con `continue-on-error: true`). | Configurado `dist:win`, `dist:linux`, `dist:mac` con `SHA256SUMS.txt`. | **WINDOWS VERIFICADO; LINUX/MAC PENDIENTES DE CI** |
-| Firma y notarización de binarios | **NO DISPONIBLE.** Sin certificado EV/OV Authenticode ni cuenta Apple Developer en el entorno. | Integrada rama `codex/firma-windows` (`docs/FIRMA-WINDOWS.md` + `tools/verificar-firma-windows.ps1`). | **BLOQUEADO (requiere certificado externo)** |
+| Firma y notarización de binarios | **NO DISPONIBLE.** Sin certificado EV/OV Authenticode ni cuenta Apple Developer en el entorno. | Integrada rama de firma de Windows (`docs/FIRMA-WINDOWS.md` + `tools/verificar-firma-windows.ps1`). | **BLOQUEADO (requiere certificado externo)** |
 
 ## 2. Otros Hallazgos Adicionales Encontrados y Corregidos
 
@@ -26,7 +26,7 @@
 4. **Falta de `Range` resume, cancelación segura y verificación de espacio en disco:** `src/core/http.js` borraba `.part` en cada error, no soportaba `AbortSignal` ni comprobaba espacio libre antes de bajar Java/Minecraft/Modpack. **Corregido**.
 5. **Comparador SemVer incompleto:** `cmpVersion('2.6.0-alpha.1', '2.5.10')` y prereleases no seguían SemVer 2.0. **Corregido**.
 6. **Sin rollback ante fallo de actualización:** Se borraba el `.mrpack` anterior inmediatamente tras descargar el nuevo. **Corregido** con snapshot en `.quantum/rollback/` y conservación de 1 versión previa.
-7. **Rama de colaboradores no integrada:** Se integraron limpiamente `075bcf9` (`claude/integracion-0.6.0`, eliminación de teclas obsoletas `key.stellarclient.*`) y `9c89f92` (`codex/firma-windows`).
+7. **Rama de colaboradores no integrada:** Se integraron limpiamente `075bcf9` (eliminación de teclas obsoletas `key.stellarclient.*`) y `9c89f92` (firma de Windows).
 8. **Vulnerabilidades `npm audit`:** `npm audit` reporta **11 vulnerabilidades (8 moderadas, 3 altas)** en `electron@37.10.3` y `extract-zip` (transitiva de Electron). La corrección requiere saltar a `electron@45.x` (breaking change mayor). Se documenta como actualización planificada post-Alpha tras validación de compatibilidad con `electron-builder` y `safeStorage`.
 
 ## 3. Riesgos Residuales para Alpha

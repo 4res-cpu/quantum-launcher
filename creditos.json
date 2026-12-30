@@ -1,7 +1,7 @@
 {
  "ilustraciones": {
   "autor": "ownyousumer",
-  "nota": "Todas las ilustraciones del launcher y del juego son obra original encargada para Quantum Network. Prohibida su reproducción sin permiso."
+  "nota": "Las ilustraciones del juego son obra original encargada para Quantum Network. Los paisajes del launcher son grabaciones de los mundos del servidor y sus escenas se han hecho con los modelos de Cobblemon, de The Cobblemon Team y sus colaboradores (MPL 2.0 y Creative Commons BY-NC 3.0), modificando su postura y su luz."
  },
  "mods": [
   {
@@ -2108,14 +2108,6 @@
    "url": "https://fonts.google.com"
   },
   {
-   "nombre": "Fuentes Chakra Petch y Manrope (launcher)",
-   "autores": [
-    "Cadson Demak y Mikhail Sharanda"
-   ],
-   "licencia": "SIL OFL 1.1",
-   "url": "https://fonts.google.com"
-  },
-  {
    "nombre": "Electron, electron-updater, three.js y skinview3d (launcher)",
    "autores": [
     "OpenJS Foundation, electron-userland, three.js authors y bs-community"
@@ -2217,16 +2209,6 @@
    "nombre": "three.js",
    "licencia": "MIT",
    "url": "https://threejs.org"
-  },
-  {
-   "nombre": "Chakra Petch (Cadson Demak)",
-   "licencia": "SIL Open Font License 1.1",
-   "url": "https://fonts.google.com/specimen/Chakra+Petch"
-  },
-  {
-   "nombre": "Manrope (Mikhail Sharanda)",
-   "licencia": "SIL Open Font License 1.1",
-   "url": "https://fonts.google.com/specimen/Manrope"
   },
   {
    "nombre": "electron-updater",

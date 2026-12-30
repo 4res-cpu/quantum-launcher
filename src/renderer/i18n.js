@@ -219,6 +219,7 @@ Object.assign(window.I18N.pt, { faqT: 'Soluções rápidas', faq4: 'Um mod meu n
 Object.assign(window.I18N.es, {
   actDisponible: 'Actualizar', entornoT: 'Entorno', accionesRapidas: 'Más acciones',
   tuPersonaje: 'Tu personaje', cambiar: 'Cambiar', arrastraGirar: 'Arrastra para girar',
+  sinNormas: 'No se pudieron cargar las normas. Revisa tu conexión.', sinInstalar: 'Se instala al jugar', mundosT: 'Mundos', ajustesSub: 'Deja el juego a tu gusto', proximoT: 'Próximo evento', sinProximo: 'Sin eventos por ahora', sinProximoSub: 'Aquí verás el siguiente', controlesT: 'Controles de Quantum', controlesSub: 'Vuelve a poner las teclas recomendadas, sin choques entre mods. Hazlo con el juego cerrado.', controlesBtn: 'Restablecer controles', controlesOk: 'Controles listos. Los verás la próxima vez que abras el juego.', controlesPrimero: 'Entra una vez al juego y los controles se pondrán solos.', controlesCerrar: 'Cierra el juego antes de restablecer los controles.',
   seguridadSistema: 'Seguridad y sistema', javaAutoChip: 'Java 21 gestionado automáticamente',
   minimizarBandeja: 'Minimizar a la bandeja al cerrar',
   minimizarBandejaSub: 'Al pulsar X el launcher queda en los iconos de la barra de tareas',
@@ -232,6 +233,7 @@ Object.assign(window.I18N.es, {
 Object.assign(window.I18N.en, {
   actDisponible: 'Update', entornoT: 'Environment', accionesRapidas: 'More actions',
   tuPersonaje: 'Your character', cambiar: 'Switch', arrastraGirar: 'Drag to rotate',
+  sinNormas: 'The rules could not be loaded. Check your connection.', sinInstalar: 'Installs when you play', mundosT: 'Worlds', ajustesSub: 'Make the game yours', proximoT: 'Next event', sinProximo: 'No events for now', sinProximoSub: 'The next one will show up here', controlesT: 'Quantum controls', controlesSub: 'Restores the recommended keys, with no conflicts between mods. Do it with the game closed.', controlesBtn: 'Reset controls', controlesOk: 'Controls ready. You will see them next time you open the game.', controlesPrimero: 'Open the game once and the controls will be set for you.', controlesCerrar: 'Close the game before resetting the controls.',
   seguridadSistema: 'Security & system', javaAutoChip: 'Java 21 managed automatically',
   minimizarBandeja: 'Minimize to tray on close',
   minimizarBandejaSub: 'Clicking X keeps the launcher in your taskbar tray',
@@ -245,6 +247,7 @@ Object.assign(window.I18N.en, {
 Object.assign(window.I18N.pt, {
   actDisponible: 'Atualizar', entornoT: 'Ambiente', accionesRapidas: 'Mais ações',
   tuPersonaje: 'Seu personagem', cambiar: 'Trocar', arrastraGirar: 'Arraste para girar',
+  sinNormas: 'Não foi possível carregar as regras. Verifique sua conexão.', sinInstalar: 'Instala ao jogar', mundosT: 'Mundos', ajustesSub: 'Deixe o jogo do seu jeito', proximoT: 'Próximo evento', sinProximo: 'Sem eventos por enquanto', sinProximoSub: 'O próximo aparece aqui', controlesT: 'Controles do Quantum', controlesSub: 'Restaura as teclas recomendadas, sem conflito entre mods. Faça isso com o jogo fechado.', controlesBtn: 'Restaurar controles', controlesOk: 'Controles prontos. Você verá na próxima vez que abrir o jogo.', controlesPrimero: 'Entre uma vez no jogo e os controles serão definidos.', controlesCerrar: 'Feche o jogo antes de restaurar os controles.',
   seguridadSistema: 'Segurança e sistema', javaAutoChip: 'Java 21 gerenciado automaticamente',
   minimizarBandeja: 'Minimizar para a bandeja ao fechar',
   minimizarBandejaSub: 'Ao clicar em X o launcher fica nos ícones da barra de tarefas',

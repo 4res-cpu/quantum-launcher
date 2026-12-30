@@ -269,10 +269,10 @@
   },
   "legal": {
     "titular": "Quantum Network",
-    "aviso": "Quantum Network es un proyecto independiente de la comunidad. No está afiliado, respaldado ni patrocinado por Mojang Studios, Microsoft, Nintendo, Game Freak, Creatures Inc. ni The Pokémon Company. Minecraft es marca de Mojang Synergies AB. Pokémon y sus personajes son marcas de sus respectivos titulares. Cobblemon es un mod de la comunidad con licencia propia. Las ilustraciones del launcher pertenecen a sus autores y se usan con permiso."
+    "aviso": "Quantum Network es un proyecto independiente de la comunidad. No está afiliado, respaldado ni patrocinado por Mojang Studios, Microsoft, Nintendo, Game Freak, Creatures Inc. ni The Pokémon Company. Minecraft es marca de Mojang Synergies AB. Pokémon y sus personajes son marcas de sus respectivos titulares. Cobblemon es un mod de la comunidad con licencia propia. Las ilustraciones y los paisajes del launcher son propios de Quantum Network; los Pokémon de las ilustraciones usan los modelos de Cobblemon, obra de The Cobblemon Team y sus colaboradores."
   },
   "teclas": {
-    "version": 2,
+    "version": 5,
     "mapa": {
       "key.attack": "key.mouse.left",
       "key.use": "key.mouse.right",
@@ -312,7 +312,7 @@
       "axiom.keybind.builder_tool_slot": "key.keyboard.0",
       "axiom.keybind.orbit_camera": "key.keyboard.unknown",
       "axiom.keybind.jump_to_block": "key.keyboard.unknown",
-      "axiom.keybind.toggle_editor_ui": "key.keyboard.insert",
+      "axiom.keybind.toggle_editor_ui": "key.keyboard.right.shift",
       "axiom.keybind.toggle_invisible_blocks": "key.keyboard.unknown",
       "axiom.keybind.toggle_flight_speed_adjustment": "key.keyboard.unknown",
       "axiom.keybind.toggle_no_clip_cap": "key.keyboard.unknown",
@@ -339,7 +339,7 @@
       "key.catchindicator.open_config": "key.keyboard.unknown",
       "key.cinematiczoom.zoom": "key.keyboard.c",
       "key.cobblemon.hideparty": "key.keyboard.o",
-      "key.cobblemon.summary": "key.mouse.5",
+      "key.cobblemon.summary": "key.keyboard.i",
       "key.cobblemon.downshiftparty": "key.keyboard.down",
       "key.cobblemon.upshiftparty": "key.keyboard.up",
       "key.cobblemon.throwpartypokemon": "key.keyboard.r",
@@ -358,6 +358,11 @@
       "Scene reset": "key.keyboard.unknown",
       "Quest Log": "key.keyboard.l",
       "key.cobble_npc.badge_case": "key.keyboard.unknown",
+      "key.dochi_cobblemon_editor.open_admin": "key.keyboard.f6",
+      "key.dochi_cobblemon_editor.open_quests": "key.keyboard.unknown",
+      "key.dochi_rpg_maker.open_admin": "key.keyboard.f7",
+      "key.dochi_rpg_maker.open_quests": "key.keyboard.unknown",
+      "key.dochi_rpg_maker.open_factions": "key.keyboard.unknown",
       "key.emotecraft.fastchoose": "key.keyboard.unknown",
       "key.emotecraft.stop": "key.keyboard.unknown",
       "emotecraft_borrow_their_emote.keybinding.borrow": "key.keyboard.unknown",
@@ -435,7 +440,7 @@
       "gui.xaero_zoom_out": "key.keyboard.unknown",
       "gui.xaero_new_waypoint": "key.keyboard.semicolon",
       "gui.xaero_waypoints_key": "key.keyboard.unknown",
-      "gui.xaero_enlarge_map": "key.keyboard.z",
+      "gui.xaero_enlarge_map": "key.keyboard.keypad.4",
       "gui.xaero_toggle_map": "key.keyboard.unknown",
       "gui.xaero_toggle_waypoints": "key.keyboard.unknown",
       "gui.xaero_toggle_map_waypoints": "key.keyboard.unknown",
@@ -464,7 +469,14 @@
       "iris.keybind.shaderPackSelection": "key.keyboard.f12",
       "iris.keybind.wireframe": "key.keyboard.unknown",
       "key.punchy.triggerable.punchy_sword_inspect_rework": "key.keyboard.unknown",
-      "key.punchy.triggerable.punchy_sword_inspect_old": "key.keyboard.unknown"
+      "key.punchy.triggerable.punchy_sword_inspect_old": "key.keyboard.unknown",
+      "key.quantumdungeons.habilidad": "key.keyboard.z",
+      "key.quantumdungeons.definitiva": "key.keyboard.x",
+      "key.quantumdungeons.orden": "key.keyboard.right.alt",
+      "key.quantumdungeons.expedicion": "key.keyboard.h",
+      "key.quantumdungeons.inspeccionar": "key.keyboard.j",
+      "key.quantumpad.open": "key.keyboard.b",
+      "key.quantumpets.open": "key.keyboard.u"
     }
   },
   "soloServidor": true

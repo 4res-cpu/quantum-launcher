@@ -396,7 +396,7 @@ function crearVentana() {
         await new Promise((r) => setTimeout(r, 900));
         const res = await win.webContents.executeJavaScript(`(async () => {
           const hasQuantum = typeof window.quantum === 'object' && typeof window.quantum.init === 'function';
-          const noIllustrations = !document.getElementById('arte') && !document.getElementById('galeria') && !document.getElementById('intro');
+          const hasWorlds = !!document.getElementById('cine-a') && document.querySelectorAll('#mundo-puntos button').length === 12;
           const noSidebar = !document.getElementById('riel');
           const hasTopNav = !!document.querySelector('.top-nav');
           const hasDashSkin = !!document.getElementById('dash-skin-3d');
@@ -409,10 +409,10 @@ function crearVentana() {
           const hasVersionCard = !!document.getElementById('ficha-version');
           const noDataTheme = !document.documentElement.hasAttribute('data-tema') && !document.documentElement.hasAttribute('data-acento');
           const versionText = document.getElementById('version-badge')?.textContent || '';
-          return { hasQuantum, noIllustrations, noSidebar, hasTopNav, hasDashSkin, hasQuickMenu, noThemePicker, noColorPicker, hasPlay, hasCancel, hasServer, hasVersionCard, noDataTheme, versionText, title: document.title };
+          return { hasQuantum, hasWorlds, noSidebar, hasTopNav, hasDashSkin, hasQuickMenu, noThemePicker, noColorPicker, hasPlay, hasCancel, hasServer, hasVersionCard, noDataTheme, versionText, title: document.title };
         })()`, true);
         console.log('REAL_SMOKE_RESULT', JSON.stringify({ ...res, hasTray: !!tray, errs }));
-        const ok = res.hasQuantum && res.noIllustrations && res.noSidebar && res.hasTopNav && res.hasDashSkin && res.hasQuickMenu && res.noThemePicker && res.noColorPicker && res.hasPlay && res.hasCancel && res.hasServer && res.hasVersionCard && res.noDataTheme && errs.length === 0;
+        const ok = res.hasQuantum && res.hasWorlds && res.noSidebar && res.hasTopNav && res.hasDashSkin && res.hasQuickMenu && res.noThemePicker && res.noColorPicker && res.hasPlay && res.hasCancel && res.hasServer && res.hasVersionCard && res.noDataTheme && errs.length === 0;
         saliendoDeVerdad = true;
         app.exit(ok ? 0 : 1);
       } catch (e) {
@@ -820,6 +820,7 @@ function registrarIpc() {
     await core.aplicarPerfil(p);
     return p;
   });
+  manejar('teclas:restablecer', () => core.restablecerTeclas());
   manejar('carpeta:abrir', async (id = 'juego') => {
     if (id === 'jugador') { fs.mkdirSync(dirJugador(), { recursive: true }); await shell.openPath(dirJugador()); return; }
     const d = carpeta(id);

@@ -1,12 +1,11 @@
 'use strict';
-/* global quantum, I18N, skinview3d */
-// Quantum Launcher 2.7.0 · Interfaz Apple Minimal Top-Pill + Bento Dashboard + Skin 3D.
-// Sin ilustraciones de fondo, sin intros largas, con render 3D pausado automáticamente en segundo plano.
+/* global quantum, I18N, skinview3d, prepararCine, sincronizarCine, pintarMundo */
+// Quantum Launcher 2.8.0 · Interfaz: portada con los mundos del servidor, páginas ilustradas y skin 3D.
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 const estado = {
   init: null, cuentas: [], ajustes: null, jugando: false, logBuffer: [],
-  contenido: null, noticias: [], mods: null, segMods: 'pack',
+  contenido: undefined, noticias: [], mods: null, segMods: 'pack',
   paginaActual: 'inicio', updateLauncher: null,
 };
 
@@ -42,34 +41,12 @@ function traducir() {
 }
 const campo = (x, k) => (x && (x[`${k}_${LANG}`] || x[k])) || '';
 
-// ---------- Iconos SVG fijos ----------
-const ICON = {
-  inicio: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>',
-  noticias: '<path d="M5 5h11v14H7a2 2 0 0 1-2-2zM16 9h3v8a2 2 0 0 1-2 2h-1M8 9h5M8 12.5h5M8 16h3"/>',
-  calendario: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-  mods: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
-  normas: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/>',
-  soporte: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>',
-  copiar: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
-  reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  izq: '<path d="m14.5 6-6 6 6 6"/>', der: '<path d="m9.5 6 6 6-6 6"/>',
-  discord: '<path d="M8.5 7.5c2.3-.7 4.7-.7 7 0M7.5 16.5c2.9 1.2 6.1 1.2 9 0M8 5.5 6 5c-1.7 2.6-2.6 5.6-2.5 9 1.2 1.5 2.7 2.5 4.5 3l1-1.8M16 5.5l2-.5c1.7 2.6 2.6 5.6 2.5 9-1.2 1.5-2.7 2.5-4.5 3l-1-1.8"/><circle cx="9.5" cy="12" r="1.2"/><circle cx="14.5" cy="12" r="1.2"/>',
-  web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.8 3.5 5.6 3.5 8.5s-1 5.7-3.5 8.5c-2.5-2.8-3.5-5.6-3.5-8.5s1-5.7 3.5-8.5z"/>',
-  tienda: '<path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/>',
-  youtube: '<rect x="3.5" y="6" width="17" height="12" rx="3.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
-  tiktok: '<path d="M13.5 4v10.5a3 3 0 1 1-3-3M13.5 4c.4 2.3 1.8 3.7 4 4"/>',
-  instagram: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2h.01"/>',
-  x: '<path d="M5 5l14 14M19 5 5 19"/>',
-  consola: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m7.5 10 3 2.5-3 2.5M12.5 15.5h4"/>',
-  escudo: '<path d="M12 3.5 19 6v5.5c0 4.3-3 7.5-7 9-4-1.5-7-4.7-7-9V6z"/><path d="m9 12 2 2 4-4"/>',
-};
-const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+// ---------- Iconos a píxel (assets/gui/ico) ----------
+const ICONOS = new Set(['ajustes', 'calendario', 'capturas', 'carpeta', 'casa', 'chat', 'consola', 'copiar', 'creditos', 'der', 'discord', 'escudo', 'inicio', 'insignia', 'instagram', 'izq', 'mods', 'moneda', 'normas', 'noticias', 'pase', 'pokeball', 'reloj', 'soporte', 'tienda', 'tiktok', 'v-cierra', 'v-cuadro', 'v-menos', 'web', 'x', 'youtube']);
 function pintarIconos(raiz = document) {
   for (const n of $$('[data-icon]', raiz)) {
-    if (n.querySelector('svg')) continue;
-    const tmp = document.createElement('template');
-    tmp.innerHTML = svg(n.dataset.icon);
-    if (tmp.content.firstChild) n.prepend(tmp.content.firstChild);
+    if (n.querySelector(':scope > .ico')) continue;
+    n.prepend(el('img', { class: 'ico', src: `../../assets/gui/ico/${ICONOS.has(n.dataset.icon) ? n.dataset.icon : 'normas'}.png`, alt: '' }));
   }
 }
 
@@ -121,7 +98,7 @@ function faltaPara(ms) {
 }
 const fechaCorta = (d, op = { day: 'numeric', month: 'short' }) => new Intl.DateTimeFormat(LOCALE[LANG], op).format(d);
 
-// ---------- Navegación superior en cápsula ----------
+// ---------- Navegación ----------
 function irA(pagina) {
   estado.paginaActual = pagina;
   cerrarPopovers();
@@ -141,6 +118,7 @@ function aplicarApariencia() {
   r.removeAttribute('data-tema');
   r.removeAttribute('data-acento');
   r.dataset.anim = a.animaciones ? 'si' : 'no';
+  sincronizarCine();
 }
 async function guardar(cambios) {
   estado.ajustes = await llamar(quantum.guardarAjustes, cambios);
@@ -156,13 +134,14 @@ function sincronizarPausa3D() {
   const ocultarDash = document.hidden || estado.jugando || estado.paginaActual !== 'inicio' || $('dlg-cuentas').open;
   if (skin3d.dashVisor) skin3d.dashVisor.renderPaused = ocultarDash;
   if (skin3d.visor) skin3d.visor.renderPaused = document.hidden || !$('dlg-cuentas').open;
+  sincronizarCine();
 }
 
 function crearVisorDash() {
   if (skin3d.dashVisor || !window.skinview3d || !$('dash-skin-3d')) return skin3d.dashVisor;
   try {
-    const v = new skinview3d.SkinViewer({ canvas: $('dash-skin-3d'), width: 260, height: 290 });
-    v.fov = 38; v.zoom = 0.88; v.autoRotate = true; v.autoRotateSpeed = 0.45;
+    const v = new skinview3d.SkinViewer({ canvas: $('dash-skin-3d'), width: 240, height: 300 });
+    v.fov = 34; v.zoom = 0.94; v.autoRotate = true; v.autoRotateSpeed = 0.45;
     v.globalLight.intensity = 2.6; v.cameraLight.intensity = 0.7;
     v.controls.enableZoom = false;
     v.animation = new skinview3d.IdleAnimation();
@@ -391,7 +370,7 @@ function configurarAjustes() {
   const pintarRam = () => {
     $('op-ram-v').textContent = mb(Number(r.value));
     $('ram-ayuda').textContent = t('ramAyuda', { r: mb(ram.recomendado), t: mb(hw.ramMB) }) + (ram.poca ? t('ramPoca') : '');
-    r.style.background = `linear-gradient(90deg, var(--acento) ${((r.value - ram.min) / (ram.max - ram.min || 1)) * 100}%, var(--linea-2) 0)`;
+    r.style.background = `linear-gradient(90deg, #1f7f78 ${((r.value - ram.min) / (ram.max - ram.min || 1)) * 100}%, #0b0d12 0)`;
   };
   $('ram-escala').replaceChildren(el('span', {}, mb(ram.min)), el('span', {}, mb(ram.max)));
   pintarRam(); r.addEventListener('input', pintarRam); r.addEventListener('change', () => guardar({ ramMB: Number(r.value) }));
@@ -404,6 +383,10 @@ function configurarAjustes() {
     try { await llamar(quantum.aplicarPerfil, estado.ajustes.perfil || 'auto'); aviso(t('calidadAplicada')); sonar('ok'); } catch (e) { aviso(e.message); }
   });
   interruptor('op-ligero', a.modoLigero ?? perfilAuto === 'bajo', (v) => guardar({ modoLigero: v }));
+  $('btn-teclas').addEventListener('click', async () => {
+    if (estado.jugando) { aviso(t('controlesCerrar')); return; }
+    try { aviso((await llamar(quantum.restablecerTeclas)) ? t('controlesOk') : t('controlesPrimero')); sonar('ok'); } catch (e) { aviso(e.message); sonar('error'); }
+  });
   interruptor('op-seguro', a.modoSeguro, (v) => guardar({ modoSeguro: v }));
   pintarModulos();
   prepararEdicion();
@@ -539,9 +522,9 @@ function configurarAccionesRapidas() {
     cerrarPopovers();
     if (!open) return;
     const rect = btn.getBoundingClientRect();
-    pop.style.left = `${Math.max(12, rect.right - 220)}px`;
-    pop.style.top = `${Math.max(60, rect.top - 220)}px`;
     pop.classList.remove('oculto');
+    pop.style.left = `${rect.right + 14}px`;
+    pop.style.top = `${Math.max(44, Math.min(rect.bottom, innerHeight - 8) - pop.offsetHeight)}px`;
     btn.setAttribute('aria-expanded', 'true');
   });
   $('qa-reparar').addEventListener('click', () => { cerrarPopovers(); jugar(true); });
@@ -571,8 +554,8 @@ function pintarComunidad() {
   pintarIconos($('redes-acerca'));
   const dash = $('dash-links-wrap');
   if (dash) {
-    dash.replaceChildren(...redes.slice(0, 3).map((r) => {
-      const b = el('button', { type: 'button', onclick: () => llamar(quantum.abrirEnlace, r.url) }, nombreRed(r.k));
+    dash.replaceChildren(...redes.slice(0, 7).map((r) => {
+      const b = el('button', { type: 'button', title: nombreRed(r.k), 'aria-label': nombreRed(r.k), onclick: () => llamar(quantum.abrirEnlace, r.url) });
       b.dataset.icon = r.k;
       return b;
     }));
@@ -585,14 +568,8 @@ function pintarAcerca(pack) {
   const loader = i.evento?.fabricLoader || '0.20.1';
   $('acerca-version').textContent = `${t('lanzador', { v: i.version })}${i.portable ? ' (portable)' : ''} · ${t('pack', { v: pack || '-' })} · Minecraft ${mc}`;
   if ($('version-badge')) $('version-badge').textContent = i.version;
-  if ($('srv-loader')) $('srv-loader').textContent = `Fabric ${loader} · Java 21`;
+  if ($('srv-loader')) $('srv-loader').textContent = `Minecraft ${mc} · Fabric ${loader}`;
   $('legal').textContent = campo(i.legal, 'aviso');
-  if ($('dash-safe-pill')) {
-    const ok = !!i.seguridad?.almacenamientoSeguro;
-    $('dash-safe-pill').textContent = ok ? 'Cifrado SO activo' : 'Almacén bloqueado';
-    $('dash-safe-pill').classList.toggle('ok', ok);
-  }
-  if ($('dash-tray-pill')) $('dash-tray-pill').textContent = i.bandejaActiva ? 'Bandeja activa' : 'Modo ventana';
 }
 
 // ---------- Registro y Soporte ----------
@@ -767,7 +744,7 @@ function pintarTiempo(s) {
 }
 function eventos() {
   const l = (estado.contenido && Array.isArray(estado.contenido.eventos)) ? estado.contenido.eventos : [];
-  return l.map((e) => ({ ...e, ini: new Date(e.inicio), fin: e.fin ? new Date(e.fin) : null })).filter((e) => !Number.isNaN(+e.ini)).sort((a, b) => a.ini - b.ini);
+  return l.map((e) => ({ ...e, ini: new Date(e.inicio), fin: e.fin ? new Date(e.fin) : e.sinHora ? new Date(+new Date(e.inicio) + 86400000) : null })).filter((e) => !Number.isNaN(+e.ini)).sort((a, b) => a.ini - b.ini);
 }
 async function cargarNoticias() {
   try { const n = await llamar(quantum.noticias); estado.noticias = Array.isArray(n) ? n : n.noticias || []; } catch { estado.noticias = null; }
@@ -778,17 +755,15 @@ function pintarNoticias() {
   if (estado.noticias === null) { ol.replaceChildren(el('li', { class: 'vacio' }, t('errorNoticias'))); return; }
   const lista = estado.noticias.slice(0, 24);
   const dashNewsWrap = $('dash-noticia-wrap');
-  const dashLinksWrap = $('dash-links-wrap');
   if (!lista.length) {
     ol.replaceChildren(el('li', { class: 'noticias-vacio' }, el('span', { class: 'etq' }, t('noticias')), el('b', {}, t('noticiasPronto')), el('p', {}, t('noticiasProntoSub'))));
     if (dashNewsWrap) dashNewsWrap.hidden = true;
-    if (dashLinksWrap) dashLinksWrap.hidden = false;
     if ($('com-etq')) $('com-etq').textContent = t('comunidad');
     return;
   }
   const fmt = (x) => { if (!x.fecha) return ''; const d = new Date(`${x.fecha}${x.fecha.length === 10 ? 'T12:00:00' : ''}`); return Number.isNaN(+d) ? '' : fechaCorta(d, { day: 'numeric', month: 'long', year: 'numeric' }); };
   ol.replaceChildren(...lista.map((x, i) => el('li', { class: `noticia${i === 0 ? ' destacada' : ''}` },
-    x.imagen && /^https:\/\//.test(x.imagen) ? el('img', { src: x.imagen, alt: '' }) : null,
+    x.imagen && /^https:\/\//.test(x.imagen) ? el('img', { src: x.imagen, alt: '', onerror: (e) => e.target.remove() }) : null,
     el('div', { class: 'cuerpo' },
       fmt(x) ? el('time', {}, fmt(x)) : null, el('h3', {}, campo(x, 'titulo')), el('p', {}, campo(x, 'texto')),
       x.enlace && /^https:\/\//.test(x.enlace) ? el('button', { class: 'enlace', type: 'button', onclick: () => llamar(quantum.abrirEnlace, x.enlace) }, campo(x, 'textoEnlace') || t('verMas')) : null))));
@@ -801,11 +776,25 @@ function pintarNoticias() {
 }
 
 let mesVista = new Date(); mesVista.setDate(1);
+/** Tarjeta de la portada: lo que está en marcha o lo siguiente del calendario. */
+function pintarProximo() {
+  const ahora = Date.now(), e = eventos().find((x) => (x.fin ? x.fin > ahora : x.ini > ahora - 3600000));
+  $('prox-titulo').textContent = e ? campo(e, 'titulo') : t('sinProximo');
+  $('prox-cuando').textContent = !e ? t('sinProximoSub') : e.ini <= ahora ? t('ahora') : `${fechaCorta(e.ini, { day: 'numeric', month: 'long' })} · ${t('faltan', { t: e.sinHora ? `${Math.ceil((e.ini - ahora) / 86400000)}d` : faltaPara(e.ini - ahora) })}`;
+  $('btn-proximo').disabled = !e;
+}
 function pintarCalendario() {
   const evs = eventos();
+  pintarProximo();
   if ($('nav-eventos')) $('nav-eventos').hidden = !evs.length;
   if (!evs.length) return;
   const hoy = new Date();
+  // La primera vez, abrir por el mes del próximo evento.
+  if (!pintarCalendario.abierto) {
+    pintarCalendario.abierto = true;
+    const sig = evs.find((e) => (e.fin || e.ini) >= hoy);
+    if (sig) mesVista = new Date(sig.ini.getFullYear(), sig.ini.getMonth(), 1);
+  }
   $('cal-mes').textContent = fechaCorta(mesVista, { month: 'long', year: 'numeric' });
   $('cal-semana').replaceChildren(...t('dia').map((d) => el('span', {}, d)));
   const primero = new Date(mesVista), desde = (primero.getDay() + 6) % 7;
@@ -825,8 +814,8 @@ function pintarCalendario() {
     const vivo = e.ini <= ahora && (!e.fin || e.fin > ahora);
     return el('li', { class: 'evento' },
       el('div', { class: 'dia' }, el('b', {}, e.ini.getDate()), el('small', {}, fechaCorta(e.ini, { month: 'short' }))),
-      el('div', {}, el('h3', {}, campo(e, 'titulo')), el('p', {}, `${fechaCorta(e.ini, { hour: '2-digit', minute: '2-digit' })}${campo(e, 'lugar') ? ` · ${campo(e, 'lugar')}` : ''}${campo(e, 'texto') ? ` · ${campo(e, 'texto')}` : ''}`)),
-      el('span', { class: `cuando${vivo ? ' vivo' : ''}` }, vivo ? t('ahora') : e.ini > ahora ? t('faltan', { t: faltaPara(e.ini - ahora) }) : ''));
+      el('div', {}, el('h3', {}, campo(e, 'titulo')), el('p', {}, `${[e.sinHora ? '' : fechaCorta(e.ini, { hour: '2-digit', minute: '2-digit' }), campo(e, 'lugar'), campo(e, 'texto')].filter(Boolean).join(' · ')}`)),
+      el('span', { class: `cuando${vivo ? ' vivo' : ''}` }, vivo ? t('ahora') : e.ini > ahora ? t('faltan', { t: e.sinHora ? `${Math.ceil((e.ini - ahora) / 86400000)}d` : faltaPara(e.ini - ahora) }) : ''));
   }));
 }
 
@@ -851,7 +840,7 @@ function pintarNormas() {
   if (!reg || !Array.isArray(reg.categorias)) {
     const l = Array.isArray(c.normas) ? c.normas : [];
     $('normas-intro').textContent = ''; indice.replaceChildren();
-    caja.replaceChildren(...(l.length ? l.map((n) => el('article', { class: 'norma' }, el('b', {}, campo(n, 'titulo')), el('p', {}, campo(n, 'texto')))) : [el('p', { class: 'vacio' }, t('cargando'))]));
+    caja.replaceChildren(...(l.length ? l.map((n) => el('article', { class: 'norma' }, el('b', {}, campo(n, 'titulo')), el('p', {}, campo(n, 'texto')))) : [el('p', { class: 'vacio' }, t(estado.contenido === undefined ? 'cargando' : 'sinNormas'))]));
     return;
   }
   const q = ($('normas-buscar').value || '').trim().toLowerCase();
@@ -984,20 +973,22 @@ async function cargarContenido() {
 async function comprobarActualizacion() {
   try {
     const u = await llamar(quantum.actualizacion);
-    if ($('version-instalada')) $('version-instalada').textContent = u.instalada || u.disponible || '—';
-    if ($('version-estado')) $('version-estado').textContent = u.hayNueva ? t('modpackDisponible', { v: u.disponible }) : t('modpackAlDia');
+    if ($('version-instalada')) $('version-instalada').textContent = versionCorta(u.instalada || u.disponible);
+    if ($('version-estado')) $('version-estado').textContent = u.hayNueva && u.instalada ? t('modpackDisponible', { v: versionCorta(u.disponible) }) : u.hayNueva ? t('sinInstalar') : t('modpackAlDia');
     if ($('ficha-version')) $('ficha-version').classList.toggle('con-update', !!u.hayNueva);
     if (u.launcherNuevo && u.launcherDescarga) {
       const pill = $('btn-update-pill');
       if (pill) { pill.textContent = `${t('actDisponible')} ${u.launcherVersion}`; pill.classList.remove('oculto'); pill.onclick = () => llamar(quantum.abrirEnlace, u.launcherDescarga); }
     }
   } catch {
-    if ($('version-instalada')) $('version-instalada').textContent = estado.init?.instalado || '—';
+    if ($('version-instalada')) $('version-instalada').textContent = versionCorta(estado.init?.instalado);
     if ($('version-estado')) $('version-estado').textContent = t('noComprobar');
   }
 }
 
+const versionCorta = (v) => (v ? String(v).replace(/^network-/, '') : '—');
 function repintarTodo() {
+  pintarMundo();
   pintarCuentas(); pintarNoticias(); pintarCalendario(); pintarPase(); pintarNormas(); pintarComunidad();
   pintarTiempo(estado.init.stats || {}); pintarAcerca(estado.init.instalado); pintarModulos(); estadoServidor();
   if (estado.mods) pintarMods();
@@ -1016,6 +1007,7 @@ function repintarTodo() {
   estado.cuentas = estado.init.cuentas;
   estado.ajustes = estado.init.ajustes;
   LANG = estado.ajustes.idioma || 'es';
+  prepararCine();
   aplicarApariencia();
   traducir();
   document.title = estado.init.evento.nombre;
@@ -1037,6 +1029,6 @@ function repintarTodo() {
   document.documentElement.dataset.pagina = 'inicio';
   repintarTodo();
   cargarNoticias(); cargarContenido(); comprobarActualizacion(); cargarDiagnostico();
-  setInterval(estadoServidor, 30000);
+  setInterval(() => { estadoServidor(); pintarProximo(); }, 30000);
   if (!estado.cuentas.length) setTimeout(() => abrirModalCuentas(), 220);
 })();

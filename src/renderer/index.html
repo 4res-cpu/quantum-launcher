@@ -7,48 +7,72 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="fondo-mesh" aria-hidden="true"></div>
+  <!-- Fondo: grabaciones de los mundos del servidor -->
+  <div class="cine" aria-hidden="true">
+    <img id="cine-foto" alt="">
+    <video id="cine-a" muted playsinline preload="auto" disablepictureinpicture></video>
+    <video id="cine-b" muted playsinline preload="auto" disablepictureinpicture></video>
+    <div class="cine-velo"></div>
+  </div>
 
-  <!-- ================= BARRA SUPERIOR APPLE MINIMAL ================= -->
+  <!-- ================= BARRA DE LA VENTANA ================= -->
   <header class="barra">
     <div class="barra-izq">
-      <div class="marca">
-        <img src="../../assets/marca.png" alt="">
-        <span>Quantum</span>
-        <span class="badge-canal" id="version-badge">2.7.0</span>
-      </div>
+      <span class="marca">Quantum Launcher <em id="version-badge">2.8.0</em></span>
       <button type="button" class="pill-update oculto" id="btn-update-pill" data-t="actDisponible">Actualizar</button>
     </div>
-
-    <nav class="top-nav" id="top-nav" role="tablist" aria-label="Navegación">
-      <button type="button" class="nav-pill activo" data-pagina="inicio" data-t="inicio">Inicio</button>
-      <button type="button" class="nav-pill" data-pagina="mods" data-t="mods">Mods</button>
-      <button type="button" class="nav-pill" data-pagina="noticias">
-        <span data-t="noticias">Noticias</span><em class="punto oculto" id="punto-noticias"></em>
-      </button>
-      <button type="button" class="nav-pill" data-pagina="eventos" id="nav-eventos" data-t="eventos" hidden>Eventos</button>
-      <button type="button" class="nav-pill" data-pagina="pase" id="nav-pase" data-t="pase" hidden>Pase</button>
-      <button type="button" class="nav-pill" data-pagina="capturas" data-t="capturas">Capturas</button>
-      <button type="button" class="nav-pill" data-pagina="normas" data-t="normas">Normas</button>
-      <button type="button" class="nav-pill" data-pagina="creditos" data-t="creditosT">Créditos</button>
-      <button type="button" class="nav-pill" data-pagina="ajustes" data-t="ajustes">Ajustes</button>
-    </nav>
-
     <div class="barra-der">
-      <button type="button" class="top-icon-btn" id="btn-soporte" data-icon="soporte" data-t-title="soporte" data-t-aria="soporte"></button>
       <button type="button" class="cuenta-top" id="cuenta" data-t-title="cuentas">
         <span class="cara" id="cara" aria-hidden="true"></span>
-        <span class="cuenta-top-txt">
-          <b id="cuenta-nombre" data-t="anadirCuenta">Añadir cuenta</b>
-        </span>
+        <b id="cuenta-nombre" data-t="anadirCuenta">Añadir cuenta</b>
       </button>
       <div class="ventana">
-        <button type="button" class="win-btn" id="win-min" data-t-aria="minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
-        <button type="button" class="win-btn" id="win-max" data-t-aria="maximizar"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
-        <button type="button" class="win-btn cerrar" id="win-cerrar" data-t-aria="cerrar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+        <button type="button" class="win-btn" id="win-min" data-icon="v-menos" data-t-aria="minimizar"></button>
+        <button type="button" class="win-btn" id="win-max" data-icon="v-cuadro" data-t-aria="maximizar"></button>
+        <button type="button" class="win-btn cerrar" id="win-cerrar" data-icon="v-cierra" data-t-aria="cerrar"></button>
       </div>
     </div>
   </header>
+
+  <!-- ================= MENÚ: páginas arriba, Jugar siempre abajo ================= -->
+  <aside class="lado">
+    <img class="logo" id="logo" src="../../assets/logo-network.png" alt="Quantum Network">
+    <nav class="top-nav" id="top-nav" role="tablist" aria-label="Navegación">
+      <button type="button" class="nav-pill activo" data-pagina="inicio" data-icon="inicio"><span data-t="inicio">Inicio</span></button>
+      <button type="button" class="nav-pill" data-pagina="noticias" data-icon="noticias"><span data-t="noticias">Noticias</span><em class="punto oculto" id="punto-noticias">!</em></button>
+      <button type="button" class="nav-pill" data-pagina="eventos" data-icon="calendario" id="nav-eventos" hidden><span data-t="eventos">Eventos</span></button>
+      <button type="button" class="nav-pill" data-pagina="pase" data-icon="pase" id="nav-pase" hidden><span data-t="pase">Pase</span></button>
+      <button type="button" class="nav-pill" data-pagina="mods" data-icon="mods"><span data-t="mods">Mods</span></button>
+      <button type="button" class="nav-pill" data-pagina="capturas" data-icon="capturas"><span data-t="capturas">Capturas</span></button>
+      <button type="button" class="nav-pill" data-pagina="normas" data-icon="normas"><span data-t="normas">Normas</span></button>
+      <button type="button" class="nav-pill" data-pagina="creditos" data-icon="creditos"><span data-t="creditosT">Créditos</span></button>
+      <button type="button" class="nav-pill media" data-pagina="ajustes"><span data-t="ajustes">Ajustes</span></button>
+      <button type="button" class="nav-pill media" id="btn-soporte"><span data-t="soporte">Soporte</span></button>
+    </nav>
+
+    <div class="lado-jugar">
+      <div class="status-pill" id="ficha-version" data-icon="escudo">
+        <div>
+          <b><span>Modpack</span> <span id="version-instalada">—</span></b>
+          <small id="version-estado" data-t="comprobandoAct">Comprobando…</small>
+        </div>
+      </div>
+      <div class="edicion" id="edicion" role="radiogroup" aria-label="Edición">
+        <button type="button" data-ed="normal" role="radio">Normal</button>
+        <button type="button" data-ed="plus" role="radio" title="Gráficos mejorados: horizonte lejano, luces y sonido 3D.">Plus ✦</button>
+      </div>
+      <div class="prog-linea">
+        <span id="prog-etapa" data-t="listo">Listo para jugar</span>
+        <span id="prog-detalle"></span>
+        <div class="xp"><i id="jugar-relleno"></i></div>
+        <button type="button" class="btn-cancelar-inline oculto" id="btn-cancelar-descarga" data-t="cancelar">Cancelar</button>
+      </div>
+      <div class="play-row">
+        <button type="button" class="jugar" id="jugar"><span class="jugar-txt" id="jugar-txt" data-t="jugar">Jugar</span></button>
+        <button type="button" class="btn-mas" id="btn-acciones-rapidas" aria-haspopup="menu" aria-expanded="false" data-t-title="accionesRapidas" data-t-aria="accionesRapidas">•••</button>
+      </div>
+    </div>
+  </aside>
 
   <div class="aviso oculto" id="aviso" role="status"></div>
 
@@ -56,7 +80,7 @@
   <div class="pop oculto" id="pop-acciones" role="menu">
     <button type="button" role="menuitem" id="qa-reparar" data-icon="escudo"><span data-t="reparar">Reparar instalación</span></button>
     <button type="button" role="menuitem" id="qa-consola" data-icon="consola"><span data-t="abrirConsola">Abrir consola</span></button>
-    <button type="button" role="menuitem" id="qa-carpeta" data-icon="mods"><span data-t="abrirCarpeta">Abrir carpeta</span></button>
+    <button type="button" role="menuitem" id="qa-carpeta" data-icon="carpeta"><span data-t="abrirCarpeta">Abrir carpeta</span></button>
     <button type="button" role="menuitem" id="qa-informe" data-icon="normas"><span data-t="informe">Informe técnico</span></button>
     <button type="button" role="menuitem" id="qa-soporte" data-icon="soporte"><span data-t="soporte">Soporte</span></button>
   </div>
@@ -65,114 +89,47 @@
   <div class="pop oculto" id="pop-comunidad" role="menu"></div>
 
   <main class="paginas">
-    <!-- ================= INICIO (APPLE BENTO + SKIN 3D) ================= -->
+    <!-- ================= PORTADA: el mundo de fondo, tu personaje y lo último ================= -->
     <section class="pagina inicio activa" data-pagina="inicio">
-      <div class="bento-wrap">
-        <div class="bento-hero-grid">
-          <!-- Tarjeta principal: Identidad + Servidor + Jugar -->
-          <div class="bento-card hero-card">
-            <div class="hero-top">
-              <div class="hero-brand">
-                <img class="hero-logo" id="logo" src="../../assets/logo-network.png" alt="Quantum Network">
-                <p class="lema" id="lema">Cobblemon · Región de Quanta</p>
-              </div>
-              <div class="servidor" id="servidor">
-                <span class="led" id="led"></span>
-                <div class="srv-info">
-                  <div class="srv-count"><b id="srv-num">--</b><span id="srv-max"></span></div>
-                  <small id="srv-txt" data-t="comprobando">Comprobando…</small>
-                </div>
-                <button type="button" class="ip-chip" id="ip" data-t-title="copiarIp">
-                  <code id="ip-txt"></code>
-                  <i data-icon="copiar"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="hero-status-row">
-              <div class="status-pill" id="ficha-version">
-                <i data-icon="escudo"></i>
-                <div>
-                  <span class="etq" data-t="estadoModpack">Modpack</span>
-                  <b id="version-instalada">—</b>
-                  <small id="version-estado" data-t="comprobandoAct">Comprobando…</small>
-                </div>
-              </div>
-              <div class="status-pill">
-                <i data-icon="mods"></i>
-                <div>
-                  <span class="etq" data-t="entornoT">Entorno</span>
-                  <b id="srv-version">1.21.1 · Cobblemon</b>
-                  <small id="srv-loader">Fabric 0.20.1 · Java 21</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="hero-controls">
-              <div class="controls-top-row">
-                <div class="edicion" id="edicion" role="radiogroup" aria-label="Edición">
-                  <button type="button" data-ed="normal" role="radio">Normal</button>
-                  <button type="button" data-ed="plus" role="radio" title="Gráficos mejorados: horizonte lejano, luces y sonido 3D.">Plus ✦</button>
-                </div>
-                <div class="prog-linea">
-                  <span id="prog-etapa" data-t="listo">Listo para jugar</span>
-                  <span id="prog-detalle"></span>
-                  <button type="button" class="btn-cancelar-inline oculto" id="btn-cancelar-descarga" data-t="cancelar">Cancelar</button>
-                </div>
-              </div>
-              <div class="play-row">
-                <button type="button" class="jugar" id="jugar">
-                  <span class="jugar-relleno" id="jugar-relleno"></span>
-                  <span class="jugar-txt" id="jugar-txt" data-t="jugar">Jugar</span>
-                </button>
-                <button type="button" class="btn-mas" id="btn-acciones-rapidas" aria-haspopup="menu" aria-expanded="false" data-t-title="accionesRapidas" data-t-aria="accionesRapidas">•••</button>
-              </div>
-            </div>
+      <div class="portada">
+        <div class="servidor" id="servidor">
+          <img class="srv-icono" src="../../assets/marca.png" alt="">
+          <div class="srv-info">
+            <b>Quantum Network</b>
+            <span class="lema" id="lema">Cobblemon · Región de Quanta</span>
+            <small id="srv-loader">Fabric 0.20.1 · Java 21</small>
           </div>
-
-          <!-- Tarjeta derecha: Tu Skin 3D interactiva -->
-          <div class="bento-card skin-card">
-            <div class="skin-card-head">
-              <div>
-                <span class="etq" data-t="tuPersonaje">Tu personaje</span>
-                <b id="dash-cuenta-nombre" data-t="anadirCuenta">Añadir cuenta</b>
-                <small id="dash-cuenta-tipo" data-t="premiumONo">Premium o no premium</small>
-              </div>
-              <button type="button" class="chip-btn" id="btn-dash-cuentas" data-t="cambiar">Cambiar</button>
-            </div>
-            <div class="dash-skin-stage">
-              <canvas id="dash-skin-3d" width="260" height="290"></canvas>
-              <span class="skin-hint" data-t="arrastraGirar">Arrastra para girar</span>
-            </div>
+          <div class="srv-lado">
+            <span class="srv-count"><b id="srv-num">--</b><span id="srv-max"></span><i class="led" id="led"></i></span>
+            <small id="srv-txt" data-t="comprobando">Comprobando…</small>
+            <button type="button" class="ip-chip" id="ip" data-t-title="copiarIp"><code id="ip-txt"></code></button>
           </div>
         </div>
+        <div class="quick-links" id="dash-links-wrap"></div>
 
-        <!-- Fila inferior Bento: 3 tarjetas limpias -->
-        <div class="bento-bottom-grid">
-          <div class="bento-card mini-card" id="ficha-tiempo">
-            <div class="mini-head"><span class="etq" data-t="tiempoJugado">Tiempo jugado</span><i data-icon="reloj"></i></div>
-            <b class="big-stat" id="tiempo-total">0 min</b>
-            <small id="tiempo-sesiones"></small>
+        <div class="personaje">
+          <div class="placa"><b id="dash-cuenta-nombre" data-t="anadirCuenta">Añadir cuenta</b><small id="dash-cuenta-tipo" data-t="premiumONo">Premium o no premium</small></div>
+          <canvas id="dash-skin-3d" width="240" height="300" data-t-title="arrastraGirar"></canvas>
+          <button type="button" class="btn" id="btn-dash-cuentas" data-t="cambiar">Cambiar</button>
+        </div>
+
+        <div class="mundo" id="mundo">
+          <b id="mundo-nombre"></b>
+          <small id="mundo-frase"></small>
+          <div class="mundo-puntos" id="mundo-puntos" role="group" data-t-aria="mundosT" aria-label="Mundos"></div>
+        </div>
+
+        <div class="tira">
+          <button type="button" class="logro" id="btn-proximo" data-pagina-ir="eventos" data-icon="calendario">
+            <span><em data-t="proximoT">Próximo evento</em><b id="prox-titulo">—</b><small id="prox-cuando"></small></span>
+          </button>
+          <div id="dash-noticia-wrap" hidden>
+            <button type="button" class="logro" data-pagina-ir="noticias" data-icon="noticias">
+              <span><em id="com-etq" data-t="ultimaNoticia">Última noticia</em><b id="noticia-titulo">—</b><small id="noticia-fecha"></small></span>
+            </button>
           </div>
-
-          <div class="bento-card mini-card" id="ficha-comunidad">
-            <div class="mini-head"><span class="etq" id="com-etq" data-t="comunidad">Comunidad</span><i data-icon="noticias"></i></div>
-            <div id="dash-noticia-wrap" hidden>
-              <button type="button" class="link-card-btn" data-pagina-ir="noticias">
-                <b id="noticia-titulo">—</b>
-                <small id="noticia-fecha"></small>
-              </button>
-            </div>
-            <div class="quick-links" id="dash-links-wrap"></div>
-          </div>
-
-          <div class="bento-card mini-card">
-            <div class="mini-head"><span class="etq" data-t="seguridadSistema">Seguridad y sistema</span><i data-icon="escudo"></i></div>
-            <div class="sys-pills">
-              <span class="sys-pill ok" id="dash-safe-pill">Cifrado SO activo</span>
-              <span class="sys-pill" id="dash-tray-pill">Bandeja activa</span>
-            </div>
-            <small id="dash-java-summary" data-t="javaAutoChip">Java 21 gestionado automáticamente</small>
+          <div class="logro" id="ficha-tiempo" data-icon="reloj">
+            <span><em data-t="tiempoJugado">Tiempo jugado</em><b id="tiempo-total">0 min</b><small id="tiempo-sesiones"></small></span>
           </div>
         </div>
       </div>
@@ -224,7 +181,7 @@
         <header class="cab"><div><h1 data-t="mods">Mods</h1><p id="mods-sub"></p></div>
           <div class="cab-acciones"><input type="search" id="mods-buscar" data-t-ph="buscar" placeholder="Buscar"><button type="button" class="btn" id="btn-modulos" data-t="modulos">Módulos</button></div></header>
         <div class="segmentos" role="tablist"><button type="button" role="tab" aria-selected="true" data-seg="pack" data-t="modsPack">Del servidor</button><button type="button" role="tab" aria-selected="false" data-seg="jugador" data-t="misMods">Mis mods</button><button type="button" role="tab" aria-selected="false" data-seg="texturas" data-t="texturas">Paquetes de texturas</button></div>
-        <div class="antitrampas"><i data-icon="escudo"></i><div><b data-t="antiT">Anti-trampas activo</b><small data-t="antiSub">Cada mod y paquete de texturas se revisa antes de entrar. Hacks, X-Ray, radares y cámara libre se bloquean solos.</small></div><span id="anti-bloq"></span></div>
+        <div class="antitrampas" data-icon="escudo"><div><b data-t="antiT">Anti-trampas activo</b><small data-t="antiSub">Cada mod y paquete de texturas se revisa antes de entrar. Hacks, X-Ray, radares y cámara libre se bloquean solos.</small></div><span id="anti-bloq"></span></div>
         <ul class="lista-mods" id="lista-mods"></ul>
         <div class="fila"><button type="button" class="btn btn-acento" id="btn-anadir-mod" data-t="anadirMod">Añadir mod</button><button type="button" class="btn" id="btn-carpeta-mods" data-t="abrirCarpeta">Abrir carpeta</button></div>
       </div>
@@ -251,6 +208,7 @@
 
     <!-- ================= AJUSTES ================= -->
     <section class="pagina ajustes" data-pagina="ajustes">
+      <div class="page-wrap"><header class="cab"><div><h1 data-t="ajustes">Ajustes</h1><p data-t="ajustesSub">Deja el juego a tu gusto</p></div></header></div>
       <div class="ajustes-wrap">
         <nav class="ajustes-tabs" role="tablist">
           <button type="button" data-tab="general" aria-selected="true" data-t="general">General</button>
@@ -311,6 +269,8 @@
             <div class="opcion"><div><b data-t="idiomaJuego">Idioma del juego</b></div>
               <select id="op-idioma-juego"><option value="es_es">Español (España)</option><option value="es_mx">Español (México)</option><option value="en_us">English</option><option value="pt_br">Português (Brasil)</option></select></div>
             <label class="interruptor"><input type="checkbox" id="op-consola"><span class="sw"></span><span><b data-t="consolaOp">Abrir la consola al jugar</b><small data-t="consolaSub">Muestra en una ventana aparte lo que hace el juego en tiempo real</small></span></label>
+            <div class="opcion"><div><b data-t="controlesT">Controles de Quantum</b><small data-t="controlesSub">Vuelve a poner las teclas recomendadas, sin choques entre mods. Hazlo con el juego cerrado.</small></div>
+              <button type="button" class="btn" id="btn-teclas" data-t="controlesBtn">Restablecer controles</button></div>
             <div class="fila"><button type="button" class="btn" id="btn-consola" data-t="abrirConsola">Abrir consola</button></div>
           </section>
 
@@ -430,7 +390,7 @@
 
   <!-- Soporte -->
   <dialog class="modal soporte" id="dlg-soporte">
-    <div class="soporte-cab"><img src="../../assets/genesect.png" alt=""><div><h2 data-t="soporte">Soporte</h2><p data-t="soporteSub">¿Algo no funciona? Te ayudamos por Discord.</p></div><form method="dialog"><button class="x" data-t-aria="cerrar">✕</button></form></div>
+    <div class="soporte-cab"><div><h2 data-t="soporte">Soporte</h2><p data-t="soporteSub">¿Algo no funciona? Te ayudamos por Discord.</p></div><form method="dialog"><button class="x" data-t-aria="cerrar">✕</button></form></div>
     <ol class="pasos-soporte">
       <li><span class="paso-n">1</span><div><b data-t="sop1">Guarda el informe técnico</b><small data-t="sop1s">Tiene lo que el staff necesita para ayudarte.</small></div><button type="button" class="btn" id="sop-informe" data-t="guardarInforme">Guardar informe</button></li>
       <li><span class="paso-n">2</span><div><b data-t="sop2">Abre un ticket en Discord</b><small data-t="sop2s">Adjunta el archivo y cuenta qué pasó.</small></div><button type="button" class="btn btn-acento" id="sop-discord" data-t="abrirDiscord">Abrir Discord</button></li>
@@ -464,6 +424,7 @@
 
   <script src="vendor/skinview3d.bundle.js"></script>
   <script src="i18n.js"></script>
+  <script src="cine.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@ Todos los hashes fueron generados con `tools/generar-checksums.js` y re-verifica
 ### Identidad Visual Oficial Única (iOS Glass)
 - Eliminados por completo selector de temas (`Tinta`/`Papel`), selector de colores/acentos y temas alternativos.
 - Consolidada interfaz única oscura **Quantum iOS Glass** coherente en Dashboard, Navegación, Modales, Ajustes y Consola.
-- Eliminadas las 7 teclas obsoletas de Stellar Client (`claude/integracion-0.6.0`).
+- Eliminadas las 7 teclas obsoletas de Stellar Client.
 
 ### Estabilidad, Descargas, Actualizador y Rollback
 - Reanudación HTTP `Range` (`206 Partial Content`), backoff exponencial, cancelación segura (`AbortController`) y comprobación de espacio libre en disco (`checkDiskSpace` → `ENOSPC`).

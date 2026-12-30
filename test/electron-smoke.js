@@ -1,6 +1,6 @@
 'use strict';
 // Arranca src/main/main.js con un "electron" simulado y verifica todos los canales IPC
-// de Quantum Launcher 2.7.0 (seguridad, bandeja, notificaciones, sin tema/acento, diagnóstico, cancelación, jugar).
+// de Quantum Launcher 2.8.0 (seguridad, bandeja, notificaciones, sin tema/acento, diagnóstico, cancelación, jugar).
 const Module = require('module');
 const fs = require('fs');
 const os = require('os');
@@ -23,7 +23,7 @@ class Tray {
 }
 const electron = {
   app: {
-    getVersion: () => '2.7.0', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
+    getVersion: () => '2.8.0', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
     whenReady: () => Promise.resolve(), on() {}, quit() {}, getGPUInfo: async () => ({ auxAttributes: { glRenderer: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)' } }),
   },
   BrowserWindow: Win,
@@ -62,7 +62,7 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   const call = async (c, ...a) => { const r = await handlers.get(c)({}, ...a); if (!r.ok) throw new Error(`${c}: ${r.error}`); return r.datos; };
 
   const init = await call('init');
-  assert.equal(init.version, '2.7.0');
+  assert.equal(init.version, '2.8.0');
   assert.equal(init.canal, 'stable');
   assert.equal(init.bandejaActiva, true);
   assert.equal(init.seguridad.almacenamientoSeguro, true);
@@ -98,7 +98,7 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   assert.equal(st.jugadores, 7);
 
   const diag = await call('diagnostico:estado');
-  assert.equal(diag.version, '2.7.0');
+  assert.equal(diag.version, '2.8.0');
   assert.equal(diag.almacenamientoSeguro, true);
 
   const cancel = await call('descarga:cancelar');

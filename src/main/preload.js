@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('quantum', {
   eliminarCuenta: invoke('cuentas:eliminar'),
   guardarAjustes: invoke('ajustes:guardar'),
   aplicarPerfil: invoke('perfil:aplicar'),
+  restablecerTeclas: invoke('teclas:restablecer'),
   abrirCarpeta: invoke('carpeta:abrir'),
   abrirEnlace: invoke('enlace:abrir'),
   registro: invoke('registro'),

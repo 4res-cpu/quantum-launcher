@@ -119,7 +119,7 @@ class ProgressMeter {
 }
 
 class QuantumCore {
-  constructor(cfg, dataDir, { onProgress = () => {}, onLog = () => {}, launcherVersion = '2.7.0', getSecrets = () => [] } = {}) {
+  constructor(cfg, dataDir, { onProgress = () => {}, onLog = () => {}, launcherVersion = '2.8.0', getSecrets = () => [] } = {}) {
     this.cfg = cfg;
     this.launcherVersion = launcherVersion;
     this.getSecrets = getSecrets;
@@ -550,14 +550,21 @@ class QuantumCore {
     }
   }
 
-  async aplicarTeclas(remotas) {
+  /** Pone las teclas recomendadas aunque ya se hubieran aplicado. Devuelve false si el juego aún no se ha abierto nunca. */
+  async restablecerTeclas() {
+    let remotas = null;
+    try { const m = await this.leerManifiesto(); remotas = m && m.teclas; } catch { /* sin conexión: las que trae el launcher */ }
+    return this.aplicarTeclas(remotas, true);
+  }
+
+  async aplicarTeclas(remotas, forzar = false) {
     const t = remotas && remotas.mapa && remotas.version ? remotas : this.cfg.teclas;
-    if (!t || !t.mapa) return;
+    if (!t || !t.mapa) return false;
     const marca = path.join(this.dirs.game, '.quantum', 'teclas.json');
     let hecha = 0; try { hecha = JSON.parse(await fsp.readFile(marca, 'utf8')).version || 0; } catch { /* primera vez */ }
-    if (hecha >= t.version) return;
+    if (!forzar && hecha >= t.version) return false;
     const optFile = path.join(this.dirs.game, 'options.txt');
-    let txt = ''; try { txt = await fsp.readFile(optFile, 'utf8'); } catch { return; }
+    let txt = ''; try { txt = await fsp.readFile(optFile, 'utf8'); } catch { return false; }
     const lineas = txt.split(/\r?\n/).filter(Boolean);
     for (const [k, v] of Object.entries(t.mapa)) {
       const clave = `key_${k}:`; const i = lineas.findIndex((l) => l.startsWith(clave));
@@ -567,6 +574,7 @@ class QuantumCore {
     await fsp.mkdir(path.dirname(marca), { recursive: true });
     await fsp.writeFile(marca, JSON.stringify({ version: t.version }));
     this.log(`Controles del evento aplicados (versión ${t.version})`);
+    return true;
   }
 
   async ponerOpcion(clave, valor) {
