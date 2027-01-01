@@ -2,6 +2,7 @@
 // Textos del launcher en español, inglés y portugués.
 window.I18N = {
   es: {
+    accesoT: 'Acceso a la Alpha', accesoSub: 'Pega tu código de tester. Solo se hace una vez en cada PC.', accesoCodigo: 'Tu código', accesoEntrar: 'Activar', accesoSin: '¿No tienes código?', accesoSinSub: 'En Discord, pulsa «Conseguir mi acceso» y escribe tu nick.', accesoListo: 'Listo, {n}. Ya puedes jugar.', accesoAtado: 'Tu acceso es para el nick {n}.', accesoFalta: 'Sin código', accesoPoner: 'Poner mi código', accesoQuitar: 'Quitar el acceso de este PC', accesoQuitarConfirma: 'Para volver a jugar en este PC necesitarás un código nuevo. ¿Quitar el acceso?',
     minimizar: 'Minimizar', maximizar: 'Maximizar', cerrar: 'Cerrar', inicio: 'Inicio', noticias: 'Noticias', eventos: 'Eventos', pase: 'Pase', capturas: 'Capturas',
     mods: 'Mods', normas: 'Normas', comunidad: 'Comunidad', soporte: 'Soporte', ajustes: 'Ajustes', comprobando: 'Comprobando el servidor…', ip: 'IP del servidor',
     copiarIp: 'Copiar IP', ipCopiada: 'IP copiada', version: 'Versión', tiempoJugado: 'Tiempo jugado', proximoEvento: 'Próximo evento', sinEventos: 'Sin eventos',
@@ -61,6 +62,7 @@ window.I18N = {
     lanzador: 'Launcher {v}', pack: 'Modpack {v}', dia: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], horas: '{h} h {m} min', min: '{m} min',
   },
   en: {
+    accesoT: 'Alpha access', accesoSub: 'Paste your tester code. You only do this once per PC.', accesoCodigo: 'Your code', accesoEntrar: 'Activate', accesoSin: 'No code yet?', accesoSinSub: 'On Discord, press «Conseguir mi acceso» and type your username.', accesoListo: 'All set, {n}. You can play now.', accesoAtado: 'Your access is for the username {n}.', accesoFalta: 'No code', accesoPoner: 'Enter my code', accesoQuitar: 'Remove access from this PC', accesoQuitarConfirma: 'You will need a new code to play on this PC again. Remove access?',
     minimizar: 'Minimize', maximizar: 'Maximize', cerrar: 'Close', inicio: 'Home', noticias: 'News', eventos: 'Events', pase: 'Pass', capturas: 'Screenshots',
     mods: 'Mods', normas: 'Rules', comunidad: 'Community', soporte: 'Support', ajustes: 'Settings', comprobando: 'Checking the server…', ip: 'Server IP',
     copiarIp: 'Copy IP', ipCopiada: 'IP copied', version: 'Version', tiempoJugado: 'Time played', proximoEvento: 'Next event', sinEventos: 'No events',
@@ -120,6 +122,7 @@ window.I18N = {
     lanzador: 'Launcher {v}', pack: 'Modpack {v}', dia: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], horas: '{h} h {m} min', min: '{m} min',
   },
   pt: {
+    accesoT: 'Acesso à Alpha', accesoSub: 'Cole seu código de tester. Só é preciso uma vez em cada PC.', accesoCodigo: 'Seu código', accesoEntrar: 'Ativar', accesoSin: 'Ainda não tem código?', accesoSinSub: 'No Discord, clique em «Conseguir mi acceso» e escreva seu nick.', accesoListo: 'Pronto, {n}. Você já pode jogar.', accesoAtado: 'Seu acesso é para o nick {n}.', accesoFalta: 'Sem código', accesoPoner: 'Inserir meu código', accesoQuitar: 'Remover o acesso deste PC', accesoQuitarConfirma: 'Você vai precisar de um código novo para jogar neste PC. Remover o acesso?',
     minimizar: 'Minimizar', maximizar: 'Maximizar', cerrar: 'Fechar', inicio: 'Início', noticias: 'Notícias', eventos: 'Eventos', pase: 'Passe', capturas: 'Capturas',
     mods: 'Mods', normas: 'Regras', comunidad: 'Comunidade', soporte: 'Suporte', ajustes: 'Ajustes', comprobando: 'Verificando o servidor…', ip: 'IP do servidor',
     copiarIp: 'Copiar IP', ipCopiada: 'IP copiado', version: 'Versão', tiempoJugado: 'Tempo jogado', proximoEvento: 'Próximo evento', sinEventos: 'Sem eventos',

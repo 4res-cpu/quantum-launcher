@@ -1,12 +1,13 @@
 'use strict';
 // Proceso principal de Electron: ventana, System Tray, barra de tareas, notificaciones,
 // Discord Rich Presence, IPC validado, safeStorage fail-closed y actualizaciones.
-const { app, BrowserWindow, ipcMain, shell, net, safeStorage, dialog, nativeImage, Tray, Menu, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, net, safeStorage, dialog, nativeImage, Tray, Menu, Notification, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('../core/http');
 const { QuantumCore } = require('../core/launcher');
 const accounts = require('../core/accounts');
+const { Acceso } = require('../core/acceso');
 const hardware = require('../core/hardware');
 const { ping } = require('../core/status');
 const { inspectJava } = require('../core/java');
@@ -64,6 +65,7 @@ let win = null;
 let tray = null;
 let core = null;
 let store = null;
+let acceso = null;
 let hw = null;
 let jugando = false;
 let saliendoDeVerdad = false;
@@ -76,7 +78,7 @@ const statsFile = path.join(baseDataDir, 'estadisticas.json');
 const cipher = createSafeStorageCipher(safeStorage);
 
 function getKnownSecrets() {
-  try { return store ? store.knownSecrets() : []; } catch { return []; }
+  try { return [...(store ? store.knownSecrets() : []), ...(acceso ? acceso.secretos() : [])]; } catch { return []; }
 }
 
 function send(canal, datos) {
@@ -329,6 +331,7 @@ function initCore() {
   core = new QuantumCore(cfg, dataDir, {
     launcherVersion: VERSION,
     getSecrets: getKnownSecrets,
+    enlacePrivado: (asset) => acceso.enlaceModpack(asset),
     onProgress: (p) => { send('progreso', p); actualizarBarraProgreso(p); },
     onLog: (l) => enviarLog(l),
   });
@@ -426,6 +429,24 @@ function crearVentana() {
 
 function abrirExterno(url) {
   if (isAllowedExternalUrl(url)) shell.openExternal(url);
+}
+
+// ---------- Acceso a la Alpha ----------
+/** Se puede apagar desde el manifiesto (`launcher.acceso: false`) cuando el servidor se abra a todos. */
+async function accesoExigido() {
+  if (!cfg.acceso?.activo) return false;
+  return (await core.manifiestoGuardado())?.launcher?.acceso !== false;
+}
+async function estadoAcceso() {
+  return { exigido: await accesoExigido(), unido: acceso.unido, nick: acceso.nick };
+}
+/** El pase es para un nick concreto: la cuenta activa tiene que ser esa, con sus mayúsculas. */
+async function cuentaDelAcceso() {
+  const activa = store.active();
+  if (activa?.nombre === acceso.nick) return activa;
+  const suya = store.list().find((c) => c.nombre === acceso.nick);
+  if (suya) await store.select(suya.id); else await store.upsert(accounts.crearOffline(acceso.nick));
+  return store.active();
 }
 
 // ---------- Inicio de sesión de Microsoft ----------
@@ -664,6 +685,7 @@ function registrarIpc() {
     perfilAuto: hardware.perfilAuto(hw),
     ajustes: leerAjustes(),
     cuentas: store.list(),
+    acceso: await estadoAcceso(),
     instalado: (await core.estadoInstalacion())?.packVersion || null,
     rollback: await core.infoRollback(),
     stats: leerStats(),
@@ -673,6 +695,17 @@ function registrarIpc() {
     legal: cfg.legal || null,
   }));
 
+  manejar('acceso:canjear', async (codigo) => {
+    await acceso.canjear(String(codigo || '').slice(0, 2000));
+    await cuentaDelAcceso();
+    core.log(`Acceso a la Alpha listo para ${acceso.nick}.`);
+    return { acceso: await estadoAcceso(), cuentas: store.list() };
+  });
+  manejar('acceso:salir', async () => {
+    if (jugando) throw new Error('Cierra el juego antes de quitar el acceso.');
+    await acceso.salir();
+    return { acceso: await estadoAcceso(), cuentas: store.list() };
+  });
   manejar('contenido', () => core.leerRemoto('contenido', cfg.urls?.contenido));
   manejar('stats', () => leerStats());
   manejar('capturas:listar', () => listarCapturas());
@@ -844,13 +877,19 @@ function registrarIpc() {
   manejar('jugar', async (opts = {}) => {
     const { reparar = false, sinTexturas = false } = opts && typeof opts === 'object' ? opts : {};
     if (jugando) throw new Error('El juego ya está abierto.');
-    let cuenta = store.active();
+    const conAcceso = await accesoExigido();
+    if (conAcceso && !acceso.unido) throw Object.assign(new Error('Pon tu código de tester para jugar.'), { code: 'ACCESO' });
+    let cuenta = conAcceso ? await cuentaDelAcceso() : store.active();
     if (!cuenta) throw new Error('Elige o añade una cuenta antes de jugar.');
     jugando = true;
     actualizarMenuTray();
     actualizarPresencia('preparando');
     try {
       const ajustes = leerAjustes();
+      if (conAcceso) {
+        send('progreso', { etapa: 'cuenta', texto: 'Comprobando tu acceso…' });
+        await acceso.jugar();
+      }
       if (cuenta.tipo === 'microsoft') {
         send('progreso', { etapa: 'cuenta', texto: 'Comprobando tu sesión de Microsoft…' });
         cuenta = await accounts.renovarSiHaceFalta(cuenta, { clientId: cfg.microsoft.clientId, endpoints: cfg.endpoints?.auth });
@@ -879,6 +918,7 @@ function registrarIpc() {
       return { packVersion: prep.packVersion, reporte: prep.reporte, rollback: prep.rollback };
     } finally {
       jugando = false;
+      acceso.soltar();
       actualizarBarraProgreso(null);
       actualizarMenuTray();
       actualizarPresencia('idle');
@@ -907,6 +947,9 @@ app.whenReady().then(async () => {
   store = await new accounts.AccountStore(path.join(baseDataDir, 'cuentas.json'), cipher, {
     onWarn: (msg) => core?.log(msg),
   }).load();
+  acceso = await new Acceso({ api: cfg.acceso?.api, file: path.join(baseDataDir, 'acceso.json'), cipher, log: (l) => core?.log(l) }).load();
+  // Al despertar el PC el pase puede haber caducado con el juego abierto.
+  powerMonitor?.on('resume', () => { if (acceso.activo) acceso.renovar().catch((e) => core?.log(`Acceso: ${e.message}`)); });
   initCore();
   core.log(`Quantum Launcher ${VERSION}${PORTABLE ? ' (portable)' : ''} en ${hw.sistema}, ${hw.cpu}, ${hw.nucleos} hilos, ${Math.round(hw.ramMB / 1024)} GB RAM, GPU ${hw.gpu}`);
   core.log(`Seguridad: almacenamiento cifrado del SO ${cipher.isAvailable() ? 'ACTIVO' : 'NO DISPONIBLE (modo fail-closed)'}`);

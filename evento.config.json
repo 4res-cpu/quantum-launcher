@@ -41,6 +41,10 @@
     "clientId": "570c7fc6-9a3a-4a41-9dbf-8cb5ead6110b",
     "redirectUri": "https://login.microsoftonline.com/common/oauth2/nativeclient"
   },
+  "acceso": {
+    "activo": true,
+    "api": "https://quantum-web-kohl.vercel.app/api/alpha/launcher"
+  },
   "ram": {
     "defectoMB": 5120,
     "minimoMB": 4096

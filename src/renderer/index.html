@@ -18,7 +18,7 @@
   <!-- ================= BARRA DE LA VENTANA ================= -->
   <header class="barra">
     <div class="barra-izq">
-      <span class="marca">Quantum Launcher <em id="version-badge">2.8.0</em></span>
+      <span class="marca">Quantum Launcher <em id="version-badge">2.9.0</em></span>
       <button type="button" class="pill-update oculto" id="btn-update-pill" data-t="actDisponible">Actualizar</button>
     </div>
     <div class="barra-der">
@@ -247,7 +247,8 @@
               <div class="diag-row"><span data-t="tipoCuenta">Tipo</span><b id="aj-cuenta-tipo">—</b></div>
               <div class="diag-row"><span data-t="almacenamientoSeguro">Almacenamiento seguro (SO)</span><b id="aj-safe-storage">—</b></div>
             </div>
-            <div class="fila"><button type="button" class="btn btn-acento" id="btn-gestionar-cuentas" data-t="gestionarCuentas">Gestionar cuentas</button></div>
+            <div class="diag-card" id="aj-acceso" hidden><div class="diag-row"><span data-t="accesoT">Acceso a la Alpha</span><b id="aj-acceso-nick">—</b></div></div>
+            <div class="fila"><button type="button" class="btn btn-acento" id="btn-gestionar-cuentas" data-t="gestionarCuentas">Gestionar cuentas</button><button type="button" class="btn" id="btn-acceso" hidden></button></div>
           </section>
 
           <section data-panel="memoria" hidden>
@@ -357,6 +358,17 @@
     </section>
   </main>
 
+  <!-- Acceso a la Alpha -->
+  <dialog class="modal acceso" id="dlg-acceso">
+    <div class="modal-cab"><div><h2 data-t="accesoT">Acceso a la Alpha</h2><p data-t="accesoSub">Pega tu código de tester. Solo se hace una vez en cada PC.</p></div><form method="dialog"><button class="x" data-t-aria="cerrar">✕</button></form></div>
+    <form id="form-acceso" novalidate>
+      <label for="acceso-codigo" data-t="accesoCodigo">Tu código</label>
+      <div class="fila"><input id="acceso-codigo" autocomplete="off" spellcheck="false" placeholder="QN-XXXX-XXXX-XXXX"><button class="btn btn-acento" type="submit" id="acceso-entrar" data-t="accesoEntrar">Activar</button></div>
+      <p class="error" id="acceso-error" role="alert"></p>
+    </form>
+    <div class="acceso-pedir"><div><b data-t="accesoSin">¿No tienes código?</b><small data-t="accesoSinSub">En Discord, pulsa «Conseguir mi acceso» y escribe tu nick.</small></div><button type="button" class="btn" id="acceso-discord" data-icon="discord"><span data-t="abrirDiscord">Abrir Discord</span></button></div>
+  </dialog>
+
   <!-- Cuentas -->
   <dialog class="modal" id="dlg-cuentas">
     <div class="modal-cab"><div><h2 data-t="cuentas">Cuentas</h2><p data-t="cuentasSub">Elige con qué cuenta entras a Quanta.</p></div><form method="dialog"><button class="x" data-t-aria="cerrar">✕</button></form></div>
@@ -377,7 +389,8 @@
           <div class="fila"><button class="btn btn-acento" id="ms-abrir" type="button">microsoft.com/link</button><button class="btn" id="ms-copiar" type="button" data-t="copiarCodigo">Copiar código</button><button class="btn btn-link" id="ms-cancelar" type="button" data-t="cancelar">Cancelar</button></div>
           <p class="nota" id="ms-estado"></p>
         </div>
-        <div class="o"><span data-t="o">o</span></div>
+        <p class="nota" id="cuentas-acceso" hidden></p>
+        <div class="o" id="cuentas-o"><span data-t="o">o</span></div>
         <form class="offline" id="form-offline" novalidate>
           <label for="nombre-offline" data-t="sinPremium">Jugar sin cuenta premium</label>
           <div class="fila"><input id="nombre-offline" maxlength="16" autocomplete="off" spellcheck="false" data-t-ph="tuNombre" placeholder="Tu nombre en el juego"><button class="btn btn-acento" type="submit" data-t="anadir">Añadir</button></div>

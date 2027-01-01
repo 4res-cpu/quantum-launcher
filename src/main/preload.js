@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('quantum', {
   estadoServidor: invoke('servidor:estado'),
   actualizacion: invoke('actualizacion'),
   comprobarActualizacionAhora: invoke('launcher:comprobarActualizacion'),
+  canjearAcceso: invoke('acceso:canjear'),
+  salirAcceso: invoke('acceso:salir'),
   cuentaOffline: invoke('cuentas:offline'),
   cuentaMicrosoft: invoke('cuentas:microsoft'),
   cancelarMicrosoft: invoke('cuentas:cancelarMicrosoft'),

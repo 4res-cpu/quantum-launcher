@@ -399,6 +399,17 @@ input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20p
 .modal { color: var(--texto); padding: 10px 12px; width: min(780px, 92vw); max-height: 92vh; overflow: auto; border: 14px solid; border-image: url('../../assets/gui/marco.png') 14 fill / 14px repeat; background: none; image-rendering: pixelated; }
 .modal::backdrop { background: rgba(6, 8, 12, 0.72); }
 .modal.ancho { width: min(960px, 94vw); }
+.btn[hidden], .o[hidden], .offline[hidden], .diag-card[hidden] { display: none; }
+.modal.acceso { width: min(620px, 92vw); }
+.acceso label { display: block; margin-bottom: 6px; }
+.acceso .fila { flex-wrap: nowrap; }
+.acceso #acceso-codigo { flex: 1; min-width: 0; height: 48px; font-size: 24px; letter-spacing: 1px; text-transform: uppercase; }
+.acceso #acceso-codigo::placeholder { color: #5b606d; }
+.acceso .error { min-height: 24px; margin: 8px 0; }
+.acceso-pedir { display: flex; align-items: center; gap: 14px; padding-top: 12px; border-top: 2px solid #2a2e38; }
+.acceso-pedir > div { flex: 1; }
+.acceso-pedir b { display: block; }
+.acceso-pedir small { font-size: 16px; color: var(--texto-3); }
 .modal-cab { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
 .modal-cab > div { flex: 1; }
 .modal-cab h2, .soporte-cab h2 { margin: 0; font: 700 24px/28px var(--f); text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6); }

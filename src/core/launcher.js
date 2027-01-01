@@ -119,7 +119,8 @@ class ProgressMeter {
 }
 
 class QuantumCore {
-  constructor(cfg, dataDir, { onProgress = () => {}, onLog = () => {}, launcherVersion = '2.8.0', getSecrets = () => [] } = {}) {
+  constructor(cfg, dataDir, { onProgress = () => {}, onLog = () => {}, launcherVersion = '2.9.0', getSecrets = () => [], enlacePrivado = null } = {}) {
+    this.enlacePrivado = enlacePrivado;
     this.cfg = cfg;
     this.launcherVersion = launcherVersion;
     this.getSecrets = getSecrets;
@@ -171,6 +172,11 @@ class QuantumCore {
       this.log('Aviso de seguridad: el manifiesto aún no incluye firma Ed25519 (se valida con hashes de integridad del archivo).');
     }
     return status;
+  }
+
+  /** La última copia leída, sin pedir nada a internet. */
+  async manifiestoGuardado() {
+    try { return JSON.parse(await fsp.readFile(path.join(this.dirs.cache, 'manifest.json'), 'utf8')); } catch { return null; }
   }
 
   async leerManifiesto({ signal = null } = {}) {
@@ -380,7 +386,9 @@ class QuantumCore {
     if (p.size > 0) await http.checkDiskSpace(this.dirs.modpacks, p.size * 2);
     let got = 0;
     this.log(`Descargando modpack ${p.version}`);
-    await http.download(p.url, file, expect, (n) => {
+    // Con `privado`, el manifiesto trae el número del archivo y la web da un enlace temporal solo a los testers.
+    const url = p.privado && this.enlacePrivado ? await this.enlacePrivado(p.privado) : p.url;
+    await http.download(url, file, expect, (n) => {
       got += n;
       this.onProgress({
         etapa: 'modpack',
