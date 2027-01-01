@@ -653,8 +653,11 @@ function manejar(canal, fn) {
 }
 
 function registrarIpc() {
-  manejar('init', async () => ({
-    evento: {
+  manejar('init', async () => {
+    const conAcceso = await accesoExigido();
+    if (conAcceso && acceso.unido) await cuentaDelAcceso();
+    return {
+      evento: {
       nombre: cfg.nombre,
       evento: cfg.evento,
       organiza: cfg.organiza,
@@ -691,9 +694,10 @@ function registrarIpc() {
     stats: leerStats(),
     rutas: { datos: dataDir, config: baseDataDir, juego: core.dirs.game, personalizada: dataDir !== baseDataDir },
     plataforma: process.platform,
-    enlaces: cfg.enlaces || {},
-    legal: cfg.legal || null,
-  }));
+      enlaces: cfg.enlaces || {},
+      legal: cfg.legal || null,
+    };
+  });
 
   manejar('acceso:canjear', async (codigo) => {
     await acceso.canjear(String(codigo || '').slice(0, 2000));
@@ -833,7 +837,9 @@ function registrarIpc() {
   });
 
   manejar('cuentas:offline', async (nombre) => {
-    const c = accounts.crearOffline(String(nombre || '').trim());
+    const conAcceso = await accesoExigido();
+    const nick = conAcceso && acceso.unido ? acceso.nick : String(nombre || '').trim();
+    const c = accounts.crearOffline(nick);
     await store.upsert(c);
     return store.list();
   });

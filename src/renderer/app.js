@@ -239,6 +239,12 @@ function pintarAcceso() {
   $('form-offline').hidden = $('cuentas-o').hidden = atado;
   $('cuentas-acceso').hidden = !atado;
   $('cuentas-acceso').textContent = atado ? t('accesoAtado', { n: a.nick }) : '';
+  const btnOff = $('btn-offline-acceso');
+  if (btnOff) {
+    const tieneCuenta = estado.cuentas.some((c) => c.nombre === a.nick);
+    btnOff.hidden = !(atado && !tieneCuenta);
+    btnOff.textContent = atado ? `Usar ${a.nick} (no premium)` : '';
+  }
   $('aj-acceso').hidden = $('btn-acceso').hidden = !a.exigido;
   $('aj-acceso-nick').textContent = a.unido ? a.nick : t('accesoFalta');
   $('btn-acceso').textContent = a.unido ? t('accesoQuitar') : t('accesoPoner');
@@ -337,6 +343,25 @@ function configurarCuentas() {
     catch (e) { aviso(e.message); }
     finally { $('skin-cargando').classList.remove('on'); }
   });
+  const btnOff = $('btn-offline-acceso');
+  if (btnOff) {
+    btnOff.addEventListener('click', async () => {
+      if (!estado.acceso?.nick) return;
+      btnOff.disabled = true;
+      try {
+        estado.cuentas = await llamar(quantum.cuentaOffline, estado.acceso.nick);
+        skin3d.clave = null;
+        pintarCuentas();
+        $('dlg-cuentas').close();
+        sonar('ok');
+      } catch (e) {
+        aviso(e.message);
+        sonar('error');
+      } finally {
+        btnOff.disabled = false;
+      }
+    });
+  }
   $('btn-ms').addEventListener('click', async () => {
     const b = $('btn-ms'); b.disabled = true; $('offline-error').textContent = '';
     try { estado.cuentas = await llamar(quantum.cuentaMicrosoft); skin3d.clave = null; pintarCuentas(); $('dlg-cuentas').close(); sonar('ok'); }
