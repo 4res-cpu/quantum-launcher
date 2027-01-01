@@ -317,6 +317,8 @@ function pintarCuentas() {
 }
 function abrirModalCuentas() {
   sonar('clic');
+  if ($('ms-error')) $('ms-error').textContent = '';
+  if ($('offline-error')) $('offline-error').textContent = '';
   $('dlg-cuentas').showModal();
   sincronizarPausa3D();
   cargarSkin();
@@ -351,6 +353,7 @@ function configurarCuentas() {
       try {
         estado.cuentas = await llamar(quantum.cuentaOffline, estado.acceso.nick);
         skin3d.clave = null;
+        if ($('ms-error')) $('ms-error').textContent = '';
         pintarCuentas();
         $('dlg-cuentas').close();
         sonar('ok');
@@ -363,9 +366,11 @@ function configurarCuentas() {
     });
   }
   $('btn-ms').addEventListener('click', async () => {
-    const b = $('btn-ms'); b.disabled = true; $('offline-error').textContent = '';
+    const b = $('btn-ms'); b.disabled = true;
+    const msErr = $('ms-error') || $('offline-error');
+    if (msErr) msErr.textContent = '';
     try { estado.cuentas = await llamar(quantum.cuentaMicrosoft); skin3d.clave = null; pintarCuentas(); $('dlg-cuentas').close(); sonar('ok'); }
-    catch (e) { $('offline-error').textContent = e.message; }
+    catch (e) { if (msErr) msErr.textContent = e.message; sonar('error'); }
     finally { b.disabled = false; $('ms-codigo').hidden = true; }
   });
   let codigoMs = null;

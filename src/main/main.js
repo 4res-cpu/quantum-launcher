@@ -443,8 +443,12 @@ async function estadoAcceso() {
 /** El pase es para un nick concreto: la cuenta activa tiene que ser esa, con sus mayúsculas. */
 async function cuentaDelAcceso() {
   const activa = store.active();
+  if (activa?.nombre === acceso.nick && activa?.tipo === 'microsoft') return activa;
+  const lista = store.list();
+  const suyaMs = lista.find((c) => c.nombre === acceso.nick && c.tipo === 'microsoft');
+  if (suyaMs) { await store.select(suyaMs.id); return store.active(); }
   if (activa?.nombre === acceso.nick) return activa;
-  const suya = store.list().find((c) => c.nombre === acceso.nick);
+  const suya = lista.find((c) => c.nombre === acceso.nick);
   if (suya) await store.select(suya.id); else await store.upsert(accounts.crearOffline(acceso.nick));
   return store.active();
 }
@@ -845,6 +849,15 @@ function registrarIpc() {
   });
   manejar('cuentas:microsoft', async () => {
     const c = await loginMicrosoft();
+    const conAcceso = await accesoExigido();
+    if (conAcceso && acceso.unido && c.nombre !== acceso.nick) {
+      const mismasLetras = c.nombre.toLowerCase() === acceso.nick.toLowerCase();
+      throw new Error(
+        mismasLetras
+          ? `Tu cuenta de Microsoft tiene el nick "${c.nombre}", pero tu acceso Alpha es para "${acceso.nick}" (mayúsculas distintas). Pulsa «Usar ${acceso.nick} (no premium)» o pide al staff corregir tu nick.`
+          : `Esa cuenta de Microsoft pertenece al nick "${c.nombre}", pero tu acceso Alpha es para "${acceso.nick}". Usa la cuenta correcta o pulsa «Usar ${acceso.nick} (no premium)».`
+      );
+    }
     await store.upsert(c);
     return store.list();
   });
