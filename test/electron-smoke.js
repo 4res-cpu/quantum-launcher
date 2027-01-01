@@ -1,12 +1,13 @@
 'use strict';
 // Arranca src/main/main.js con un "electron" simulado y verifica todos los canales IPC
-// de Quantum Launcher 2.8.0 (seguridad, bandeja, notificaciones, sin tema/acento, diagnóstico, cancelación, jugar).
+// de Quantum Launcher 2.9.0 (seguridad, bandeja, notificaciones, sin tema/acento, diagnóstico, cancelación, jugar).
 const Module = require('module');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const assert = require('assert/strict');
 const { Mock } = require('./mock-server');
+const { webAcceso } = require('./web-acceso');
 
 const handlers = new Map(); const eventos = [];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'quantum-smoke-'));
@@ -23,7 +24,7 @@ class Tray {
 }
 const electron = {
   app: {
-    getVersion: () => '2.8.0', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
+    getVersion: () => '2.9.0', isPackaged: false, getPath: (n) => path.join(tmp, n), setPath() {}, requestSingleInstanceLock: () => true,
     whenReady: () => Promise.resolve(), on() {}, quit() {}, getGPUInfo: async () => ({ auxAttributes: { glRenderer: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)' } }),
   },
   BrowserWindow: Win,
@@ -43,9 +44,11 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
 (async () => {
   const mock = await new Mock(path.join(tmp, 'mock'), path.join(__dirname, 'fixtures', 'Eventos_Quantum_3.4.7.mrpack')).start();
   const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'evento.config.json'), 'utf8'));
+  const web = await webAcceso({ 'QN-ABCD-EFGH-JKMN': 'Prueba_Quantum' });
   const cfgFile = path.join(tmp, 'evento.json');
   fs.writeFileSync(cfgFile, JSON.stringify({
     ...base, usarJavaDelSistema: false,
+    acceso: { activo: true, api: web.api },
     seguridad: { clavePublicaManifest: '', exigirFirma: false },
     urls: { manifiesto: mock.url('/remote/manifest.json'), noticias: mock.url('/remote/noticias.json') },
     servidor: { ...base.servidor, host: '127.0.0.1', puerto: await mock.startMinecraftServer({ online: 7, max: 50 }) },
@@ -62,7 +65,7 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   const call = async (c, ...a) => { const r = await handlers.get(c)({}, ...a); if (!r.ok) throw new Error(`${c}: ${r.error}`); return r.datos; };
 
   const init = await call('init');
-  assert.equal(init.version, '2.8.0');
+  assert.equal(init.version, '2.9.0');
   assert.equal(init.canal, 'stable');
   assert.equal(init.bandejaActiva, true);
   assert.equal(init.seguridad.almacenamientoSeguro, true);
@@ -98,7 +101,7 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   assert.equal(st.jugadores, 7);
 
   const diag = await call('diagnostico:estado');
-  assert.equal(diag.version, '2.8.0');
+  assert.equal(diag.version, '2.9.0');
   assert.equal(diag.almacenamientoSeguro, true);
 
   const cancel = await call('descarga:cancelar');
@@ -112,7 +115,27 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   const badUrl = await handlers.get('enlace:abrir')({}, 'javascript:alert(1)');
   assert.equal(badUrl.ok, false);
 
+  // Sin código no se juega; con código, el nick queda puesto y el pase se pide y se suelta solo.
+  assert.deepEqual(init.acceso, { exigido: true, unido: false, nick: null });
+  const sin = await handlers.get('jugar')({}, {});
+  assert.equal(sin.ok, false); assert.equal(sin.code, 'ACCESO');
+  const mal = await handlers.get('acceso:canjear')({}, 'QN-AAAA-AAAA-AAAA');
+  assert.equal(mal.ok, false);
+  await call('cuentas:offline', 'Otro_Nick');
+  const unido = await call('acceso:canjear', 'Hola, tu código es: qn-abcd-efgh-jkmn. ¡Suerte!');
+  assert.equal(unido.acceso.nick, 'Prueba_Quantum');
+  assert.equal(unido.cuentas.find((c) => c.activa).nombre, 'Prueba_Quantum');
+  await call('cuentas:seleccionar', 'offline:otro_nick');
+  assert.equal(fs.readFileSync(path.join(tmp, 'appData', 'QuantumLauncher', 'acceso.json'), 'utf8').includes(web.token), false, 'la sesión se guarda cifrada');
+
   const j = await call('jugar', {});
+  assert.equal((await call('init')).cuentas.find((c) => c.activa).nombre, 'Prueba_Quantum', 'se juega con el nick del acceso aunque hubiera otro elegido');
+  assert.deepEqual(web.hechos.filter((x) => x !== 'canjear'), ['pase', 'soltar']);
+  web.revocar();
+  const fuera = await handlers.get('jugar')({}, {});
+  assert.equal(fuera.ok, false); assert.equal(fuera.code, 'ACCESO');
+  assert.equal((await call('init')).acceso.unido, false, 'si el staff lo quita, el launcher vuelve a pedir código');
+  console.log('  acceso: sin código no juega, con código sí, y al quitarlo deja de jugar');
   console.log('  jugar →', j.packVersion, j.reporte.descargados, 'mods descargados');
   const juego = eventos.filter(([c]) => c === 'juego').map(([, d]) => d.estado);
   assert.deepEqual(juego, ['abierto', 'cerrado']);
@@ -126,7 +149,7 @@ Module._load = function (req, ...rest) { return req === 'electron' ? electron : 
   assert.equal(md2.pack.find((x) => x.archivo === md.pack[0].archivo).activo, false);
 
   console.log('\n[ELECTRON-SMOKE] Prueba del proceso principal superada');
-  mock.stop();
+  mock.stop(); web.cerrar();
   fs.rmSync(tmp, { recursive: true, force: true });
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

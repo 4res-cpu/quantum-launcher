@@ -1,6 +1,6 @@
 'use strict';
 /* global quantum, I18N, skinview3d, prepararCine, sincronizarCine, pintarMundo */
-// Quantum Launcher 2.8.0 · Interfaz: portada con los mundos del servidor, páginas ilustradas y skin 3D.
+// Quantum Launcher 2.9.0 · Interfaz: portada con los mundos del servidor, páginas ilustradas y skin 3D.
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 const estado = {
@@ -21,7 +21,7 @@ function el(tag, attrs = {}, ...hijos) {
 }
 async function llamar(fn, ...args) {
   const r = await fn(...args);
-  if (!r.ok) { const e = new Error(r.error); e.reLogin = r.reLogin; throw e; }
+  if (!r.ok) { const e = new Error(r.error); e.reLogin = r.reLogin; e.code = r.code; throw e; }
   return r.datos;
 }
 
@@ -221,6 +221,54 @@ async function cambiarCapa(id) {
   finally { $('skin-cargando').classList.remove('on'); }
 }
 
+// ---------- Acceso a la Alpha ----------
+const faltaAcceso = () => !!estado.acceso?.exigido && !estado.acceso.unido;
+function abrirAcceso(mensaje = '') {
+  for (const d of $$('dialog[open]')) d.close();
+  $('acceso-error').textContent = mensaje;
+  $('dlg-acceso').showModal();
+  $('acceso-codigo').focus();
+}
+function aplicarAcceso(r) {
+  estado.acceso = r.acceso; estado.cuentas = r.cuentas; skin3d.clave = null;
+  pintarCuentas();
+}
+function pintarAcceso() {
+  const a = estado.acceso || {}, atado = !!(a.exigido && a.unido);
+  // Con acceso, el nick ya está elegido: no se ofrece escribir otro.
+  $('form-offline').hidden = $('cuentas-o').hidden = atado;
+  $('cuentas-acceso').hidden = !atado;
+  $('cuentas-acceso').textContent = atado ? t('accesoAtado', { n: a.nick }) : '';
+  $('aj-acceso').hidden = $('btn-acceso').hidden = !a.exigido;
+  $('aj-acceso-nick').textContent = a.unido ? a.nick : t('accesoFalta');
+  $('btn-acceso').textContent = a.unido ? t('accesoQuitar') : t('accesoPoner');
+}
+function configurarAcceso() {
+  const campoCodigo = $('acceso-codigo');
+  campoCodigo.addEventListener('input', () => { $('acceso-error').textContent = ''; });
+  // Se puede pegar el mensaje entero del bot: se queda solo con el código.
+  campoCodigo.addEventListener('paste', (ev) => {
+    const m = /QN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/i.exec(ev.clipboardData.getData('text'));
+    if (m) { ev.preventDefault(); campoCodigo.value = m[0].toUpperCase(); $('acceso-error').textContent = ''; }
+  });
+  $('form-acceso').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const b = $('acceso-entrar'); if (b.disabled) return;
+    b.disabled = true; $('acceso-error').textContent = '';
+    try {
+      aplicarAcceso(await llamar(quantum.canjearAcceso, campoCodigo.value));
+      campoCodigo.value = ''; $('dlg-acceso').close(); sonar('ok'); aviso(t('accesoListo', { n: estado.acceso.nick }));
+    } catch (e) { $('acceso-error').textContent = e.message; sonar('error'); }
+    finally { b.disabled = false; }
+  });
+  $('acceso-discord').addEventListener('click', () => llamar(quantum.abrirEnlace, estado.init.evento.discord));
+  $('btn-acceso').addEventListener('click', async () => {
+    if (!estado.acceso.unido) { abrirAcceso(); return; }
+    if (!confirm(t('accesoQuitarConfirma'))) return;
+    try { aplicarAcceso(await llamar(quantum.salirAcceso)); } catch (e) { aviso(e.message); }
+  });
+}
+
 // ---------- Cuentas ----------
 function cara(c, nodo) {
   nodo.style.backgroundImage = '';
@@ -232,6 +280,7 @@ function cara(c, nodo) {
   img.src = url;
 }
 function pintarCuentas() {
+  pintarAcceso();
   const activa = estado.cuentas.find((c) => c.activa);
   const nom = activa ? activa.nombre : t('anadirCuenta');
   const tip = activa ? (activa.tipo === 'microsoft' ? t('premium') : t('noPremium')) : t('premiumONo');
@@ -247,6 +296,7 @@ function pintarCuentas() {
   $('skin-nota').textContent = activa ? (activa.tipo === 'microsoft' ? t('skinPremium') : t('skinNoPremium')) : '';
   $('skin-subir').hidden = !activa || activa.tipo !== 'microsoft';
   cargarSkin();
+  const ajena = (c) => !!(estado.acceso?.exigido && estado.acceso.unido && c.nombre !== estado.acceso.nick);
   const ul = $('lista-cuentas');
   ul.replaceChildren();
   if (!estado.cuentas.length) ul.append(el('li', { class: 'vacio' }, t('anadeCuenta')));
@@ -255,7 +305,7 @@ function pintarCuentas() {
     cara(c, caraNodo);
     ul.append(el('li', { class: c.activa ? 'activa' : '' }, caraNodo,
       el('span', { class: 'datos' }, el('b', {}, c.nombre), el('span', {}, c.tipo === 'microsoft' ? t('premium') : t('noPremium'))),
-      el('button', { type: 'button', disabled: c.activa, onclick: () => usarCuenta(c.id) }, c.activa ? t('enUso') : t('usar')),
+      el('button', { type: 'button', disabled: c.activa || ajena(c), title: ajena(c) ? t('accesoAtado', { n: estado.acceso.nick }) : null, onclick: () => usarCuenta(c.id) }, c.activa ? t('enUso') : t('usar')),
       el('button', { type: 'button', onclick: () => quitarCuenta(c) }, t('quitar'))));
   }
 }
@@ -668,7 +718,8 @@ function elegirTexturas() {
 }
 async function jugar(reparar = false) {
   if (estado.jugando) return;
-  if (!estado.cuentas.some((c) => c.activa)) { abrirModalCuentas(); return; }
+  if (faltaAcceso()) { abrirAcceso(); return; }
+  if (!estado.acceso?.exigido && !estado.cuentas.some((c) => c.activa)) { abrirModalCuentas(); return; }
   let sinTexturas = false;
   if (estado.ajustes?.modoSeguro) { sinTexturas = await elegirTexturas(); if (sinTexturas === null) return; }
   estado.jugando = true;
@@ -684,7 +735,8 @@ async function jugar(reparar = false) {
       aviso(t('descargaCancelada'));
     } else {
       finProgreso(t('noSePudo')); sonar('error');
-      if (e.reLogin) aviso(e.message, { texto: t('iniciarSesion'), accion: abrirModalCuentas }); else abrirRegistro(e.message);
+      if (e.code === 'ACCESO') { if (estado.acceso) estado.acceso.unido = false; pintarAcceso(); abrirAcceso(e.message); }
+      else if (e.reLogin) aviso(e.message, { texto: t('iniciarSesion'), accion: abrirModalCuentas }); else abrirRegistro(e.message);
     }
   } finally {
     estado.jugando = false;
@@ -1005,6 +1057,7 @@ function repintarTodo() {
   $('win-cerrar').addEventListener('click', () => quantum.ventana('cerrar'));
   estado.init = await llamar(quantum.init);
   estado.cuentas = estado.init.cuentas;
+  estado.acceso = estado.init.acceso;
   estado.ajustes = estado.init.ajustes;
   LANG = estado.ajustes.idioma || 'es';
   prepararCine();
@@ -1019,7 +1072,7 @@ function repintarTodo() {
   $('cal-ant').addEventListener('click', () => { mesVista.setMonth(mesVista.getMonth() - 1); pintarCalendario(); });
   $('cal-sig').addEventListener('click', () => { mesVista.setMonth(mesVista.getMonth() + 1); pintarCalendario(); });
   $('jugar').addEventListener('click', () => jugar(false));
-  configurarCuentas(); configurarAjustes(); configurarRegistro(); configurarSoporte(); configurarMods(); configurarCreditos(); configurarAccionesRapidas();
+  configurarAcceso(); configurarCuentas(); configurarAjustes(); configurarRegistro(); configurarSoporte(); configurarMods(); configurarCreditos(); configurarAccionesRapidas();
   document.addEventListener('visibilitychange', () => { sincronizarPausa3D(); if (!document.hidden) estadoServidor(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') cerrarPopovers();
@@ -1030,5 +1083,6 @@ function repintarTodo() {
   repintarTodo();
   cargarNoticias(); cargarContenido(); comprobarActualizacion(); cargarDiagnostico();
   setInterval(() => { estadoServidor(); pintarProximo(); }, 30000);
-  if (!estado.cuentas.length) setTimeout(() => abrirModalCuentas(), 220);
+  if (faltaAcceso()) setTimeout(() => abrirAcceso(), 220);
+  else if (!estado.cuentas.length) setTimeout(() => abrirModalCuentas(), 220);
 })();
